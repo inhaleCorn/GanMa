@@ -8,6 +8,15 @@ const I18N = {
     home: "Home",
     back: "Back",
     choose_language: "Choose language",
+    text_size: "Text size",
+    text_size_description: "Choose a comfortable reading size.",
+    text_size_normal: "Normal",
+    text_size_large: "Large",
+    text_size_extra_large: "Extra large",
+    text_size_preview: "Preview",
+    text_size_preview_copy: "This is how text will look.",
+    text_size_save_error: "Text size is set for this session but could not be saved.",
+    text_size_done: "Done",
     lang_switched: "Language switched to English",
     login_welcome: "Welcome to GanMa?!",
     login_sub: "Speak in your language, scan confusing letters, and check your government benefits — without typing.",
@@ -37,6 +46,8 @@ const I18N = {
     chip_check_scam: "Check scam call",
     chip_check_scam_query: "Is this call a scam?",
     reminder_set: "Reminder set:",
+    next_reminder_heading: "Your next reminder",
+    time_to_confirm: "Time to be confirmed",
     due_prefix: "Due",
     soon: "Soon",
     view: "View",
@@ -207,6 +218,15 @@ const I18N = {
     home: "主页",
     back: "返回",
     choose_language: "选择语言",
+    text_size: "文字大小",
+    text_size_description: "请选择舒适的阅读字号。",
+    text_size_normal: "标准",
+    text_size_large: "大",
+    text_size_extra_large: "特大",
+    text_size_preview: "预览",
+    text_size_preview_copy: "文字预览。",
+    text_size_save_error: "本次会话已应用字号，但未能保存设置。",
+    text_size_done: "完成",
     lang_switched: "已切换为华语",
     login_welcome: "欢迎使用 GanMa?!",
     login_sub: "用您熟悉的语言说话、扫描看不懂的信件，并查看政府福利——无需打字。",
@@ -236,6 +256,8 @@ const I18N = {
     chip_check_scam: "检查诈骗电话",
     chip_check_scam_query: "这个电话是不是诈骗？",
     reminder_set: "已设提醒：",
+    next_reminder_heading: "您的下一个提醒",
+    time_to_confirm: "时间待确认",
     due_prefix: "时间：",
     soon: "近期",
     view: "查看",
@@ -406,6 +428,15 @@ const I18N = {
     home: "Utama",
     back: "Kembali",
     choose_language: "Pilih bahasa",
+    text_size: "Saiz teks",
+    text_size_description: "Pilih saiz yang selesa untuk dibaca.",
+    text_size_normal: "Biasa",
+    text_size_large: "Besar",
+    text_size_extra_large: "Sangat besar",
+    text_size_preview: "Pratonton",
+    text_size_preview_copy: "Beginilah rupa teks.",
+    text_size_save_error: "Saiz teks digunakan untuk sesi ini tetapi tidak dapat disimpan.",
+    text_size_done: "Selesai",
     lang_switched: "Bahasa ditukar ke Melayu",
     login_welcome: "Selamat datang ke GanMa?!",
     login_sub: "Bercakap dalam bahasa anda, imbas surat yang mengelirukan, dan semak bantuan kerajaan — tanpa perlu menaip.",
@@ -435,6 +466,8 @@ const I18N = {
     chip_check_scam: "Semak panggilan penipuan",
     chip_check_scam_query: "Adakah panggilan ini penipuan?",
     reminder_set: "Peringatan aktif:",
+    next_reminder_heading: "Peringatan anda yang seterusnya",
+    time_to_confirm: "Masa belum disahkan",
     due_prefix: "Tarikh",
     soon: "Tidak lama lagi",
     view: "Lihat",
@@ -605,6 +638,15 @@ const I18N = {
     home: "முகப்பு",
     back: "பின்",
     choose_language: "மொழியைத் தேர்ந்தெடுக்கவும்",
+    text_size: "எழுத்து அளவு",
+    text_size_description: "வசதியாகப் படிக்க எழுத்து அளவைத் தேர்ந்தெடுக்கவும்.",
+    text_size_normal: "இயல்பு",
+    text_size_large: "பெரியது",
+    text_size_extra_large: "மிகப் பெரியது",
+    text_size_preview: "முன்னோட்டம்",
+    text_size_preview_copy: "எழுத்து இவ்வாறு இருக்கும்.",
+    text_size_save_error: "இந்த அமர்வில் எழுத்து அளவு மாற்றப்பட்டது; ஆனால் சேமிக்க முடியவில்லை.",
+    text_size_done: "முடிந்தது",
     lang_switched: "மொழி தமிழ் ஆக மாற்றப்பட்டது",
     login_welcome: "GanMa?!-க்கு வரவேற்கிறோம்",
     login_sub: "உங்கள் மொழியில் பேசுங்கள், புரியாத கடிதங்களை ஸ்கேன் செய்யுங்கள், அரசு சலுகைகளைப் பாருங்கள் — தட்டச்சு செய்யத் தேவையில்லை.",
@@ -634,6 +676,8 @@ const I18N = {
     chip_check_scam: "மோசடி அழைப்பா எனப் பார்",
     chip_check_scam_query: "இந்த அழைப்பு மோசடியா?",
     reminder_set: "நினைவூட்டல் அமைக்கப்பட்டது:",
+    next_reminder_heading: "உங்கள் அடுத்த நினைவூட்டல்",
+    time_to_confirm: "நேரம் உறுதிசெய்யப்படவில்லை",
     due_prefix: "தேதி",
     soon: "விரைவில்",
     view: "பார்",
@@ -906,7 +950,42 @@ const appState = {
   speaking: false,
   deferredInstallPrompt: null,
   swReg: null,
+  textSize: "normal",
 };
+
+const TEXT_SIZE_SCALES = {
+  normal: "100%",
+  large: "115%",
+  extraLarge: "130%",
+};
+const TEXT_SIZE_STORAGE_KEY = "ganma-text-size";
+let textSizeSettingsTrigger = null;
+
+function savedTextSizePreference() {
+  try {
+    const saved = localStorage.getItem(TEXT_SIZE_STORAGE_KEY);
+    return Object.prototype.hasOwnProperty.call(TEXT_SIZE_SCALES, saved) ? saved : "normal";
+  } catch (error) {
+    console.error("Unable to read the saved text-size preference.", error);
+    return "normal";
+  }
+}
+
+function applyTextSizePreference(size, persist = false) {
+  const selectedSize = Object.prototype.hasOwnProperty.call(TEXT_SIZE_SCALES, size) ? size : "normal";
+  appState.textSize = selectedSize;
+  document.documentElement.dataset.textSize = selectedSize;
+  document.documentElement.style.setProperty("--text-scale", TEXT_SIZE_SCALES[selectedSize]);
+
+  if (persist) {
+    try {
+      localStorage.setItem(TEXT_SIZE_STORAGE_KEY, selectedSize);
+    } catch (error) {
+      console.error("Unable to save the text-size preference.", error);
+      showToast(t("text_size_save_error"));
+    }
+  }
+}
 
 function registerPwa() {
   if ("serviceWorker" in navigator) {
@@ -929,7 +1008,7 @@ function registerPwa() {
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     appState.deferredInstallPrompt = e;
-    if (appState.route === "home" || appState.route === "login") render();
+    if (appState.route === "home" || appState.route === "login" || appState.route === "others") render();
   });
 }
 
@@ -1081,6 +1160,22 @@ function micIconSvg(size = 22) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"></rect><path d="M5 10v1a7 7 0 0 0 14 0v-1"></path><line x1="12" y1="18" x2="12" y2="22"></line><line x1="8" y1="22" x2="16" y2="22"></line></svg>`;
 }
 
+function bellIconSvg(size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>`;
+}
+
+function calendarIconSvg(size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>`;
+}
+
+function clockIconSvg(size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>`;
+}
+
+function chevronRightIconSvg(size = 18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>`;
+}
+
 function trashIconSvg(size = 18) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
 }
@@ -1090,6 +1185,43 @@ function homePillHtml() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>
     ${escapeHtml(t("home"))}
   </button>`;
+}
+
+function textSizeSettingsButtonHtml() {
+  const expanded = textSizeSettingsTrigger ? "true" : "false";
+  return `<button class="text-size-toggle" id="textSizeSettingsBtn" type="button" aria-label="${escapeHtml(t("text_size"))}" aria-haspopup="dialog" aria-controls="modalBackdrop" aria-expanded="${expanded}">Aa</button>`;
+}
+
+function renderTextSizeSettingsPanel() {
+  const options = [
+    { value: "normal", label: "text_size_normal", percentage: "100%" },
+    { value: "large", label: "text_size_large", percentage: "115%" },
+    { value: "extraLarge", label: "text_size_extra_large", percentage: "130%" },
+  ];
+
+  return `
+    <section class="text-size-settings">
+      <h2 id="textSizeSettingsTitle" class="text-size-panel-title">${escapeHtml(t("text_size"))}</h2>
+      <p id="textSizeSettingsDescription" class="text-size-panel-description">${escapeHtml(t("text_size_description"))}</p>
+      <fieldset class="text-size-options">
+        <legend>${escapeHtml(t("text_size"))}</legend>
+        ${options.map((option) => `
+          <label class="text-size-option${appState.textSize === option.value ? " selected" : ""}">
+            <input type="radio" name="appTextSize" value="${option.value}" ${appState.textSize === option.value ? "checked" : ""} />
+            <span class="text-size-option-copy">
+              <span class="text-size-option-label">${escapeHtml(t(option.label))}</span>
+              <span class="text-size-option-scale">${option.percentage}</span>
+            </span>
+          </label>
+        `).join("")}
+      </fieldset>
+      <div class="text-size-preview">
+        <span class="text-size-preview-label">${escapeHtml(t("text_size_preview"))}</span>
+        <p class="text-size-preview-copy" aria-live="polite">${escapeHtml(t("text_size_preview_copy"))}</p>
+      </div>
+      <button class="btn-primary text-size-done" type="button" id="closeTextSizeSettingsBtn">${escapeHtml(t("text_size_done"))}</button>
+    </section>
+  `;
 }
 
 function brandBadgeSvg(size = 34) {
@@ -1153,18 +1285,8 @@ function shophouseSvg() {
     <path d="M168 166 V126 C168 116, 202 116, 202 126 V166" fill="#C9E7D8" stroke="#1D6E52" stroke-width="1.8"/>
     <line x1="185" y1="118" x2="185" y2="166" stroke="#1D6E52" stroke-width="1.5"/>
 
-    <!-- Nostalgic Peranakan floral clusters framing left & right -->
-    <path d="M22 156 C32 138, 52 140, 58 158 Z" fill="#89C3A8"/>
-    <circle cx="42" cy="152" r="14" fill="#F6B8D0"/>
-    <circle cx="30" cy="160" r="10" fill="#F28EB4"/>
-    <circle cx="52" cy="160" r="10" fill="#F8D2E1"/>
-    <circle cx="42" cy="152" r="5" fill="#F7C873"/>
-
-    <path d="M258 156 C248 138, 228 140, 222 158 Z" fill="#89C3A8"/>
-    <circle cx="238" cy="152" r="14" fill="#F6B8D0"/>
-    <circle cx="250" cy="160" r="10" fill="#F28EB4"/>
-    <circle cx="228" cy="160" r="10" fill="#F8D2E1"/>
-    <circle cx="238" cy="152" r="5" fill="#F7C873"/>
+    <image class="floral-decoration" href="/static/assets/florals/peranakan-floral-left.png" x="0" y="130" width="72" height="45" preserveAspectRatio="xMidYMax meet" style="--floral-opacity: 0.82"/>
+    <image class="floral-decoration" href="/static/assets/florals/peranakan-floral-right.png" x="208" y="130" width="72" height="45" preserveAspectRatio="xMidYMax meet" style="--floral-opacity: 0.82"/>
   </svg>`;
 }
 
@@ -1192,6 +1314,73 @@ function formattedTodayLabel() {
   } catch (_) {
     return "";
   }
+}
+
+function formatReminderDateTime(value) {
+  const raw = trData(value || t("soon"));
+  const language = appState.data.language || "en";
+  const locale = { en: "en-SG", zh: "zh-SG", ms: "ms-MY", ta: "ta-IN" }[language] || "en-SG";
+  const dateMatch =
+    raw.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/) ||
+    raw.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/) ||
+    raw.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+  const dayFirstMatch = raw.match(/\b(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\b/);
+  const monthFirstMatch = raw.match(/\b([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})\b/);
+  const monthNumbers = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  let year;
+  let month;
+  let day;
+
+  if (dateMatch) {
+    if (dateMatch[0].includes("-")) {
+      [, year, month, day] = dateMatch;
+    } else if (dateMatch[0].includes("年")) {
+      [, year, month, day] = dateMatch;
+    } else {
+      [, day, month, year] = dateMatch;
+    }
+  } else if (dayFirstMatch) {
+    [, day, month, year] = dayFirstMatch;
+    month = monthNumbers[month.slice(0, 3).toLowerCase()];
+  } else if (monthFirstMatch) {
+    [, month, day, year] = monthFirstMatch;
+    month = monthNumbers[month.slice(0, 3).toLowerCase()];
+  }
+
+  const date = year && month && day ? new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))) : null;
+  const validDate = date && date.getUTCFullYear() === Number(year) && date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day);
+  const timeMatch = raw.match(/\b(\d{1,2}):(\d{2})\s*(AM|PM)?\b/i);
+  let dateText = raw;
+  let timeText = t("time_to_confirm");
+
+  if (validDate) {
+    dateText = new Intl.DateTimeFormat(locale, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  } else if (timeMatch) {
+    dateText = raw.replace(timeMatch[0], "").replace(/[\s,·-]+$/, "").trim() || t("soon");
+  }
+
+  if (timeMatch) {
+    let hours = Number(timeMatch[1]);
+    const minutes = Number(timeMatch[2]);
+    const meridiem = (timeMatch[3] || "").toUpperCase();
+    if (meridiem === "PM" && hours < 12) hours += 12;
+    if (meridiem === "AM" && hours === 12) hours = 0;
+    if (hours < 24 && minutes < 60) {
+      timeText = new Intl.DateTimeFormat(locale, {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }).format(new Date(Date.UTC(2026, 0, 1, hours, minutes)));
+    }
+  }
+
+  return { date: dateText, time: timeText };
 }
 
 /* ---------- Screen Renderers ---------- */
@@ -1222,6 +1411,7 @@ function renderSubHeader({ backRoute = null, navRoute = null, labelKey = "back",
       ${backBtn}
       <div class="sub-header-actions">
         ${renderLangSelect(true)}
+        ${textSizeSettingsButtonHtml()}
         ${showHome ? homePillHtml() : ""}
       </div>
     </div>`;
@@ -1235,6 +1425,7 @@ function renderBrandBar(centeredLogo = false) {
         ${brandLogoHtml()}
         <div class="top-controls">
           ${renderLangSelect(true)}
+          ${textSizeSettingsButtonHtml()}
         </div>
       </div>
     `;
@@ -1244,6 +1435,7 @@ function renderBrandBar(centeredLogo = false) {
       ${brandLogoHtml()}
       <div class="top-controls">
         ${renderLangSelect(false)}
+        ${textSizeSettingsButtonHtml()}
       </div>
     </div>
   `;
@@ -1258,12 +1450,12 @@ function renderLogin() {
         <div class="shophouse-wrap">${shophouseSvg()}</div>
 
         <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;">
-          <h1 class="page-title" style="font-size:27px;">${escapeHtml(t("login_singpass"))}</h1>
+          <h1 class="page-title" style="font-size:1.6875rem;">${escapeHtml(t("login_singpass"))}</h1>
           <button class="speaker-btn" style="width:40px;height:40px;" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
             ${speakerIconSvg()}
           </button>
         </div>
-        <p class="page-subtitle" style="font-size:15px;margin-bottom:16px;">
+        <p class="page-subtitle" style="font-size:0.9375rem;margin-bottom:16px;">
           ${escapeHtml(t("login_myinfo_note"))}
         </p>
 
@@ -1283,7 +1475,7 @@ function renderLogin() {
       ${
         appState.deferredInstallPrompt
           ? `<div class="install-pwa-bar">
-               <div style="font-weight:700;font-size:15px;">${escapeHtml(t("install_add_home"))}</div>
+               <div style="font-weight:700;font-size:0.9375rem;">${escapeHtml(t("install_add_home"))}</div>
                <button class="btn-sm-solid" style="flex:0 0 auto;padding:9px 14px;" type="button" id="installPwaBtn">${escapeHtml(t("install_app"))}</button>
              </div>`
           : ""
@@ -1297,6 +1489,7 @@ function renderHome() {
   const greetingName = trData(profile.greeting_name || "Uncle Teo");
   const remindedActive = (todos || []).filter((x) => !x.done && x.reminded);
   const nextActive = remindedActive[0] || (todos || []).find((x) => !x.done);
+  const reminderDateTime = nextActive ? formatReminderDateTime(nextActive.due_date) : null;
   const spoken = `${t("greeting_prefix")}, ${greetingName}! ${t("home_sub")}`;
 
   return `
@@ -1312,60 +1505,29 @@ function renderHome() {
 
     ${
       nextActive
-        ? `<div class="reminder-pill-card">
-             <div style="display:flex;align-items:center;gap:10px;">
-               <span style="color:var(--pink);font-size:18px;" aria-hidden="true">🔔</span>
-               <div>
-                 <div style="font-size:12px;color:var(--text-muted);font-weight:700;">${escapeHtml(remindedActive.length ? t("reminder_set") : t("coming_next"))}</div>
-                 <div style="font-weight:800;font-size:15px;">${escapeHtml(trData(nextActive.title))} · ${escapeHtml(trData(nextActive.due_date || "Soon"))}</div>
-               </div>
-             </div>
-             <button class="btn-sm-outline" style="flex:0 0 auto;padding:6px 12px;font-size:13px;" type="button" data-nav="todos">${escapeHtml(t("view"))}</button>
-           </div>`
+        ? `<button class="reminder-pill-card" type="button" data-nav="todos">
+             <span class="reminder-card-content">
+               <span class="reminder-card-heading"><span class="reminder-card-meta-icon" aria-hidden="true">${bellIconSvg()}</span><span>${escapeHtml(t("next_reminder_heading"))}</span></span>
+               <span class="reminder-card-title">${escapeHtml(trData(nextActive.title))}</span>
+               <span class="reminder-card-meta">
+                 <span class="reminder-card-meta-row"><span class="reminder-card-meta-icon" aria-hidden="true">${calendarIconSvg()}</span><span class="reminder-card-meta-text">${escapeHtml(reminderDateTime.date)}</span></span>
+                 <span class="reminder-card-meta-row"><span class="reminder-card-meta-icon" aria-hidden="true">${clockIconSvg()}</span><span class="reminder-card-meta-text">${escapeHtml(reminderDateTime.time)}</span></span>
+               </span>
+             </span>
+             <span class="reminder-card-chevron" aria-hidden="true">${chevronRightIconSvg()}</span>
+           </button>`
         : `<p class="page-subtitle">${escapeHtml(t("home_sub"))}</p>`
     }
 
     <div class="home-hero-section">
-      <div class="petal-mic-wrap">
+      <button class="petal-mic-wrap" type="button" id="tapSpeakBtn" aria-label="${escapeHtml(t("tap_to_speak"))}">
         ${petalHaloSvg()}
         <span class="petal-badge-mini">${brandBadgeSvg(36)}</span>
-        <button class="petal-mic-btn" type="button" id="tapSpeakBtn" aria-label="${escapeHtml(t("tap_to_speak"))}">
-          ${micIconSvg(54)}
-        </button>
-      </div>
+        <span class="petal-mic-btn" aria-hidden="true">${micIconSvg(68)}</span>
+      </button>
       <h2 class="tap-talk-title">${escapeHtml(t("tap_to_speak"))}</h2>
       <p class="hero-caption">${escapeHtml(t("voice_hint_examples"))}</p>
-
-      <div class="prompt-stack">
-        <button class="prompt-pill-btn" type="button" data-quick-ask="${escapeHtml(t("chip_rank_query"))}">
-          <span class="prompt-icon-pink" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12"/><path d="M3 12h18"/><path d="M12 8c-2-3-5-3-5 0s3 0 5 0c2 0 5 3 5 0s-3-3-5 0z"/></svg>
-          </span>
-          <span>${escapeHtml(t("chip_rank_benefits"))}</span>
-        </button>
-        <button class="prompt-pill-btn" type="button" data-quick-ask="${escapeHtml(t("chip_check_scam_query"))}">
-          <span class="prompt-icon-pink" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg>
-          </span>
-          <span>${escapeHtml(t("chip_check_scam"))}</span>
-        </button>
-        <button class="prompt-pill-btn" type="button" data-quick-ask="${escapeHtml(t("chip_open_scan_query"))}">
-          <span class="prompt-icon-pink" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5a2 2 0 0 1 2-2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v2"/><path d="M20 17v2a2 2 0 0 1-2 2h-2"/><path d="M8 21H6a2 2 0 0 1-2-2v-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-          </span>
-          <span>${escapeHtml(t("chip_open_scan"))}</span>
-        </button>
-      </div>
     </div>
-
-    ${
-      appState.deferredInstallPrompt
-        ? `<div class="install-pwa-bar">
-             <div style="font-weight:700;font-size:15px;">${escapeHtml(t("install_save_phone"))}</div>
-             <button class="btn-sm-solid" style="flex:0 0 auto;padding:9px 14px;" type="button" id="installPwaBtn">${escapeHtml(t("install_app"))}</button>
-           </div>`
-        : ""
-    }
   `;
 }
 
@@ -1467,12 +1629,12 @@ function renderTodos() {
         <div class="done-left">
           <span class="check-circle" aria-hidden="true">✓</span>
           <div>
-            <div style="font-weight:800;font-size:17px;">${escapeHtml(trData(item.title))}</div>
+            <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(trData(item.title))}</div>
             <div class="card-sub">${escapeHtml(t("last_done"))} ${escapeHtml(trData(item.last_done || "Recently"))}</div>
           </div>
         </div>
         <div class="todo-card-actions">
-          <button class="back-link" style="font-size:14px;color:var(--pink);" type="button" data-done-id="${escapeHtml(item.id)}">${escapeHtml(t("undo"))}</button>
+          <button class="back-link" style="font-size:0.875rem;color:var(--pink);" type="button" data-done-id="${escapeHtml(item.id)}">${escapeHtml(t("undo"))}</button>
           <button class="todo-delete-btn" type="button" data-delete-todo-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("delete_todo"))}" title="${escapeHtml(t("delete_todo"))}">
             ${trashIconSvg(16)}
           </button>
@@ -1554,6 +1716,15 @@ function renderOthers() {
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
       <span>${escapeHtml(t("talk_person"))}</span>
     </button>
+
+    ${
+      appState.deferredInstallPrompt
+        ? `<div class="install-pwa-bar">
+             <div style="font-weight:700;font-size:0.9375rem;">${escapeHtml(t("install_add_home"))}</div>
+             <button class="btn-sm-solid" style="flex:0 0 auto;padding:9px 14px;" type="button" id="installPwaBtn">${escapeHtml(t("install_app"))}</button>
+           </div>`
+        : ""
+    }
   `;
 }
 
@@ -1584,8 +1755,8 @@ function renderBenefits() {
     <div class="benefits-check-banner">
       <div class="benefits-check-circle" aria-hidden="true">✓</div>
       <div>
-        <div style="font-weight:800;font-size:17px;color:var(--green-dark);">${escapeHtml(t("checked_for_you"))}</div>
-        <div style="font-size:15px;color:var(--text);">${escapeHtml(t("eligible_banner_sub", { count: schemeCount }))}</div>
+        <div style="font-weight:800;font-size:1.0625rem;color:var(--green-dark);">${escapeHtml(t("checked_for_you"))}</div>
+        <div style="font-size:0.9375rem;color:var(--text);">${escapeHtml(t("eligible_banner_sub", { count: schemeCount }))}</div>
         <div class="benefits-summary-sub">${escapeHtml(summary.chas_tier || "CHAS")} · ${escapeHtml(summary.monthly_payout || "")}</div>
       </div>
     </div>
@@ -1618,7 +1789,7 @@ function renderBenefits() {
             <div class="meta-val">${escapeHtml(b.date_value || "")}</div>
           </div>
         </div>
-        ${b.auto_note ? `<div style="display:flex;gap:8px;align-items:center;color:var(--green);font-weight:700;font-size:15px;margin-bottom:10px;">✓ <span>${escapeHtml(b.auto_note)}</span></div>` : ""}
+        ${b.auto_note ? `<div style="display:flex;gap:8px;align-items:center;color:var(--green);font-weight:700;font-size:0.9375rem;margin-bottom:10px;">✓ <span>${escapeHtml(b.auto_note)}</span></div>` : ""}
         <div class="btn-row-2">
           <button class="btn-sm-outline" type="button" data-claim-benefit="${escapeHtml(b.id)}">${escapeHtml(t("how_to_claim"))}</button>
           ${
@@ -1637,7 +1808,7 @@ function renderBenefits() {
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
       </span>
       <span class="menu-card-body">
-        <div class="menu-card-title" style="font-size:18px;">${escapeHtml(t("hotlines_title"))}</div>
+        <div class="menu-card-title" style="font-size:1.125rem;">${escapeHtml(t("hotlines_title"))}</div>
         <div class="menu-card-sub">${escapeHtml(t("hotlines_sub"))}</div>
       </span>
       <span class="chevron-right">›</span>
@@ -1660,8 +1831,8 @@ function renderProfile() {
     <div class="profile-header">
       <div class="avatar-circle">${escapeHtml(profile.initials || "TE")}</div>
       <div style="flex:1;">
-        <h1 class="page-title" style="font-size:27px;">${escapeHtml(profile.name)}</h1>
-        <div class="card-sub" style="font-size:16px;">${escapeHtml(trData(profile.tier))} · Singpass ${escapeHtml((auth && auth.nric_masked) || t("verified"))}</div>
+        <h1 class="page-title" style="font-size:1.6875rem;">${escapeHtml(profile.name)}</h1>
+        <div class="card-sub" style="font-size:1rem;">${escapeHtml(trData(profile.tier))} · Singpass ${escapeHtml((auth && auth.nric_masked) || t("verified"))}</div>
       </div>
       <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
         ${speakerIconSvg()}
@@ -1680,12 +1851,12 @@ function renderProfile() {
 
     <div class="section-heading">${escapeHtml(t("my_health"))}</div>
     <div class="pill-row">
-      ${(profile.health || []).map((h) => `<span class="pill-tag" style="padding:7px 14px;font-size:15px;">${escapeHtml(trData(h))}</span>`).join("")}
+      ${(profile.health || []).map((h) => `<span class="pill-tag" style="padding:7px 14px;font-size:0.9375rem;">${escapeHtml(trData(h))}</span>`).join("")}
     </div>
 
     <button class="menu-card" style="margin-top:16px;" type="button" data-nav="benefits">
       <span class="menu-card-body">
-        <div class="menu-card-title" style="font-size:18px;">${escapeHtml(t("my_benefits"))}</div>
+        <div class="menu-card-title" style="font-size:1.125rem;">${escapeHtml(t("my_benefits"))}</div>
         <div class="menu-card-sub">${escapeHtml(t("profile_benefits_sub"))}</div>
       </span>
       <span class="chevron-right">›</span>
@@ -1718,6 +1889,7 @@ function renderAsk() {
       <button class="back-link" type="button" data-nav="home">‹ ${escapeHtml(t("home"))}</button>
       <div class="sub-header-actions">
         ${renderLangSelect(true)}
+        ${textSizeSettingsButtonHtml()}
       </div>
     </div>
 
@@ -1760,7 +1932,7 @@ function renderAsk() {
                (rb, idx) => `
              <div class="card" style="padding:12px 14px;margin-bottom:8px;">
                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                 <div style="font-weight:800;font-size:16px;">#${idx + 1} ${escapeHtml(rb.title)}</div>
+                 <div style="font-weight:800;font-size:1rem;">#${idx + 1} ${escapeHtml(rb.title)}</div>
                  <span class="status-chip eligible">${escapeHtml(rb.status_badge || t("eligible_short"))}</span>
                </div>
                <div class="card-sub" style="margin-top:4px;">${escapeHtml(rb.amount || "")}</div>
@@ -1778,7 +1950,7 @@ function renderAsk() {
                (c) => `
              <button class="contact-mini-card" type="button" data-call-name="${escapeHtml(c.name)}" data-call-num="${escapeHtml(c.number)}">
                <div>
-                 <div style="font-weight:800;font-size:16px;">${escapeHtml(c.name)}</div>
+                 <div style="font-weight:800;font-size:1rem;">${escapeHtml(c.name)}</div>
                  <div class="card-sub">${escapeHtml(c.note || "")}</div>
                </div>
                <div class="hotline-num">${escapeHtml(c.number)}</div>
@@ -1828,7 +2000,7 @@ function renderScan() {
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
       </div>
-      <div style="font-size:15px;font-weight:700;color:var(--text);margin-top:8px;">${escapeHtml(t("fit_box"))}</div>
+      <div style="font-size:0.9375rem;font-weight:700;color:var(--text);margin-top:8px;">${escapeHtml(t("fit_box"))}</div>
     </div>
 
     <button class="btn-blush" type="button" id="takePhotoBtn">
@@ -1890,14 +2062,14 @@ function renderLetterResult() {
         }
       </button>
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:800;font-size:17px;color:var(--text);">${escapeHtml(letter.sender)}</div>
+        <div style="font-weight:800;font-size:1.0625rem;color:var(--text);">${escapeHtml(letter.sender)}</div>
         <div class="card-sub">${escapeHtml(letter.letter_type)} · ${escapeHtml(letter.dated)}</div>
       </div>
     </div>
 
     <div class="scam-banner ${escapeHtml(scam.status || "caution")}">
-      <div style="font-weight:900;font-size:16px;">${scam.status === "warning" ? "⚠ " : scam.status === "safe" ? "✓ " : "ⓘ "}${escapeHtml(scam.label || t("safety_check"))}</div>
-      ${scam.note ? `<div style="font-size:14px;margin-top:4px;">${escapeHtml(scam.note)}</div>` : ""}
+      <div style="font-weight:900;font-size:1rem;">${scam.status === "warning" ? "⚠ " : scam.status === "safe" ? "✓ " : "ⓘ "}${escapeHtml(scam.label || t("safety_check"))}</div>
+      ${scam.note ? `<div style="font-size:0.875rem;margin-top:4px;">${escapeHtml(scam.note)}</div>` : ""}
     </div>
 
     <div class="simple-words-card">
@@ -1907,7 +2079,7 @@ function renderLetterResult() {
           ${speakerIconSvg()}
         </button>
       </div>
-      <p style="font-size:17px;margin:0;">${escapeHtml(letter.in_short)}</p>
+      <p style="font-size:1.0625rem;margin:0;">${escapeHtml(letter.in_short)}</p>
     </div>
 
     <div class="card">
@@ -1929,7 +2101,7 @@ function renderLetterResult() {
           ? `<div class="meta-grid-2" style="margin-top:10px;">
                ${keyInfo
                  .map(
-                   (k) => `<div><div class="meta-label">${escapeHtml(k.label)}</div><div class="meta-val" style="font-size:15px;">${escapeHtml(k.value)}</div></div>`
+                   (k) => `<div><div class="meta-label">${escapeHtml(k.label)}</div><div class="meta-val" style="font-size:0.9375rem;">${escapeHtml(k.value)}</div></div>`
                  )
                  .join("")}
              </div>`
@@ -1951,7 +2123,7 @@ function renderLetterResult() {
     </div>
 
     <div class="important-box">
-      <span style="color:var(--pink);font-weight:900;font-size:20px;">ⓘ</span>
+      <span style="color:var(--pink);font-weight:900;font-size:1.25rem;">ⓘ</span>
       <div><strong>${escapeHtml(t("important_label"))}</strong> ${escapeHtml(letter.important)}</div>
     </div>
 
@@ -1994,18 +2166,18 @@ function renderHotlines() {
 
     <button class="non-emerg-card" type="button" data-call-name="${escapeHtml(h.non_emergency.name)}" data-call-num="${escapeHtml(h.non_emergency.number)}">
       <div>
-        <div style="font-weight:800;font-size:17px;">${escapeHtml(h.non_emergency.name)}</div>
+        <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(h.non_emergency.name)}</div>
         <div class="card-sub">${escapeHtml(h.non_emergency.description)}</div>
       </div>
-      <div style="font-size:22px;font-weight:900;color:var(--pink);">${escapeHtml(h.non_emergency.number)}</div>
+      <div style="font-size:1.375rem;font-weight:900;color:var(--pink);">${escapeHtml(h.non_emergency.number)}</div>
     </button>
 
     <div class="section-heading">${escapeHtml(t("care_seniors_heading"))}</div>
     <div class="card">
-      <div style="font-weight:800;font-size:18px;">${escapeHtml(h.care_for_seniors.name)}</div>
-      <p style="margin:6px 0;font-size:15px;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.description)}</p>
-      <p style="margin:0 0 12px;font-size:14px;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.hours)}</p>
-      <button class="btn-primary" style="font-size:19px;" type="button" data-call-name="${escapeHtml(h.care_for_seniors.name)}" data-call-num="${escapeHtml(h.care_for_seniors.number)}">
+      <div style="font-weight:800;font-size:1.125rem;">${escapeHtml(h.care_for_seniors.name)}</div>
+      <p style="margin:6px 0;font-size:0.9375rem;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.description)}</p>
+      <p style="margin:0 0 12px;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.hours)}</p>
+      <button class="btn-primary" style="font-size:1.1875rem;" type="button" data-call-name="${escapeHtml(h.care_for_seniors.name)}" data-call-num="${escapeHtml(h.care_for_seniors.number)}">
         📞 <span>${escapeHtml(h.care_for_seniors.number)}</span>
       </button>
     </div>
@@ -2016,7 +2188,7 @@ function renderHotlines() {
         (b) => `
       <button class="hotline-row" type="button" data-call-name="${escapeHtml(b.name)}" data-call-num="${escapeHtml(b.number)}">
         <div>
-          <div style="font-weight:800;font-size:17px;">${escapeHtml(b.name)}</div>
+          <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(b.name)}</div>
           <div class="card-sub">${escapeHtml(b.description)}</div>
         </div>
         <div class="hotline-num">${escapeHtml(b.number)}</div>
@@ -2030,7 +2202,7 @@ function renderHotlines() {
         (b) => `
       <button class="hotline-row" type="button" data-call-name="${escapeHtml(b.name)}" data-call-num="${escapeHtml(b.number)}">
         <div>
-          <div style="font-weight:800;font-size:17px;">${escapeHtml(b.name)}</div>
+          <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(b.name)}</div>
           <div class="card-sub">${escapeHtml(b.description)}</div>
         </div>
         <div class="hotline-num">${escapeHtml(b.number)}</div>
@@ -2078,22 +2250,62 @@ function render() {
   }
   document.documentElement.lang = appState.data.language || "en";
   container.innerHTML = html;
+  document.getElementById("appShell").classList.toggle("home-route", appState.route === "home");
   updateBottomNav();
   bindDynamicHandlers();
 }
 
 /* ---------- Modals & Actions ---------- */
 
-function openModal(html) {
+function openModal(html, labelledBy = null, describedBy = null) {
   const backdrop = document.getElementById("modalBackdrop");
   const content = document.getElementById("modalContent");
   content.innerHTML = html;
+  if (labelledBy) {
+    backdrop.setAttribute("aria-labelledby", labelledBy);
+  } else {
+    backdrop.removeAttribute("aria-labelledby");
+  }
+  if (describedBy) {
+    backdrop.setAttribute("aria-describedby", describedBy);
+  } else {
+    backdrop.removeAttribute("aria-describedby");
+  }
   backdrop.classList.remove("hidden");
 }
 
 function closeModal() {
   document.getElementById("modalBackdrop").classList.add("hidden");
   document.getElementById("modalContent").innerHTML = "";
+  document.getElementById("modalBackdrop").removeAttribute("aria-labelledby");
+  document.getElementById("modalBackdrop").removeAttribute("aria-describedby");
+  if (textSizeSettingsTrigger) {
+    textSizeSettingsTrigger = null;
+    const trigger = document.getElementById("textSizeSettingsBtn");
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.focus();
+    }
+  }
+}
+
+function openTextSizeSettings(trigger) {
+  textSizeSettingsTrigger = trigger;
+  trigger.setAttribute("aria-expanded", "true");
+  openModal(renderTextSizeSettingsPanel(), "textSizeSettingsTitle", "textSizeSettingsDescription");
+
+  document.querySelectorAll('input[name="appTextSize"]').forEach((input) => {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      applyTextSizePreference(input.value, true);
+      document.querySelectorAll(".text-size-option").forEach((option) => {
+        option.classList.toggle("selected", option.contains(input));
+      });
+    });
+  });
+
+  document.getElementById("closeTextSizeSettingsBtn").addEventListener("click", closeModal);
+  document.querySelector('input[name="appTextSize"]:checked')?.focus();
 }
 
 async function askAssistant(question, letterContext = null, options = {}) {
@@ -2181,7 +2393,7 @@ function openVoiceModal(mode = "ask") {
   openModal(`
     <div style="text-align:center;">
       <div class="listening-pulse">${micIconSvg(34)}</div>
-      <h2 style="margin:0 0 6px;font-size:23px;">${isTodo ? escapeHtml(t("voice_say_todo")) : escapeHtml(t("voice_listening", { name: greetingName }))}</h2>
+      <h2 style="margin:0 0 6px;font-size:1.4375rem;">${isTodo ? escapeHtml(t("voice_say_todo")) : escapeHtml(t("voice_listening", { name: greetingName }))}</h2>
       <p class="card-sub" id="voiceStatusText" style="margin-bottom:14px;">
         ${SpeechRec ? escapeHtml(t("voice_speak_or_type")) : escapeHtml(t("voice_no_mic"))}
       </p>
@@ -2318,7 +2530,7 @@ async function openCameraOrFilePicker(cameraInput) {
         stream.getTracks().forEach((tr) => tr.stop());
       };
       openModal(`
-        <h2 style="margin:0 0 8px;font-size:21px;">${escapeHtml(t("take_photo"))}</h2>
+        <h2 style="margin:0 0 8px;font-size:1.3125rem;">${escapeHtml(t("take_photo"))}</h2>
         <p class="card-sub" style="margin-bottom:10px;">${escapeHtml(t("camera_ready"))}</p>
         <div class="camera-video-box">
           <video id="liveCameraVideo" autoplay playsinline muted></video>
@@ -2403,7 +2615,7 @@ async function scanUploadedFile(file) {
 function openEditProfileModal() {
   const p = appState.data.profile;
   openModal(`
-    <h2 style="margin:0 0 12px;font-size:22px;">${escapeHtml(t("edit_profile_title"))}</h2>
+    <h2 style="margin:0 0 12px;font-size:1.375rem;">${escapeHtml(t("edit_profile_title"))}</h2>
     <form id="editProfileForm">
       <div class="form-field"><label>${escapeHtml(t("field_full_name"))}</label><input name="name" value="${escapeHtml(p.name)}" required /></div>
       <div class="form-field"><label>${escapeHtml(t("field_call_you"))}</label><input name="greeting_name" value="${escapeHtml(p.greeting_name)}" required /></div>
@@ -2465,6 +2677,11 @@ function bindDynamicHandlers() {
     el.addEventListener("click", () => navigate(el.getAttribute("data-nav")));
   });
 
+  const textSizeSettingsBtn = document.getElementById("textSizeSettingsBtn");
+  if (textSizeSettingsBtn) {
+    textSizeSettingsBtn.addEventListener("click", () => openTextSizeSettings(textSizeSettingsBtn));
+  }
+
   document.querySelectorAll("[data-back]").forEach((el) => {
     el.addEventListener("click", () => goBack(el.getAttribute("data-back")));
   });
@@ -2510,20 +2727,20 @@ function bindDynamicHandlers() {
     openSingpassBtn.addEventListener("click", () => {
       openModal(`
         <div style="text-align:center;">
-          <div style="display:inline-block;background:#cf0b24;color:#fff;font-weight:900;padding:4px 14px;border-radius:10px;font-size:15px;margin-bottom:10px;">singpass MyInfo</div>
-          <h2 style="margin:0 0 6px;font-size:22px;">${escapeHtml(t("singpass_modal_title"))}</h2>
+          <div style="display:inline-block;background:#cf0b24;color:#fff;font-weight:900;padding:4px 14px;border-radius:10px;font-size:0.9375rem;margin-bottom:10px;">singpass MyInfo</div>
+          <h2 style="margin:0 0 6px;font-size:1.375rem;">${escapeHtml(t("singpass_modal_title"))}</h2>
           <p class="card-sub" style="margin-bottom:14px;">${escapeHtml(t("singpass_modal_sub"))}</p>
           <button class="persona-card" type="button" data-singpass-persona="teo">
-            <div class="avatar-circle" style="width:48px;height:48px;font-size:18px;">TE</div>
+            <div class="avatar-circle" style="width:48px;height:48px;font-size:1.125rem;">TE</div>
             <div>
-              <div style="font-weight:800;font-size:17px;">Teo En Ming (${escapeHtml(trData("Uncle Teo"))})</div>
+              <div style="font-weight:800;font-size:1.0625rem;">Teo En Ming (${escapeHtml(trData("Uncle Teo"))})</div>
               <div class="card-sub">${escapeHtml(t("persona_teo_sub"))}</div>
             </div>
           </button>
           <button class="persona-card" type="button" data-singpass-persona="tan">
-            <div class="avatar-circle" style="width:48px;height:48px;font-size:18px;">TM</div>
+            <div class="avatar-circle" style="width:48px;height:48px;font-size:1.125rem;">TM</div>
             <div>
-              <div style="font-weight:800;font-size:17px;">Tan Mei Ling (${escapeHtml(trData("Auntie Mei Ling"))})</div>
+              <div style="font-weight:800;font-size:1.0625rem;">Tan Mei Ling (${escapeHtml(trData("Auntie Mei Ling"))})</div>
               <div class="card-sub">${escapeHtml(t("persona_tan_sub"))}</div>
             </div>
           </button>
@@ -2596,10 +2813,10 @@ function bindDynamicHandlers() {
       }
 
       openModal(`
-        <h2 style="margin:0 0 6px;font-size:22px;">${escapeHtml(t("remind_modal_title"))}</h2>
+        <h2 style="margin:0 0 6px;font-size:1.375rem;">${escapeHtml(t("remind_modal_title"))}</h2>
         <p class="card-sub" style="margin-bottom:14px;">${escapeHtml(trData((current && current.title) || "Reminder"))}</p>
         <div style="display:flex;flex-direction:column;gap:10px;">
-          <button class="btn-primary" style="font-size:17px;padding:13px;" type="button" data-remind-choice="Now (Demo)" data-delay="400">${escapeHtml(t("remind_now"))}</button>
+          <button class="btn-primary" style="font-size:1.0625rem;padding:13px;" type="button" data-remind-choice="Now (Demo)" data-delay="400">${escapeHtml(t("remind_now"))}</button>
           <button class="btn-sm-outline" type="button" data-remind-choice="In 10 seconds" data-delay="10000">${escapeHtml(t("remind_10s"))}</button>
           <button class="btn-sm-outline" type="button" data-remind-choice="Tomorrow 9:00 AM" data-delay="0">${escapeHtml(t("remind_tomorrow"))}</button>
           <button class="text-action-center" style="margin-top:4px;" type="button" id="cancelRemindModal">${escapeHtml(t("cancel"))}</button>
@@ -2685,7 +2902,7 @@ function bindDynamicHandlers() {
       if (!b) return;
       const steps = b.how_to_claim || [];
       openModal(`
-        <h2 style="margin:0 0 6px;font-size:22px;">${escapeHtml(b.title)}</h2>
+        <h2 style="margin:0 0 6px;font-size:1.375rem;">${escapeHtml(b.title)}</h2>
         <p class="card-sub" style="margin-bottom:12px;">${escapeHtml(b.amount || "")}</p>
         <div class="step-list" style="margin-bottom:16px;">
           ${steps.map((s, i) => `<div class="step-item"><span class="step-num">${i + 1}</span><div>${escapeHtml(s)}</div></div>`).join("")}
@@ -2772,7 +2989,7 @@ function bindDynamicHandlers() {
       ? `<img class="letter-photo-preview" src="${escapeHtml(photoSrc)}" alt="${escapeHtml(t("photo_of_letter"))}" />`
       : `<div class="letter-text-preview">${escapeHtml(appState.scannedLetter.preview_text || t("no_preview"))}</div>`;
     openModal(`
-      <h2 style="margin:0 0 12px;font-size:21px;">${escapeHtml(t("photo_of_letter"))}</h2>
+      <h2 style="margin:0 0 12px;font-size:1.3125rem;">${escapeHtml(t("photo_of_letter"))}</h2>
       ${previewBody}
       <button class="btn-primary" style="margin-top:14px;" type="button" id="closeLetterPhotoBtn">${escapeHtml(t("close"))}</button>
     `);
@@ -2796,8 +3013,8 @@ function bindDynamicHandlers() {
       const num = el.getAttribute("data-call-num");
       const telHref = `tel:${num.replace(/\s+/g, "")}`;
       openModal(`
-        <h2 style="margin:0 0 6px;font-size:22px;">${escapeHtml(t("call_confirm_prefix", { name }))}</h2>
-        <div style="font-size:30px;font-weight:900;color:var(--green);margin:8px 0 16px;">${escapeHtml(num)}</div>
+        <h2 style="margin:0 0 6px;font-size:1.375rem;">${escapeHtml(t("call_confirm_prefix", { name }))}</h2>
+        <div style="font-size:1.875rem;font-weight:900;color:var(--green);margin:8px 0 16px;">${escapeHtml(num)}</div>
         <div class="btn-row-2">
           <button class="btn-sm-outline" type="button" id="cancelCallModal">${escapeHtml(t("cancel"))}</button>
           <a class="btn-sm-solid" style="text-decoration:none;text-align:center;" href="${escapeHtml(telHref)}">${escapeHtml(t("call_now"))}</a>
@@ -2817,5 +3034,29 @@ document.getElementById("modalBackdrop").addEventListener("click", (e) => {
   if (e.target.id === "modalBackdrop") closeModal();
 });
 
+document.addEventListener("keydown", (e) => {
+  if (!textSizeSettingsTrigger) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeModal();
+    return;
+  }
+  if (e.key === "Tab") {
+    const focusable = [...document.querySelectorAll("#modalContent button, #modalContent input, #modalContent [tabindex]:not([tabindex='-1'])")]
+      .filter((element) => !element.disabled);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+applyTextSizePreference(savedTextSizePreference());
 registerPwa();
 render();
