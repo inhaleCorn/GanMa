@@ -149,6 +149,68 @@ def test_voice_navigation_and_scam_scan(tmp_path: Path) -> None:
     assert scam_res.json()["scam_check"]["status"] == "warning"
 
 
+def test_voice_transcription_endpoint_uses_gemini(tmp_path: Path, monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    class FakeModels:
+        def generate_content(self, *, model: str, contents: list[object]):
+            assert model == "gemini-2.5-flash"
+            assert len(contents) == 2
+            return SimpleNamespace(text="What benefits can I get?")
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FakeModels()))
+    client = _client(tmp_path)
+    response = client.post(
+        "/api/transcribe-voice",
+        files={"audio": ("question.webm", b"sample audio bytes", "audio/webm")},
+        data={"language": "en"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"text": "What benefits can I get?"}
+
+
+def test_voice_transcription_requires_gemini_configuration(tmp_path: Path, monkeypatch) -> None:
+    import app.assistant
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    client = _client(tmp_path)
+    response = client.post(
+        "/api/transcribe-voice",
+        files={"audio": ("question.webm", b"sample audio bytes", "audio/webm")},
+        data={"language": "en"},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["error"] == "Online speech transcription is not configured."
+
+
+def test_voice_transcription_rejects_unsupported_audio(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    response = client.post(
+        "/api/transcribe-voice",
+        files={"audio": ("voice.txt", b"not audio", "text/plain")},
+        data={"language": "en"},
+    )
+
+    assert response.status_code == 415
+    assert response.json()["error"] == "Unsupported audio format."
+
+
+def test_voice_transcription_rejects_oversized_audio(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    response = client.post(
+        "/api/transcribe-voice",
+        files={"audio": ("voice.webm", b"x" * (2 * 1024 * 1024 + 1), "audio/webm")},
+        data={"language": "en"},
+    )
+
+    assert response.status_code == 413
+    assert response.json()["error"] == "The audio recording is too large."
+
+
 def test_multilingual_auto_translation_endpoints(tmp_path: Path) -> None:
     client = _client(tmp_path)
 

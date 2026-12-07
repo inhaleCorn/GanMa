@@ -161,15 +161,24 @@ const I18N = {
     voice_say_todo: "Say your new to-do",
     voice_listening: "I'm listening, {name}",
     voice_speak_or_type: "Speak now, or type below if you prefer.",
-    voice_no_mic: "Voice mic not available in this browser — type below!",
+    voice_no_mic: "Browser voice input isn't available here. Try the recording option below, or dictate with your keyboard.",
     voice_todo_placeholder: "e.g. Collect medicine at Polyclinic",
     voice_ask_placeholder: "e.g. What benefits can I get?",
+    voice_record_audio: "Record voice",
+    voice_stop_audio: "Stop and transcribe",
+    voice_record_notice: "Optional: record up to 30 seconds. Audio is sent to Google Gemini when you tap Stop (or at 30 seconds). Avoid private details.",
+    voice_recording: "Recording. Tap stop when you have finished speaking.",
+    voice_transcribing: "Transcribing your recording...",
+    voice_transcript_ready: "Transcript added below. Please check it before sending.",
+    voice_record_unsupported: "Audio recording is not supported on this device. Use keyboard Dictation instead.",
+    voice_transcription_unavailable: "Online transcription isn't configured. Use keyboard Dictation instead.",
+    voice_transcription_failed: "Could not transcribe the audio. Please try again or type below.",
     voice_when: "When",
     voice_where: "Where",
     voice_tomorrow: "Tomorrow",
     voice_add_todo: "Add To-Do",
     voice_ask_ganma: "Ask GanMa",
-    voice_mic_error: "Couldn't hear mic — please type your message below.",
+    voice_mic_error: "Safari couldn't start voice input. Check this site's microphone permission, or use the keyboard microphone to dictate below.",
     voice_unsupported: "Voice playback is not supported in this browser.",
     scan_sub: "Lay the letter flat. Hold your phone above it.",
     fit_box: "Fit the whole letter inside the box",
@@ -372,15 +381,24 @@ const I18N = {
     voice_say_todo: "说出您的新待办事项",
     voice_listening: "我在听呢，{name}",
     voice_speak_or_type: "请直接说话，也可以在下方打字。",
-    voice_no_mic: "当前浏览器不支持麦克风，请在下方输入！",
+    voice_no_mic: "此浏览器无法直接识别语音。请使用下方录音选项，或使用键盘听写。",
     voice_todo_placeholder: "例如：去综合诊疗所拿药",
     voice_ask_placeholder: "例如：我可以领取哪些福利？",
+    voice_record_audio: "录制语音",
+    voice_stop_audio: "停止并转录",
+    voice_record_notice: "可选：最多录音30秒。点按停止时（或达到30秒时），录音会发送给 Google Gemini 转录。请勿录制私人资料。",
+    voice_recording: "正在录音。说完后请点按停止。",
+    voice_transcribing: "正在转录录音……",
+    voice_transcript_ready: "转录内容已填入下方。发送前请先检查。",
+    voice_record_unsupported: "此设备不支持录音。请使用键盘听写。",
+    voice_transcription_unavailable: "在线转录尚未设置。请使用键盘听写。",
+    voice_transcription_failed: "无法转录录音。请重试或在下方输入。",
     voice_when: "时间",
     voice_where: "地点",
     voice_tomorrow: "明天",
     voice_add_todo: "加入待办",
     voice_ask_ganma: "问问 GanMa",
-    voice_mic_error: "听不清麦克风——请在下方输入您的问题。",
+    voice_mic_error: "Safari 无法启动语音输入。请检查此网站的麦克风权限，或点按键盘上的麦克风进行听写。",
     voice_unsupported: "当前浏览器不支持语音朗读。",
     scan_sub: "把信件放平，把手机拿在上方。",
     fit_box: "请把整封信放进框内",
@@ -583,15 +601,24 @@ const I18N = {
     voice_say_todo: "Sebut tugas baharu anda",
     voice_listening: "Saya mendengar, {name}",
     voice_speak_or_type: "Bercakap sekarang, atau taip di bawah jika mahu.",
-    voice_no_mic: "Mikrofon suara tidak tersedia — taip di bawah!",
+    voice_no_mic: "Input suara pelayar tidak tersedia. Cuba pilihan rakaman di bawah atau gunakan imlak papan kekunci.",
     voice_todo_placeholder: "cth. Ambil ubat di Poliklinik",
     voice_ask_placeholder: "cth. Apakah manfaat yang boleh saya dapat?",
+    voice_record_audio: "Rakam suara",
+    voice_stop_audio: "Henti dan transkripsikan",
+    voice_record_notice: "Pilihan: rakam sehingga 30 saat. Audio dihantar kepada Google Gemini apabila anda menekan Henti (atau selepas 30 saat). Elakkan maklumat peribadi.",
+    voice_recording: "Sedang merakam. Tekan henti selepas selesai bercakap.",
+    voice_transcribing: "Sedang mentranskripsikan rakaman...",
+    voice_transcript_ready: "Transkrip telah dimasukkan di bawah. Semak sebelum menghantar.",
+    voice_record_unsupported: "Rakaman audio tidak disokong pada peranti ini. Gunakan imlak papan kekunci.",
+    voice_transcription_unavailable: "Transkripsi dalam talian belum disediakan. Gunakan imlak papan kekunci.",
+    voice_transcription_failed: "Audio tidak dapat ditranskripsikan. Cuba lagi atau taip di bawah.",
     voice_when: "Bila",
     voice_where: "Di mana",
     voice_tomorrow: "Esok",
     voice_add_todo: "Tambah Tugas",
     voice_ask_ganma: "Tanya GanMa",
-    voice_mic_error: "Tidak dapat mendengar mikrofon — sila taip mesej di bawah.",
+    voice_mic_error: "Safari tidak dapat memulakan input suara. Semak kebenaran mikrofon laman ini atau gunakan mikrofon papan kekunci untuk imlak.",
     voice_unsupported: "Main balik suara tidak disokong dalam pelayar ini.",
     scan_sub: "Letakkan surat rata. Pegang telefon di atasnya.",
     fit_box: "Muatkan seluruh surat dalam kotak",
@@ -794,15 +821,24 @@ const I18N = {
     voice_say_todo: "உங்கள் புதிய பணியைச் சொல்லுங்கள்",
     voice_listening: "நான் கேட்கிறேன், {name}",
     voice_speak_or_type: "இப்போது பேசுங்கள், அல்லது கீழே தட்டச்சு செய்யுங்கள்.",
-    voice_no_mic: "இந்த உலாவியில் மைக் வசதி இல்லை — கீழே தட்டச்சு செய்யவும்!",
+    voice_no_mic: "இந்த உலாவியில் குரல் உள்ளீடு கிடைக்கவில்லை. கீழே உள்ள பதிவு விருப்பத்தை முயற்சிக்கவும் அல்லது விசைப்பலகை குரல் உள்ளீட்டைப் பயன்படுத்தவும்.",
     voice_todo_placeholder: "எ.கா. பாலிகிளினிக்கில் மருந்து வாங்கு",
     voice_ask_placeholder: "எ.கா. எனக்கு என்ன சலுகைகள் கிடைக்கும்?",
+    voice_record_audio: "குரலைப் பதிவு செய்",
+    voice_stop_audio: "நிறுத்தி உரையாக மாற்று",
+    voice_record_notice: "விருப்பம்: 30 விநாடிகள் வரை பதிவு செய்யலாம். நிறுத்தும்போது (அல்லது 30 விநாடிகளில்) ஒலி Google Gemini-க்கு அனுப்பப்படும். தனிப்பட்ட விவரங்களைத் தவிர்க்கவும்.",
+    voice_recording: "பதிவு செய்கிறது. பேசி முடித்ததும் நிறுத்தவும்.",
+    voice_transcribing: "பதிவை உரையாக மாற்றுகிறது...",
+    voice_transcript_ready: "மாற்றிய உரை கீழே சேர்க்கப்பட்டது. அனுப்பும் முன் சரிபார்க்கவும்.",
+    voice_record_unsupported: "இந்தச் சாதனத்தில் ஒலிப் பதிவு ஆதரிக்கப்படவில்லை. விசைப்பலகை குரல் உள்ளீட்டைப் பயன்படுத்தவும்.",
+    voice_transcription_unavailable: "இணைய உரைமாற்று அமைக்கப்படவில்லை. விசைப்பலகை குரல் உள்ளீட்டைப் பயன்படுத்தவும்.",
+    voice_transcription_failed: "ஒலியை உரையாக மாற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது கீழே தட்டச்சு செய்யவும்.",
     voice_when: "எப்போது",
     voice_where: "எங்கே",
     voice_tomorrow: "நாளை",
     voice_add_todo: "பட்டியலில் சேர்",
     voice_ask_ganma: "GanMa-விடம் கேள்",
-    voice_mic_error: "மைக் கேட்கவில்லை — கீழே தட்டச்சு செய்யவும்.",
+    voice_mic_error: "Safari-யில் குரல் உள்ளீட்டைத் தொடங்க முடியவில்லை. இந்தத் தளத்தின் மைக் அனுமதியைச் சரிபார்க்கவும் அல்லது விசைப்பலகை மைக்கைப் பயன்படுத்தவும்.",
     voice_unsupported: "இந்த உலாவியில் குரல் வாசிப்பு ஆதரிக்கப்படவில்லை.",
     scan_sub: "கடிதத்தை தட்டையாக வைத்து மேலே போனைப் பிடியுங்கள்.",
     fit_box: "முழு கடிதத்தையும் கட்டத்திற்குள் வைக்கவும்",
@@ -2389,17 +2425,32 @@ function openVoiceModal(mode = "ask") {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const greetingName = trData(appState.data.profile.greeting_name || "Uncle Teo");
   let recognition = null;
+  let receivedFinalResult = false;
+  let mediaStream = null;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let transcribeOnStop = false;
+  let recordingTimeout = null;
+
+  const showVoiceError = () => {
+    const status = document.getElementById("voiceStatusText");
+    if (status) status.textContent = t("voice_mic_error");
+  };
 
   openModal(`
     <div style="text-align:center;">
       <div class="listening-pulse">${micIconSvg(34)}</div>
       <h2 style="margin:0 0 6px;font-size:1.4375rem;">${isTodo ? escapeHtml(t("voice_say_todo")) : escapeHtml(t("voice_listening", { name: greetingName }))}</h2>
-      <p class="card-sub" id="voiceStatusText" style="margin-bottom:14px;">
+      <p class="card-sub" id="voiceStatusText" role="status" aria-live="polite" style="margin-bottom:14px;">
         ${SpeechRec ? escapeHtml(t("voice_speak_or_type")) : escapeHtml(t("voice_no_mic"))}
       </p>
       <form id="voiceFallbackForm">
         <div class="form-field" style="text-align:left;">
           <input id="voiceInputBox" type="text" placeholder="${escapeHtml(isTodo ? t("voice_todo_placeholder") : t("voice_ask_placeholder"))}" required />
+        </div>
+        <div style="margin:10px 0 12px;">
+          <button class="btn-sm-outline" style="width:100%;min-height:48px;" type="button" id="recordVoiceBtn">${escapeHtml(t("voice_record_audio"))}</button>
+          <p class="card-sub" style="margin:8px 0 0;">${escapeHtml(t("voice_record_notice"))}</p>
         </div>
         ${
           isTodo
@@ -2419,18 +2470,95 @@ function openVoiceModal(mode = "ask") {
 
   const stopRec = () => {
     if (recognition) {
-      try { recognition.stop(); } catch (_) {}
+      const activeRecognition = recognition;
       recognition = null;
+      activeRecognition.onend = null;
+      activeRecognition.onerror = null;
+      try { activeRecognition.stop(); } catch (_) {}
+    }
+  };
+
+  const recordVoiceBtn = document.getElementById("recordVoiceBtn");
+  const setVoiceStatus = (message) => {
+    const status = document.getElementById("voiceStatusText");
+    if (status) status.textContent = message;
+  };
+  const releaseMediaStream = () => {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((track) => track.stop());
+      mediaStream = null;
+    }
+  };
+  const setRecordButton = (label, disabled = false) => {
+    if (!recordVoiceBtn.isConnected) return;
+    recordVoiceBtn.textContent = label;
+    recordVoiceBtn.disabled = disabled;
+  };
+  const stopCloudRecording = (shouldTranscribe) => {
+    transcribeOnStop = shouldTranscribe;
+    if (recordingTimeout) {
+      clearTimeout(recordingTimeout);
+      recordingTimeout = null;
+    }
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      if (shouldTranscribe) {
+        setRecordButton(t("voice_transcribing"), true);
+        setVoiceStatus(t("voice_transcribing"));
+      }
+      mediaRecorder.stop();
+    } else {
+      releaseMediaStream();
+    }
+  };
+  const sendRecordingForTranscription = async (blob, mimeType) => {
+    const formData = new FormData();
+    const extension = mimeType.includes("mp4")
+      ? "mp4"
+      : mimeType.includes("aac")
+        ? "aac"
+        : mimeType.includes("ogg")
+          ? "ogg"
+          : mimeType.includes("wav")
+            ? "wav"
+            : mimeType.includes("mpeg") || mimeType.includes("mp3")
+              ? "mp3"
+              : "webm";
+    formData.append("audio", blob, `voice-recording.${extension}`);
+    formData.append("language", appState.data.language || "en");
+
+    try {
+      const response = await fetch("/api/transcribe-voice", { method: "POST", body: formData });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        console.error(`Voice transcription failed with HTTP ${response.status}.`);
+        setVoiceStatus(
+          response.status === 503
+            ? t("voice_transcription_unavailable")
+            : t("voice_transcription_failed")
+        );
+        return;
+      }
+
+      const input = document.getElementById("voiceInputBox");
+      if (input) input.value = result.text || "";
+      setVoiceStatus(result.text ? t("voice_transcript_ready") : t("voice_transcription_failed"));
+    } catch (error) {
+      console.error("Voice transcription request failed.", error);
+      setVoiceStatus(t("voice_transcription_failed"));
+    } finally {
+      setRecordButton(t("voice_record_audio"));
     }
   };
 
   document.getElementById("cancelVoiceModal").addEventListener("click", () => {
+    stopCloudRecording(false);
     stopRec();
     closeModal();
   });
 
   document.getElementById("voiceFallbackForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    stopCloudRecording(false);
     stopRec();
     const text = document.getElementById("voiceInputBox").value.trim();
     if (!text) return;
@@ -2445,6 +2573,74 @@ function openVoiceModal(mode = "ask") {
     }
   });
 
+  recordVoiceBtn.addEventListener("click", async () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      stopCloudRecording(true);
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || window.isSecureContext === false) {
+      setVoiceStatus(t("voice_record_unsupported"));
+      return;
+    }
+
+    stopRec();
+    audioChunks = [];
+    recordVoiceBtn.disabled = true;
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!recordVoiceBtn.isConnected) {
+        releaseMediaStream();
+        return;
+      }
+
+      const Recorder = window.MediaRecorder;
+      const supportedTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/aac"];
+      const mimeType = supportedTypes.find(
+        (type) => typeof Recorder.isTypeSupported === "function" && Recorder.isTypeSupported(type)
+      );
+      const recorder = new Recorder(mediaStream, mimeType ? { mimeType } : undefined);
+      mediaRecorder = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) audioChunks.push(event.data);
+      };
+      recorder.onstop = async () => {
+        const shouldTranscribe = transcribeOnStop;
+        transcribeOnStop = false;
+        const recordedType = recorder.mimeType || audioChunks.find((chunk) => chunk.type)?.type || "audio/webm";
+        const recording = new Blob(audioChunks, { type: recordedType });
+        audioChunks = [];
+        mediaRecorder = null;
+        releaseMediaStream();
+
+        if (!shouldTranscribe) {
+          setRecordButton(t("voice_record_audio"));
+          return;
+        }
+        if (!recording.size) {
+          setVoiceStatus(t("voice_transcription_failed"));
+          setRecordButton(t("voice_record_audio"));
+          return;
+        }
+        await sendRecordingForTranscription(recording, recordedType);
+      };
+      recorder.onerror = (event) => {
+        console.error("Audio recording failed.", event.error || event);
+        stopCloudRecording(false);
+        setVoiceStatus(t("voice_mic_error"));
+        setRecordButton(t("voice_record_audio"));
+      };
+      recorder.start();
+      setRecordButton(t("voice_stop_audio"));
+      setVoiceStatus(t("voice_recording"));
+      recordingTimeout = setTimeout(() => stopCloudRecording(true), 30_000);
+    } catch (error) {
+      console.error("Could not request microphone access or start audio recording.", error);
+      releaseMediaStream();
+      setVoiceStatus(t("voice_mic_error"));
+      setRecordButton(t("voice_record_audio"));
+    }
+  });
+
   if (SpeechRec) {
     try {
       recognition = new SpeechRec();
@@ -2456,6 +2652,7 @@ function openVoiceModal(mode = "ask") {
         const box = document.getElementById("voiceInputBox");
         if (box) box.value = transcript;
         if (ev.results[ev.results.length - 1].isFinal && transcript.trim()) {
+          receivedFinalResult = true;
           stopRec();
           closeModal();
           if (isTodo) {
@@ -2465,12 +2662,18 @@ function openVoiceModal(mode = "ask") {
           }
         }
       };
-      recognition.onerror = () => {
-        const status = document.getElementById("voiceStatusText");
-        if (status) status.textContent = t("voice_mic_error");
+      recognition.onerror = (event) => {
+        console.error("Speech recognition failed.", event.error);
+        showVoiceError();
+      };
+      recognition.onend = () => {
+        if (!receivedFinalResult) showVoiceError();
       };
       recognition.start();
-    } catch (_) {}
+    } catch (error) {
+      console.error("Could not start speech recognition.", error);
+      showVoiceError();
+    }
   }
 }
 

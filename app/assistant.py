@@ -201,6 +201,31 @@ def _get_gemini_client():
         return None
 
 
+class TranscriptionNotConfiguredError(Exception):
+    """Raised when the optional Gemini service is unavailable."""
+
+
+def transcribe_audio(audio_bytes: bytes, mime_type: str, language: str = "en") -> str:
+    """Transcribe a short user recording with Gemini without storing the audio."""
+    client = _get_gemini_client()
+    if client is None:
+        raise TranscriptionNotConfiguredError("Online speech transcription is not configured.")
+
+    from google.genai import types
+
+    lang = normalize_lang(language)
+    prompt = (
+        f"Transcribe the spoken words in this short audio recording in "
+        f"{LANGUAGE_NAMES[lang]}. Return only the transcript, with no explanation "
+        "or answer to the speaker. If no speech is understandable, return an empty response."
+    )
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=[prompt, types.Part.from_bytes(data=audio_bytes, mime_type=mime_type)],
+    )
+    return (response.text or "").strip()
+
+
 def _clean_json_block(text: str) -> str:
     stripped = text.strip()
     if stripped.startswith("```"):

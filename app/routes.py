@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -13,13 +14,34 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from app.assistant import SAMPLE_LETTERS, analyze_letter, answer_question, translate_letter_payload
+from app.assistant import (
+    SAMPLE_LETTERS,
+    TranscriptionNotConfiguredError,
+    analyze_letter,
+    answer_question,
+    transcribe_audio,
+    translate_letter_payload,
+)
 from app.benefits import evaluate_benefits
-from app.i18n import localize_hotlines, localize_sample_list
+from app.i18n import localize_hotlines, localize_sample_list, normalize_lang
 from app.storage import Store
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+logger = logging.getLogger(__name__)
+MAX_TRANSCRIPTION_BYTES = 2 * 1024 * 1024
+SUPPORTED_AUDIO_MIME_TYPES = {
+    "audio/aac",
+    "audio/flac",
+    "audio/mp3",
+    "audio/mp4",
+    "audio/mpeg",
+    "audio/ogg",
+    "audio/wav",
+    "audio/webm",
+    "audio/x-m4a",
+    "audio/x-wav",
+}
 
 
 def create_app(store_path: Path | str | None = None) -> Starlette:
@@ -141,6 +163,38 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
         )
         return JSONResponse(result)
 
+    async def transcribe_voice(request: Request) -> JSONResponse:
+        if "multipart/form-data" not in request.headers.get("content-type", ""):
+            return JSONResponse({"error": "Upload a short audio recording."}, status_code=415)
+
+        form = await request.form()
+        upload = form.get("audio")
+        if upload is None or not hasattr(upload, "read"):
+            return JSONResponse({"error": "Missing audio recording."}, status_code=400)
+
+        mime_type = (getattr(upload, "content_type", None) or "").split(";", 1)[0].strip().lower()
+        if mime_type not in SUPPORTED_AUDIO_MIME_TYPES:
+            return JSONResponse({"error": "Unsupported audio format."}, status_code=415)
+
+        audio_bytes = await upload.read(MAX_TRANSCRIPTION_BYTES + 1)
+        if not audio_bytes:
+            return JSONResponse({"error": "The audio recording is empty."}, status_code=400)
+        if len(audio_bytes) > MAX_TRANSCRIPTION_BYTES:
+            return JSONResponse({"error": "The audio recording is too large."}, status_code=413)
+
+        language = normalize_lang(str(form.get("language") or store.get_state().get("language", "en")))
+        try:
+            transcript = transcribe_audio(audio_bytes, mime_type, language)
+        except TranscriptionNotConfiguredError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=503)
+        except Exception:
+            logger.exception("Gemini voice transcription failed.")
+            return JSONResponse({"error": "Speech transcription failed."}, status_code=502)
+
+        if not transcript:
+            return JSONResponse({"error": "No speech was detected."}, status_code=422)
+        return JSONResponse({"text": transcript})
+
     async def scan_letter(request: Request) -> JSONResponse:
         state = store.get_state()
         language = state.get("language", "en")
@@ -198,6 +252,7 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
         Route("/api/todos/{todo_id}/remind", toggle_todo_remind, methods=["POST"]),
         Route("/api/todos/{todo_id}", delete_todo, methods=["DELETE"]),
         Route("/api/ask", ask, methods=["POST"]),
+        Route("/api/transcribe-voice", transcribe_voice, methods=["POST"]),
         Route("/api/scan-letter", scan_letter, methods=["POST"]),
         Route("/api/translate-letter", translate_letter, methods=["POST"]),
         Mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static"),
