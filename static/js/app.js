@@ -949,9 +949,31 @@ const APP_ROUTES = new Set([
   "hotlines",
 ]);
 
+const LOGIN_STATE_STORAGE_KEY = "ganma-login-complete";
+
+function hasCompletedLogin() {
+  try {
+    return window.localStorage.getItem(LOGIN_STATE_STORAGE_KEY) === "true";
+  } catch (error) {
+    console.error("Unable to read the saved login state.", error);
+    return false;
+  }
+}
+
+function saveLoginState(isLoggedIn) {
+  try {
+    if (isLoggedIn) {
+      window.localStorage.setItem(LOGIN_STATE_STORAGE_KEY, "true");
+    } else {
+      window.localStorage.removeItem(LOGIN_STATE_STORAGE_KEY);
+    }
+  } catch (error) {
+    console.error("Unable to save the login state.", error);
+  }
+}
+
 function getInitialRoute() {
-  const loggedIn = window.__INITIAL_STATE__ && window.__INITIAL_STATE__.auth && window.__INITIAL_STATE__.auth.logged_in;
-  if (!loggedIn) return "login";
+  if (!hasCompletedLogin()) return "login";
 
   const requestedRoute = window.location.hash.slice(1);
   if (!APP_ROUTES.has(requestedRoute) || requestedRoute === "login") return "home";
@@ -1019,10 +1041,8 @@ function registerPwa() {
       .catch(() => null);
 
     navigator.serviceWorker.addEventListener("message", (event) => {
-      if (event.data && event.data.type === "GANMA_NAVIGATE" && event.data.route) {
-        if (appState.data.auth && appState.data.auth.logged_in) {
-          navigate(event.data.route);
-        }
+      if (event.data && event.data.type === "GANMA_NAVIGATE" && event.data.route && hasCompletedLogin()) {
+        navigate(event.data.route);
       }
     });
   }
@@ -2736,6 +2756,7 @@ function bindDynamicHandlers() {
           if (res.ok) {
             appState.data = await res.json();
             if (appState.data.sample_letters) appState.samples = appState.data.sample_letters;
+            saveLoginState(true);
             closeModal();
             navigate("home", false);
             showToast(t("welcome_toast", { name: trData(appState.data.profile.greeting_name) }));
@@ -2752,6 +2773,7 @@ function bindDynamicHandlers() {
       if (res.ok) {
         appState.data = await res.json();
         appState.history = [];
+        saveLoginState(false);
         navigate("login", false);
         showToast(t("signed_out_toast"));
       }
