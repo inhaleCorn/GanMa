@@ -99,6 +99,15 @@ html, body {
   --floral-opacity: 0.62;
 }
 
+.desktop-backdrop:has(#appShell.login-route) {
+  background-color: var(--bg-cream);
+  background-image: none;
+}
+
+.desktop-backdrop:has(#appShell.login-route) > .backdrop-floral {
+  display: none;
+}
+
 .phone-shell {
   position: relative;
   z-index: 1;
@@ -113,6 +122,10 @@ html, body {
   overflow: hidden;
 }
 
+#appShell.login-route {
+  box-shadow: 0 0 0 1px var(--border-warm-neutral);
+}
+
 @media (max-width: 500px) {
   .desktop-backdrop {
     padding: 0;
@@ -125,6 +138,10 @@ html, body {
     height: 100vh;
     height: 100dvh;
     border-radius: 0;
+    box-shadow: none;
+  }
+
+  #appShell.login-route {
     box-shadow: none;
   }
 }
@@ -154,6 +171,10 @@ html, body {
 }
 
 #appShell.home-route > .shell-floral-bg {
+  display: none;
+}
+
+#appShell.login-route > .shell-floral-bg {
   display: none;
 }
 
@@ -1707,46 +1728,92 @@ html, body {
 
 /* Login Screen (Screen 1) */
 .login-shell {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
   padding-top: 4px;
   text-align: center;
 }
 
+.login-brand-bar {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.login-brand-bar .top-controls {
+  align-self: flex-end;
+}
+
 .login-hero {
-  padding: 6px 6px 14px;
+  padding: 0 0 20px;
   text-align: center;
 }
 
 .shophouse-wrap {
   display: flex;
   justify-content: center;
-  margin: 4px auto 12px;
+  width: min(80%, 300px);
+  margin: 0 auto 14px;
 }
 
-.shophouse-svg {
-  width: 240px;
-  height: 168px;
+.shophouse-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.login-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.login-title {
+  margin: 0;
+  color: var(--text-charcoal);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.login-speaker-btn {
+  width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+}
+
+.login-description {
+  max-width: 15.625rem;
+  margin: 0 auto 20px;
+  color: var(--text-charcoal);
+  font-size: 1.125rem;
+  line-height: 1.5;
 }
 
 .btn-singpass {
   width: 100%;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: 15px;
   background: var(--red-singpass);
   color: #ffffff;
   font-size: 1.125rem;
   font-weight: 800;
-  padding: 15px 20px;
-  min-height: 54px;
+  padding: 14px 20px;
+  min-height: 56px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(223, 27, 59, 0.25);
+  box-shadow: none;
 }
 
 .btn-singpass:active {
-  transform: scale(0.98);
+  filter: brightness(0.94);
 }
 
 .singpass-badge {
@@ -1760,17 +1827,24 @@ html, body {
 }
 
 .privacy-note-card {
-  margin-top: 14px;
-  background: #faf7f2;
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  padding: 11px 14px;
+  margin-top: 18px;
+  background: var(--surface-warm-cream);
+  border: 1px solid var(--border-warm-neutral);
+  border-radius: 15px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-align: left;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-charcoal);
+}
+
+.privacy-note-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--green);
 }
 
 .persona-card {

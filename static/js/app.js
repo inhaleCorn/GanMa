@@ -1244,52 +1244,6 @@ function brandLogoHtml() {
     </div>`;
 }
 
-function shophouseSvg() {
-  return `
-  <svg class="shophouse-svg" viewBox="0 0 280 185" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Singapore Peranakan shophouse">
-    <ellipse cx="140" cy="170" rx="112" ry="9" fill="#EFE6D8"/>
-    <!-- Left bay: Nostalgic Rose Pink Peranakan Shophouse -->
-    <rect x="44" y="42" width="94" height="124" rx="3" fill="#FDEAF1" stroke="#D83879" stroke-width="2.2"/>
-    <path d="M38 44 L91 18 L142 44 Z" fill="#EC86AE" stroke="#D83879" stroke-width="2.2" stroke-linejoin="round"/>
-    <!-- Ornamental cornice & dado tiles -->
-    <line x1="44" y1="98" x2="138" y2="98" stroke="#D83879" stroke-width="1.8"/>
-    <rect x="48" y="102" width="86" height="8" rx="2" fill="#F6C8DA"/>
-    <!-- Upper arched French windows with louvred shutters -->
-    <rect x="57" y="54" width="24" height="34" rx="12" fill="#FFFFFF" stroke="#D83879" stroke-width="1.8"/>
-    <line x1="69" y1="54" x2="69" y2="88" stroke="#D83879" stroke-width="1.4"/>
-    <line x1="57" y1="70" x2="81" y2="70" stroke="#D83879" stroke-width="1.4"/>
-    <rect x="99" y="54" width="24" height="34" rx="12" fill="#FFFFFF" stroke="#D83879" stroke-width="1.8"/>
-    <line x1="111" y1="54" x2="111" y2="88" stroke="#D83879" stroke-width="1.4"/>
-    <line x1="99" y1="70" x2="123" y2="70" stroke="#D83879" stroke-width="1.4"/>
-    <!-- Ground floor pintu pagar (swinging Peranakan half-doors) & pillars -->
-    <rect x="52" y="114" width="8" height="52" fill="#FFFFFF" stroke="#D83879" stroke-width="1.5"/>
-    <rect x="122" y="114" width="8" height="52" fill="#FFFFFF" stroke="#D83879" stroke-width="1.5"/>
-    <path d="M74 166 V128 C74 118, 108 118, 108 128 V166" fill="#F9D0E0" stroke="#D83879" stroke-width="1.8"/>
-    <line x1="91" y1="120" x2="91" y2="166" stroke="#D83879" stroke-width="1.5"/>
-
-    <!-- Right bay: Heritage Mint-Jade Peranakan Shophouse -->
-    <rect x="138" y="34" width="94" height="132" rx="3" fill="#E8F4EE" stroke="#1D6E52" stroke-width="2.2"/>
-    <path d="M132 36 L185 10 L238 36 Z" fill="#4C9D80" stroke="#1D6E52" stroke-width="2.2" stroke-linejoin="round"/>
-    <line x1="138" y1="94" x2="232" y2="94" stroke="#1D6E52" stroke-width="1.8"/>
-    <rect x="142" y="98" width="86" height="8" rx="2" fill="#C4E3D3"/>
-    <!-- Upper arched windows -->
-    <rect x="151" y="48" width="24" height="36" rx="12" fill="#FFFFFF" stroke="#1D6E52" stroke-width="1.8"/>
-    <line x1="163" y1="48" x2="163" y2="84" stroke="#1D6E52" stroke-width="1.4"/>
-    <line x1="151" y1="65" x2="175" y2="65" stroke="#1D6E52" stroke-width="1.4"/>
-    <rect x="193" y="48" width="24" height="36" rx="12" fill="#FFFFFF" stroke="#1D6E52" stroke-width="1.8"/>
-    <line x1="205" y1="48" x2="205" y2="84" stroke="#1D6E52" stroke-width="1.4"/>
-    <line x1="193" y1="65" x2="217" y2="65" stroke="#1D6E52" stroke-width="1.4"/>
-    <!-- Ground floor arch & veranda pillars -->
-    <rect x="146" y="112" width="8" height="54" fill="#FFFFFF" stroke="#1D6E52" stroke-width="1.5"/>
-    <rect x="216" y="112" width="8" height="54" fill="#FFFFFF" stroke="#1D6E52" stroke-width="1.5"/>
-    <path d="M168 166 V126 C168 116, 202 116, 202 126 V166" fill="#C9E7D8" stroke="#1D6E52" stroke-width="1.8"/>
-    <line x1="185" y1="118" x2="185" y2="166" stroke="#1D6E52" stroke-width="1.5"/>
-
-    <image class="floral-decoration" href="/static/assets/florals/peranakan-floral-left.png" x="0" y="130" width="72" height="45" preserveAspectRatio="xMidYMax meet" style="--floral-opacity: 0.82"/>
-    <image class="floral-decoration" href="/static/assets/florals/peranakan-floral-right.png" x="208" y="130" width="72" height="45" preserveAspectRatio="xMidYMax meet" style="--floral-opacity: 0.82"/>
-  </svg>`;
-}
-
 function petalHaloSvg() {
   return `
   <svg class="petal-halo-svg" viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1420,8 +1374,7 @@ function renderSubHeader({ backRoute = null, navRoute = null, labelKey = "back",
 function renderBrandBar(centeredLogo = false) {
   if (centeredLogo) {
     return `
-      <div class="brand-bar" style="margin-bottom:8px;">
-        <span style="width:34px;"></span>
+      <div class="brand-bar login-brand-bar">
         ${brandLogoHtml()}
         <div class="top-controls">
           ${renderLangSelect(true)}
@@ -1447,15 +1400,17 @@ function renderLogin() {
     <div class="login-shell">
       ${renderBrandBar(true)}
       <div class="login-hero">
-        <div class="shophouse-wrap">${shophouseSvg()}</div>
+        <div class="shophouse-wrap">
+          <img class="shophouse-image" src="/static/assets/illustrations/peranakan-shophouse.png" alt="Watercolor illustration of pastel Peranakan shophouses surrounded by flowers" />
+        </div>
 
-        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;">
-          <h1 class="page-title" style="font-size:1.6875rem;">${escapeHtml(t("login_singpass"))}</h1>
-          <button class="speaker-btn" style="width:40px;height:40px;" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
+        <div class="login-heading-row">
+          <h1 class="page-title login-title">${escapeHtml(t("login_singpass"))}</h1>
+          <button class="speaker-btn login-speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
             ${speakerIconSvg()}
           </button>
         </div>
-        <p class="page-subtitle" style="font-size:0.9375rem;margin-bottom:16px;">
+        <p class="page-subtitle login-description">
           ${escapeHtml(t("login_myinfo_note"))}
         </p>
 
@@ -1465,21 +1420,12 @@ function renderLogin() {
         </button>
 
         <div class="privacy-note-card">
-          <span style="color:var(--green);display:inline-flex;flex-shrink:0;" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="privacy-note-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </span>
           <span>${escapeHtml(t("privacy_note"))}</span>
         </div>
       </div>
-
-      ${
-        appState.deferredInstallPrompt
-          ? `<div class="install-pwa-bar">
-               <div style="font-weight:700;font-size:0.9375rem;">${escapeHtml(t("install_add_home"))}</div>
-               <button class="btn-sm-solid" style="flex:0 0 auto;padding:9px 14px;" type="button" id="installPwaBtn">${escapeHtml(t("install_app"))}</button>
-             </div>`
-          : ""
-      }
     </div>
   `;
 }
@@ -2255,6 +2201,7 @@ function render() {
   document.documentElement.lang = appState.data.language || "en";
   container.innerHTML = html;
   document.getElementById("appShell").classList.toggle("home-route", appState.route === "home");
+  document.getElementById("appShell").classList.toggle("login-route", appState.route === "login");
   updateBottomNav();
   bindDynamicHandlers();
 }
