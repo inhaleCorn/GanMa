@@ -1,0 +1,31 @@
+{
+  "name": "GanMa?! — Singapore Senior AI Co-Pilot",
+  "short_name": "GanMa?!",
+  "description": "Voice-first, senior-friendly Singapore AI co-pilot for Singpass benefits, letter scanning, scam checks, and reminders.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6f0",
+  "theme_color": "#d83879",
+  "lang": "en-SG",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

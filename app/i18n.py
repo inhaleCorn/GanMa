@@ -1,0 +1,863 @@
+"""Multilingual localization helpers (en, zh, ms, ta) for GanMa backend responses."""
+
+from __future__ import annotations
+
+import copy
+import re
+from typing import Any
+
+SUPPORTED_LANGUAGES = ("en", "zh", "ms", "ta")
+
+
+def normalize_lang(language: str | None) -> str:
+    lang = (language or "en").strip().lower()
+    return lang if lang in SUPPORTED_LANGUAGES else "en"
+
+
+# Exact phrase translations for deterministic benefits, hotlines, and common labels.
+PHRASE_MAP: dict[str, dict[str, str]] = {
+    "zh": {
+        "Eligible Now": "现在符合资格",
+        "Check Tier": "查看等级",
+        "Auto-Paid": "自动发放",
+        "Auto-Covered": "自动保障",
+        "Active": "有效",
+        "Lifelong": "终身有效",
+        "Soon": "近期",
+        "Recently": "最近",
+        "One-time": "一次性",
+        "Every 6 months": "每6个月一次",
+        "Every Jul": "每年7月",
+        "Feb 2027": "2027年2月",
+        "When 55": "满55岁时",
+        "This month": "本月",
+        "Next clinic visit": "下次看诊时",
+        "Starts at 65": "65岁起开始",
+        "Age 55+": "55岁及以上",
+        "Age 50+": "50岁及以上",
+        "Age 40+": "40岁及以上",
+        "Valid until": "有效期至",
+        "Status": "状态",
+        "Next payout": "下次发放",
+        "Claim from": "领取日期",
+        "Paid on": "发放日期",
+        "Paid in": "发放月份",
+        "MediSave top-up": "保健储蓄填补",
+        "Recommended": "建议频率",
+        "Coverage": "保障期限",
+        "CHAS Pioneer Generation": "CHAS 建国一代卡",
+        "CHAS Merdeka Generation": "CHAS 立国一代卡",
+        "CHAS Blue": "CHAS 蓝卡",
+        "CHAS Green / Orange": "CHAS 绿卡 / 橙卡",
+        "GP & dental clinic subsidies": "普通科及牙科诊所津贴",
+        "Up to $28.50–$50 off GP visits, up to $540/yr chronic care, plus dental subsidies": "家庭诊所每次最高减 $28.50–$50，慢性病每年最高 $540，另加牙科津贴",
+        "Up to $23.50–$50 off GP visits, up to $520/yr chronic care, plus dental subsidies": "家庭诊所每次最高减 $23.50–$50，慢性病每年最高 $520，另加牙科津贴",
+        "Up to $18.50–$50 off GP visits, up to $500/yr chronic care, plus dental subsidies": "家庭诊所每次最高减 $18.50–$50，慢性病每年最高 $500，另加牙科津贴",
+        "Chronic care subsidies up to $300–$400/yr at CHAS GP clinics": "CHAS家庭诊所慢性病每年最高 $300–$400 津贴",
+        "Show your NRIC or CHAS card on your phone at any CHAS clinic or dental clinic.": "在任何CHAS诊所或牙科诊所出示身份证或手机上的CHAS卡。",
+        "The clinic automatically deducts your CHAS subsidy from your bill.": "诊所会自动从您的账单中扣除CHAS津贴。",
+        "If you need a replacement card, call CHAS at 1800 275 2427.": "如需补办卡，请致电 CHAS 热线 1800 275 2427。",
+        "Check CHAS clinic subsidy at next GP visit": "下次看家庭医生时确认CHAS诊所津贴",
+        "Nearest CHAS GP clinic": "附近的CHAS家庭诊所",
+        "CHAS Dental & Screening Subsidy": "CHAS 牙科与检查津贴",
+        "Polishing, scaling, dentures & crowns": "洗牙、抛光、假牙与牙冠津贴",
+        "Up to $256.50 per dental procedure": "每项牙科治疗最高津贴 $256.50",
+        "Visit a dental clinic displaying the CHAS sticker.": "前往贴有CHAS标志的牙科诊所。",
+        "Present your NRIC and CHAS / Pioneer / Merdeka card before payment.": "付款前出示身份证及CHAS/建国/立国一代卡。",
+        "Book yearly CHAS dental check-up": "预约每年一次的CHAS牙科检查",
+        "CHAS Dental Clinic": "CHAS 牙科诊所",
+        "CPF LIFE Monthly Payout": "CPF LIFE 终身入息",
+        "Lifelong monthly retirement income": "终身每月退休入息",
+        "$500 / month": "每月 $500",
+        "$500 / month (CPF LIFE)": "每月 $500（CPF LIFE）",
+        "Available from age 65": "满65岁起领取",
+        "Paid into your bank account automatically": "自动汇入您的银行账户",
+        "CPF LIFE pays directly into your PayNow-NRIC or linked bank account each month.": "CPF LIFE 每月会自动汇入您绑定的 PayNow-NRIC 或银行账户。",
+        "To update your bank account or check payout dates, call CPF Board at 1800 227 1188.": "如需更换银行账户或查询发放日期，请致电公积金局 1800 227 1188。",
+        "CDC Vouchers": "社理会邻里购物券（CDC）",
+        "For heartland hawkers, shops & supermarkets": "可用于小贩中心、邻里商店及超市",
+        "Go to go.gov.sg/cdcv and log in using Singpass (one member per household).": "前往 go.gov.sg/cdcv 并使用 Singpass 登录（每户由一位家人领取）。",
+        "Show the voucher QR code at participating hawker stalls, heartland shops, or supermarkets.": "在参与计划的小贩摊位、邻里商店或超市出示购物券二维码。",
+        "Prefer paper vouchers? Bring your NRIC to your nearest Community Club for help.": "想领纸本购物券？请携带身份证前往邻近民众俱乐部求助。",
+        "Claim $300 CDC Vouchers via Singpass or CC": "通过 Singpass 或民众俱乐部领取 $300 CDC 购物券",
+        "go.gov.sg/cdcv or Community Club": "go.gov.sg/cdcv 或民众俱乐部",
+        "GST Voucher – Cash": "消费税补助券 — 现金",
+        "Annual cost-of-living cash payout": "年度生活费现金补助",
+        "Link your NRIC to PayNow with your bank so payouts arrive automatically.": "请将身份证号码绑定银行 PayNow，补助金便会自动到账。",
+        "Call GovBenefits at 1800 2222 888 if you need to check your payout status.": "如需查询发放进度，请致电 GovBenefits 热线 1800 2222 888。",
+        "Assurance Package Seniors' Bonus": "定心与援助配套 — 乐龄花红",
+        "Extra cash support for lower-income seniors": "给予年长者的额外现金补助",
+        "From age 55": "55岁起",
+        "Credited automatically via PayNow-NRIC": "通过 PayNow-NRIC 自动入账",
+        "No application needed if you have signed up for GST Voucher before.": "若您曾登记过消费税补助券，则无需再次申请。",
+        "Check status at govbenefits.gov.sg with Singpass or call 1800 2222 888.": "可用 Singpass 登录 govbenefits.gov.sg 查询，或致电 1800 2222 888。",
+        "Pioneer Generation Package": "建国一代配套",
+        "Merdeka Generation Package": "立国一代配套",
+        "Majulah Package (Earn & Save / MediSave)": "共同前进配套（保健储蓄花红）",
+        "MediSave top-ups & MediShield Life subsidies": "保健储蓄填补与终身健保保费津贴",
+        "$400–$900/yr MediSave top-up + 40–60% MediShield Life subsidy": "每年 $400–$900 保健储蓄填补 + 40–60% 终身健保津贴",
+        "$200/yr MediSave top-up + outpatient subsidies": "每年 $200 保健储蓄填补 + 门诊津贴",
+        "MediSave Bonus up to $1,500": "最高 $1,500 保健储蓄花红",
+        "Top-up credited straight into your CPF MediSave": "填补金额直接存入您的公积金保健储蓄账户",
+        "Top-ups are deposited automatically into your MediSave account each year.": "每年填补金额都会自动存入您的保健储蓄账户。",
+        "Show your Pioneer / Merdeka card at polyclinics and specialist outpatient clinics for extra 50% / 25% off subsidised bills.": "在综合诊疗所和专科门诊出示建国/立国一代卡，可享额外 50% / 25% 折扣。",
+        "Healthier SG (Chronic & Screenings)": "健康SG（慢性病与体检）",
+        "Free health plan & subsidised 3-highs medication": "免费健康计划及“三高”药物津贴",
+        "Free recommended screenings + Healthpoints ($20 value) + Polyclinic-rate chronic meds": "免费建议体检 + 健康积分（价值$20）+ 综合诊疗所同等药费",
+        "Enrol with your regular polyclinic or Healthier SG GP clinic via HealthHub or Community Club.": "通过 HealthHub 或民众俱乐部向您的常去综合诊疗所或健康SG家庭诊所报名。",
+        "Bring your NRIC and CHAS card for subsidised 3-highs (cholesterol, blood pressure, diabetes) medicines.": "携带身份证和CHAS卡领取享有津贴的“三高”（高胆固醇、高血压、糖尿病）药物。",
+        "Healthier SG 6-month chronic check-up": "健康SG 每6个月慢性病复诊",
+        "Toa Payoh Polyclinic": "大巴窑综合诊疗所",
+        "MediShield Life + CareShield Support": "终身健保与终身护保支援",
+        "Protection for hospitalisation & long-term care": "住院及长期护理保障",
+        "Up to 60% premium subsidy + Additional Premium Support if needed": "保费最高津贴 60%，有需要时可申请额外保费援助",
+        "Premiums payable via MediSave automatically": "保费可通过保健储蓄自动扣除",
+        "Hospital stays in Class B2/C wards are automatically claimed through MediShield Life.": "入住 B2 或 C 级病房的费用将自动通过终身健保索赔。",
+        "Need help paying premiums or applying for CareShield? Call AIC at 1800 650 6060.": "若缴付保费有困难或想申请终身护保，请致电 AIC 热线 1800 650 6060。",
+        # Hotlines
+        "Ambulance / Fire": "救护车 / 消防",
+        "Police": "警察",
+        "Non-emergency ambulance": "非紧急救护车",
+        "Not urgent, but need a ride to hospital": "情况不紧急，但需要送往医院",
+        "AIC & Silver Generation Office": "护联中心（AIC）与银发族办事处",
+        "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "协助居家护理、疗养、乐龄中心及各项补助。提供英语、华语、马来语、淡米尔语服务。",
+        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "周一至周五 8:30am–8:30pm · 周六 8:30am–4:00pm",
+        "CPF Board": "公积金局（CPF）",
+        "CPF LIFE payouts": "CPF LIFE 终身入息查询",
+        "CHAS": "社保援助计划（CHAS）",
+        "CHAS card, clinic subsidies": "CHAS卡与诊所津贴",
+        "GovBenefits": "政府补助热线（GovBenefits）",
+        "GST Voucher, Pioneer Generation": "消费税补助券、建国一代配套",
+        "Claiming and using vouchers": "购物券领取与使用说明",
+        "ComCare": "社区关怀基金（ComCare）",
+        "Short of money for daily needs": "日常开销面对困难时求助",
+        "ScamShield Helpline": "反诈骗热线（ScamShield）",
+        "Not sure if a call or message is a scam": "不确定电话或短信是不是诈骗",
+        "Samaritans of Singapore": "新加坡援人协会（SOS）",
+        "Feeling down and need to talk · 24 hours": "心情低落需要倾诉 · 24小时服务",
+    },
+    "ms": {
+        "Eligible Now": "Layak Sekarang",
+        "Check Tier": "Semak Tahap",
+        "Auto-Paid": "Dibayar Automatik",
+        "Auto-Covered": "Dilindungi Automatik",
+        "Active": "Aktif",
+        "Lifelong": "Seumur hidup",
+        "Soon": "Tidak lama lagi",
+        "Recently": "Baru-baru ini",
+        "One-time": "Sekali sahaja",
+        "Every 6 months": "Setiap 6 bulan",
+        "Every Jul": "Setiap Julai",
+        "Feb 2027": "Feb 2027",
+        "When 55": "Umur 55 tahun",
+        "This month": "Bulan ini",
+        "Next clinic visit": "Lawatan klinik seterusnya",
+        "Starts at 65": "Bermula umur 65",
+        "Age 55+": "Umur 55+",
+        "Age 50+": "Umur 50+",
+        "Age 40+": "Umur 40+",
+        "Valid until": "Sah sehingga",
+        "Status": "Status",
+        "Next payout": "Bayaran seterusnya",
+        "Claim from": "Tuntut mulai",
+        "Paid on": "Dibayar pada",
+        "Paid in": "Dibayar pada",
+        "MediSave top-up": "Tokokan MediSave",
+        "Recommended": "Disyorkan",
+        "Coverage": "Perlindungan",
+        "CHAS Pioneer Generation": "CHAS Generasi Perintis",
+        "CHAS Merdeka Generation": "CHAS Generasi Merdeka",
+        "CHAS Blue": "CHAS Biru",
+        "CHAS Green / Orange": "CHAS Hijau / Jingga",
+        "GP & dental clinic subsidies": "Subsidi klinik GP & pergigian",
+        "Up to $28.50–$50 off GP visits, up to $540/yr chronic care, plus dental subsidies": "Potongan sehingga $28.50–$50 di klinik GP, sehingga $540/thn penjagaan kronik, serta subsidi pergigian",
+        "Up to $23.50–$50 off GP visits, up to $520/yr chronic care, plus dental subsidies": "Potongan sehingga $23.50–$50 di klinik GP, sehingga $520/thn penjagaan kronik, serta subsidi pergigian",
+        "Up to $18.50–$50 off GP visits, up to $500/yr chronic care, plus dental subsidies": "Potongan sehingga $18.50–$50 di klinik GP, sehingga $500/thn penjagaan kronik, serta subsidi pergigian",
+        "Chronic care subsidies up to $300–$400/yr at CHAS GP clinics": "Subsidi penjagaan kronik sehingga $300–$400/thn di klinik GP CHAS",
+        "Show your NRIC or CHAS card on your phone at any CHAS clinic or dental clinic.": "Tunjukkan NRIC atau kad CHAS di telefon anda di mana-mana klinik atau klinik pergigian CHAS.",
+        "The clinic automatically deducts your CHAS subsidy from your bill.": "Klinik akan menolak subsidi CHAS daripada bil anda secara automatik.",
+        "If you need a replacement card, call CHAS at 1800 275 2427.": "Jika perlukan kad gantian, hubungi CHAS di 1800 275 2427.",
+        "Check CHAS clinic subsidy at next GP visit": "Semak subsidi klinik CHAS pada lawatan GP seterusnya",
+        "Nearest CHAS GP clinic": "Klinik GP CHAS terdekat",
+        "CHAS Dental & Screening Subsidy": "Subsidi Pergigian & Saringan CHAS",
+        "Polishing, scaling, dentures & crowns": "Pembersihan, penskaleran, gigi palsu & korona",
+        "Up to $256.50 per dental procedure": "Sehingga $256.50 bagi setiap rawatan pergigian",
+        "Visit a dental clinic displaying the CHAS sticker.": "Kunjungi klinik pergigian yang memaparkan pelekat CHAS.",
+        "Present your NRIC and CHAS / Pioneer / Merdeka card before payment.": "Kemukakan NRIC dan kad CHAS / Perintis / Merdeka sebelum membuat bayaran.",
+        "Book yearly CHAS dental check-up": "Tempah pemeriksaan pergigian tahunan CHAS",
+        "CHAS Dental Clinic": "Klinik Pergigian CHAS",
+        "CPF LIFE Monthly Payout": "Bayaran Bulanan CPF LIFE",
+        "Lifelong monthly retirement income": "Pendapatan persaraan bulanan seumur hidup",
+        "$500 / month": "$500 / bulan",
+        "$500 / month (CPF LIFE)": "$500 / bulan (CPF LIFE)",
+        "Available from age 65": "Tersedia mulai umur 65 tahun",
+        "Paid into your bank account automatically": "Dibayar terus ke akaun bank anda secara automatik",
+        "CPF LIFE pays directly into your PayNow-NRIC or linked bank account each month.": "CPF LIFE dibayar terus ke PayNow-NRIC atau akaun bank berdaftar anda setiap bulan.",
+        "To update your bank account or check payout dates, call CPF Board at 1800 227 1188.": "Untuk kemas kini akaun bank atau semak tarikh bayaran, hubungi Lembaga CPF di 1800 227 1188.",
+        "CDC Vouchers": "Baucar CDC",
+        "For heartland hawkers, shops & supermarkets": "Untuk penjaja, kedai kejiranan & pasar raya",
+        "Go to go.gov.sg/cdcv and log in using Singpass (one member per household).": "Layari go.gov.sg/cdcv dan log masuk menggunakan Singpass (seorang wakil setiap isi rumah).",
+        "Show the voucher QR code at participating hawker stalls, heartland shops, or supermarkets.": "Tunjukkan kod QR baucar di gerai penjaja, kedai kejiranan atau pasar raya yang mengambil bahagian.",
+        "Prefer paper vouchers? Bring your NRIC to your nearest Community Club for help.": "Mahu baucar kertas? Bawa NRIC ke Kelab Masyarakat (CC) terdekat untuk bantuan.",
+        "Claim $300 CDC Vouchers via Singpass or CC": "Tuntut Baucar CDC $300 melalui Singpass atau CC",
+        "go.gov.sg/cdcv or Community Club": "go.gov.sg/cdcv atau Kelab Masyarakat",
+        "GST Voucher – Cash": "Baucar GST – Tunai",
+        "Annual cost-of-living cash payout": "Bayaran tunai kos sara hidup tahunan",
+        "Link your NRIC to PayNow with your bank so payouts arrive automatically.": "Pautkan NRIC anda dengan PayNow di bank supaya bayaran masuk secara automatik.",
+        "Call GovBenefits at 1800 2222 888 if you need to check your payout status.": "Hubungi GovBenefits di 1800 2222 888 jika ingin menyemak status bayaran anda.",
+        "Assurance Package Seniors' Bonus": "Bonus Warga Emas Pakej Jaminan",
+        "Extra cash support for lower-income seniors": "Bantuan tunai tambahan untuk warga emas",
+        "From age 55": "Mulai umur 55",
+        "Credited automatically via PayNow-NRIC": "Dikreditkan secara automatik melalui PayNow-NRIC",
+        "No application needed if you have signed up for GST Voucher before.": "Tiada permohonan diperlukan jika anda pernah mendaftar untuk Baucar GST sebelum ini.",
+        "Check status at govbenefits.gov.sg with Singpass or call 1800 2222 888.": "Semak status di govbenefits.gov.sg dengan Singpass atau hubungi 1800 2222 888.",
+        "Pioneer Generation Package": "Pakej Generasi Perintis",
+        "Merdeka Generation Package": "Pakej Generasi Merdeka",
+        "Majulah Package (Earn & Save / MediSave)": "Pakej Majulah (Bonus Simpanan / MediSave)",
+        "MediSave top-ups & MediShield Life subsidies": "Tokokan MediSave & subsidi MediShield Hayat",
+        "$400–$900/yr MediSave top-up + 40–60% MediShield Life subsidy": "Tokokan MediSave $400–$900/thn + subsidi MediShield Hayat 40–60%",
+        "$200/yr MediSave top-up + outpatient subsidies": "Tokokan MediSave $200/thn + subsidi pesakit luar",
+        "MediSave Bonus up to $1,500": "Bonus MediSave sehingga $1,500",
+        "Top-up credited straight into your CPF MediSave": "Tokokan dimasukkan terus ke akaun MediSave CPF anda",
+        "Top-ups are deposited automatically into your MediSave account each year.": "Tokokan dimasukkan secara automatik ke akaun MediSave anda setiap tahun.",
+        "Show your Pioneer / Merdeka card at polyclinics and specialist outpatient clinics for extra 50% / 25% off subsidised bills.": "Tunjukkan kad Perintis / Merdeka anda di poliklinik dan klinik pakar untuk potongan tambahan 50% / 25%.",
+        "Healthier SG (Chronic & Screenings)": "SG Lebih Sihat (Kronik & Saringan)",
+        "Free health plan & subsidised 3-highs medication": "Pelan kesihatan percuma & ubat 3 serangkai bersubsidi",
+        "Free recommended screenings + Healthpoints ($20 value) + Polyclinic-rate chronic meds": "Saringan percuma + mata Healthpoints (nilai $20) + ubat kronik pada kadar poliklinik",
+        "Enrol with your regular polyclinic or Healthier SG GP clinic via HealthHub or Community Club.": "Daftar dengan poliklinik atau klinik GP SG Lebih Sihat pilihan anda melalui HealthHub atau CC.",
+        "Bring your NRIC and CHAS card for subsidised 3-highs (cholesterol, blood pressure, diabetes) medicines.": "Bawa NRIC dan kad CHAS untuk mendapatkan ubat 3 serangkai (kolesterol, darah tinggi, kencing manis) bersubsidi.",
+        "Healthier SG 6-month chronic check-up": "Pemeriksaan kronik 6 bulan SG Lebih Sihat",
+        "Toa Payoh Polyclinic": "Poliklinik Toa Payoh",
+        "MediShield Life + CareShield Support": "Sokongan MediShield Hayat + CareShield",
+        "Protection for hospitalisation & long-term care": "Perlindungan kos hospital & penjagaan jangka panjang",
+        "Up to 60% premium subsidy + Additional Premium Support if needed": "Subsidi premium sehingga 60% + Sokongan Premium Tambahan jika perlu",
+        "Premiums payable via MediSave automatically": "Premium dibayar melalui MediSave secara automatik",
+        "Hospital stays in Class B2/C wards are automatically claimed through MediShield Life.": "Rawatan di wad Kelas B2/C hospital dituntut secara automatik melalui MediShield Hayat.",
+        "Need help paying premiums or applying for CareShield? Call AIC at 1800 650 6060.": "Perlukan bantuan membayar premium atau memohon CareShield? Hubungi AIC di 1800 650 6060.",
+        # Hotlines
+        "Ambulance / Fire": "Ambulans / Bomba",
+        "Police": "Polis",
+        "Non-emergency ambulance": "Ambulans bukan kecemasan",
+        "Not urgent, but need a ride to hospital": "Tidak kecemasan, tetapi perlu ke hospital",
+        "AIC & Silver Generation Office": "AIC & Pejabat Generasi Perak",
+        "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "Bantuan penjagaan di rumah, kejururawatan, pusat warga emas & skim bantuan. English, 华语, Melayu, தமிழ்.",
+        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "Isn–Jum 8.30pg–8.30mlm · Sab 8.30pg–4.00ptg",
+        "CPF Board": "Lembaga CPF",
+        "CPF LIFE payouts": "Bayaran CPF LIFE",
+        "CHAS": "CHAS",
+        "CHAS card, clinic subsidies": "Kad CHAS & subsidi klinik",
+        "GovBenefits": "GovBenefits",
+        "GST Voucher, Pioneer Generation": "Baucar GST & Generasi Perintis",
+        "Claiming and using vouchers": "Cara menuntut & guna baucar",
+        "ComCare": "ComCare",
+        "Short of money for daily needs": "Kekurangan wang untuk keperluan harian",
+        "ScamShield Helpline": "Talian ScamShield",
+        "Not sure if a call or message is a scam": "Tidak pasti sama ada panggilan atau mesej itu penipuan",
+        "Samaritans of Singapore": "Samaritans of Singapore (SOS)",
+        "Feeling down and need to talk · 24 hours": "Berasa murung dan perlukan teman berbual · 24 jam",
+    },
+    "ta": {
+        "Eligible Now": "இப்போது தகுதி உள்ளது",
+        "Check Tier": "நிலையைப் பார்",
+        "Auto-Paid": "தானாக செலுத்தப்படும்",
+        "Auto-Covered": "தானியங்கி பாதுகாப்பு",
+        "Active": "செயலில்",
+        "Lifelong": "வாழ்நாள் முழுவதும்",
+        "Soon": "விரைவில்",
+        "Recently": "சமீபத்தில்",
+        "One-time": "ஒரு முறை",
+        "Every 6 months": "6 மாதங்களுக்கு ஒருமுறை",
+        "Every Jul": "ஒவ்வொரு ஜூலை",
+        "Feb 2027": "பிப் 2027",
+        "When 55": "55 வயதில்",
+        "This month": "இந்த மாதம்",
+        "Next clinic visit": "அடுத்த கிளினிக் வருகை",
+        "Starts at 65": "65 வயதில் தொடங்கும்",
+        "Age 55+": "வயது 55+",
+        "Age 50+": "வயது 50+",
+        "Age 40+": "வயது 40+",
+        "Valid until": "செல்லுபடியாகும் தேதி",
+        "Status": "நிலை",
+        "Next payout": "அடுத்த தொகை",
+        "Claim from": "பெறும் தேதி",
+        "Paid on": "வழங்கப்படும் தேதி",
+        "Paid in": "வழங்கப்படும் மாதம்",
+        "MediSave top-up": "MediSave நிரப்புதல்",
+        "Recommended": "பரிந்துரைக்கப்பட்டது",
+        "Coverage": "பாதுகாப்பு",
+        "CHAS Pioneer Generation": "CHAS முன்னோடி தலைமுறை",
+        "CHAS Merdeka Generation": "CHAS மெர்டேக்கா தலைமுறை",
+        "CHAS Blue": "CHAS நீலம்",
+        "CHAS Green / Orange": "CHAS பச்சை / ஆரஞ்சு",
+        "GP & dental clinic subsidies": "பொது மருத்துவ & பல் மருத்துவ மானியம்",
+        "Up to $28.50–$50 off GP visits, up to $540/yr chronic care, plus dental subsidies": "GP வருகைக்கு $28.50–$50 வரை தள்ளுபடி, நாட்பட்ட நோய்க்கு ஆண்டுக்கு $540 வரை மற்றும் பல் மானியம்",
+        "Up to $23.50–$50 off GP visits, up to $520/yr chronic care, plus dental subsidies": "GP வருகைக்கு $23.50–$50 வரை தள்ளுபடி, நாட்பட்ட நோய்க்கு ஆண்டுக்கு $520 வரை மற்றும் பல் மானியம்",
+        "Up to $18.50–$50 off GP visits, up to $500/yr chronic care, plus dental subsidies": "GP வருகைக்கு $18.50–$50 வரை தள்ளுபடி, நாட்பட்ட நோய்க்கு ஆண்டுக்கு $500 வரை மற்றும் பல் மானியம்",
+        "Chronic care subsidies up to $300–$400/yr at CHAS GP clinics": "CHAS GP கிளினிக்குகளில் ஆண்டுக்கு $300–$400 வரை நாட்பட்ட நோய் மானியம்",
+        "Show your NRIC or CHAS card on your phone at any CHAS clinic or dental clinic.": "எந்தவொரு CHAS மருத்துவமனை அல்லது பல் மருத்துவமனையிலும் உங்கள் NRIC அல்லது CHAS அட்டையைக் காட்டுங்கள்.",
+        "The clinic automatically deducts your CHAS subsidy from your bill.": "மருத்துவமனை உங்கள் கட்டணத்திலிருந்து CHAS மானியத்தைத் தானாகக் கழிக்கும்.",
+        "If you need a replacement card, call CHAS at 1800 275 2427.": "மாற்று அட்டை தேவைப்பட்டால் 1800 275 2427 என்ற CHAS எண்ணை அழைக்கவும்.",
+        "Check CHAS clinic subsidy at next GP visit": "அடுத்த கிளினிக் வருகையில் CHAS மானியத்தை சரிபார்",
+        "Nearest CHAS GP clinic": "அருகிலுள்ள CHAS GP கிளினிக்",
+        "CHAS Dental & Screening Subsidy": "CHAS பல் & பரிசோதனை மானியம்",
+        "Polishing, scaling, dentures & crowns": "பல் சுத்தம், செயற்கைப் பல் மற்றும் கிரீடம்",
+        "Up to $256.50 per dental procedure": "ஒவ்வொரு பல் சிகிச்சைக்கும் $256.50 வரை",
+        "Visit a dental clinic displaying the CHAS sticker.": "CHAS ஸ்டிக்கர் ஒட்டப்பட்டுள்ள பல் மருத்துவமனைக்குச் செல்லவும்.",
+        "Present your NRIC and CHAS / Pioneer / Merdeka card before payment.": "கட்டணம் செலுத்தும் முன் NRIC மற்றும் CHAS / முன்னோடி / மெர்டேக்கா அட்டையைக் காட்டவும்.",
+        "Book yearly CHAS dental check-up": "வருடாந்திர CHAS பல் பரிசோதனை பதிவு செய்",
+        "CHAS Dental Clinic": "CHAS பல் மருத்துவமனை",
+        "CPF LIFE Monthly Payout": "CPF LIFE மாதாந்திர தொகை",
+        "Lifelong monthly retirement income": "வாழ்நாள் முழுவதும் மாதாந்திர ஓய்வூதியம்",
+        "$500 / month": "மாதம் $500",
+        "$500 / month (CPF LIFE)": "மாதம் $500 (CPF LIFE)",
+        "Available from age 65": "65 வயது முதல் கிடைக்கும்",
+        "Paid into your bank account automatically": "உங்கள் வங்கிக் கணக்கில் தானாகச் செலுத்தப்படும்",
+        "CPF LIFE pays directly into your PayNow-NRIC or linked bank account each month.": "ஒவ்வொரு மாதமும் CPF LIFE உங்கள் PayNow-NRIC அல்லது வங்கிக் கணக்கில் நேரடியாகச் செலுத்தப்படும்.",
+        "To update your bank account or check payout dates, call CPF Board at 1800 227 1188.": "வங்கிக் கணக்கை மாற்ற அல்லது தேதிகளைச் சரிபார்க்க CPF வாரியத்தை 1800 227 1188-ல் அழைக்கவும்.",
+        "CDC Vouchers": "CDC வவுச்சர்கள்",
+        "For heartland hawkers, shops & supermarkets": "உணவங்காடிகள், அக்கம்பக்க கடைகள் மற்றும் சூப்பர்மார்க்கெட்டுகளுக்கு",
+        "Go to go.gov.sg/cdcv and log in using Singpass (one member per household).": "go.gov.sg/cdcv தளத்திற்குச் சென்று Singpass மூலம் உள்நுழையவும் (குடும்பத்திற்கு ஒருவர்).",
+        "Show the voucher QR code at participating hawker stalls, heartland shops, or supermarkets.": "பங்கேற்கும் உணவங்காடிகள், கடைகள் அல்லது சூப்பர்மார்க்கெட்டுகளில் QR குறியீட்டைக் காட்டவும்.",
+        "Prefer paper vouchers? Bring your NRIC to your nearest Community Club for help.": "காகித வவுச்சர் வேண்டுமா? உங்கள் NRIC-உடன் அருகிலுள்ள சமூக மன்றத்திற்குச் செல்லவும்.",
+        "Claim $300 CDC Vouchers via Singpass or CC": "Singpass அல்லது சமூக மன்றம் மூலம் $300 CDC வவுச்சர்கள் பெறு",
+        "go.gov.sg/cdcv or Community Club": "go.gov.sg/cdcv அல்லது சமூக மன்றம்",
+        "GST Voucher – Cash": "GST வவுச்சர் – ரொக்கம்",
+        "Annual cost-of-living cash payout": "வருடாந்திர வாழ்க்கைச் செலவு ரொக்க உதவி",
+        "Link your NRIC to PayNow with your bank so payouts arrive automatically.": "தொகை தானாக வர உங்கள் NRIC-ஐ வங்கியின் PayNow-உடன் இணைக்கவும்.",
+        "Call GovBenefits at 1800 2222 888 if you need to check your payout status.": "தொகை நிலையை அறிய GovBenefits-ஐ 1800 2222 888-ல் அழைக்கவும்.",
+        "Assurance Package Seniors' Bonus": "உறுதித் தொகுப்பு மூத்தோர் போனஸ்",
+        "Extra cash support for lower-income seniors": "மூத்த குடிமக்களுக்கான கூடுதல் ரொக்க உதவி",
+        "From age 55": "55 வயது முதல்",
+        "Credited automatically via PayNow-NRIC": "PayNow-NRIC மூலம் தானாக வரவு வைக்கப்படும்",
+        "No application needed if you have signed up for GST Voucher before.": "முன்பு GST வவுச்சருக்குப் பதிவு செய்திருந்தால் தனியாக விண்ணப்பிக்கத் தேவையில்லை.",
+        "Check status at govbenefits.gov.sg with Singpass or call 1800 2222 888.": "Singpass மூலம் govbenefits.gov.sg-ல் பார்க்கவும் அல்லது 1800 2222 888-ஐ அழைக்கவும்.",
+        "Pioneer Generation Package": "முன்னோடி தலைமுறைத் தொகுப்பு",
+        "Merdeka Generation Package": "மெர்டேக்கா தலைமுறைத் தொகுப்பு",
+        "Majulah Package (Earn & Save / MediSave)": "மஜுலா தொகுப்பு (MediSave போனஸ்)",
+        "MediSave top-ups & MediShield Life subsidies": "MediSave நிரப்புதல் & MediShield Life மானியம்",
+        "$400–$900/yr MediSave top-up + 40–60% MediShield Life subsidy": "ஆண்டுக்கு $400–$900 MediSave நிரப்புதல் + 40–60% MediShield Life மானியம்",
+        "$200/yr MediSave top-up + outpatient subsidies": "ஆண்டுக்கு $200 MediSave நிரப்புதல் + வெளிநோயாளி மானியம்",
+        "MediSave Bonus up to $1,500": "$1,500 வரை MediSave போனஸ்",
+        "Top-up credited straight into your CPF MediSave": "தொகை நேரடியாக உங்கள் CPF MediSave கணக்கில் சேர்க்கப்படும்",
+        "Top-ups are deposited automatically into your MediSave account each year.": "ஒவ்வொரு ஆண்டும் உங்கள் MediSave கணக்கில் தானாகத் தொகை சேர்க்கப்படும்.",
+        "Show your Pioneer / Merdeka card at polyclinics and specialist outpatient clinics for extra 50% / 25% off subsidised bills.": "பாலிகிளினிக்குகள் மற்றும் சிறப்பு கிளினிக்குகளில் முன்னோடி / மெர்டேக்கா அட்டையைக் காட்டி கூடுதல் 50% / 25% தள்ளுபடி பெறுங்கள்.",
+        "Healthier SG (Chronic & Screenings)": "ஆரோக்கிய சிங்கப்பூர் (நாட்பட்ட நோய் & பரிசோதனை)",
+        "Free health plan & subsidised 3-highs medication": "இலவச ஆரோக்கியத் திட்டம் & 3 உயர் நிலை மருந்து மானியம்",
+        "Free recommended screenings + Healthpoints ($20 value) + Polyclinic-rate chronic meds": "இலவச பரிசோதனைகள் + ஹெல்த்பாயிண்ட்ஸ் ($20 மதிப்பு) + பாலிகிளினிக் கட்டணத்தில் மருந்துகள்",
+        "Enrol with your regular polyclinic or Healthier SG GP clinic via HealthHub or Community Club.": "HealthHub அல்லது சமூக மன்றம் மூலம் உங்கள் பாலிகிளினிக் அல்லது Healthier SG கிளினிக்கில் பதிவு செய்யவும்.",
+        "Bring your NRIC and CHAS card for subsidised 3-highs (cholesterol, blood pressure, diabetes) medicines.": "மானிய மருந்துகளுக்கு (கொலஸ்ட்ரால், இரத்த அழுத்தம், சர்க்கரை நோய்) NRIC மற்றும் CHAS அட்டையைக் கொண்டு வாருங்கள்.",
+        "Healthier SG 6-month chronic check-up": "Healthier SG 6 மாத நாட்பட்ட நோய் பரிசோதனை",
+        "Toa Payoh Polyclinic": "தோ பாயோ பாலிகிளினிக்",
+        "MediShield Life + CareShield Support": "MediShield Life + CareShield உதவி",
+        "Protection for hospitalisation & long-term care": "மருத்துவமனை & நீண்டகால பராமரிப்பு பாதுகாப்பு",
+        "Up to 60% premium subsidy + Additional Premium Support if needed": "பிரீமியத்தில் 60% வரை மானியம் + தேவைப்பட்டால் கூடுதல் பிரீமியம் உதவி",
+        "Premiums payable via MediSave automatically": "பிரீமியம் MediSave மூலம் தானாகச் செலுத்தப்படும்",
+        "Hospital stays in Class B2/C wards are automatically claimed through MediShield Life.": "B2/C வகுப்பு வார்டு மருத்துவமனை கட்டணங்கள் MediShield Life மூலம் தானாகக் கோரப்படும்.",
+        "Need help paying premiums or applying for CareShield? Call AIC at 1800 650 6060.": "பிரீமியம் செலுத்த அல்லது CareShield விண்ணப்பிக்க உதவி தேவையா? AIC-ஐ 1800 650 6060-ல் அழைக்கவும்.",
+        # Hotlines
+        "Ambulance / Fire": "ஆம்புலன்ஸ் / தீயணைப்பு",
+        "Police": "காவல்துறை",
+        "Non-emergency ambulance": "அவசரமில்லாத ஆம்புலன்ஸ்",
+        "Not urgent, but need a ride to hospital": "அவசரமில்லை, ஆனால் மருத்துவமனைக்குச் செல்ல வேண்டும்",
+        "AIC & Silver Generation Office": "AIC & மூத்தோர் தலைமுறை அலுவலகம்",
+        "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "வீட்டுப் பராமரிப்பு, செவிலியர் உதவி, மூத்தோர் மையங்கள் மற்றும் திட்டங்களுக்கான உதவி. English, 华语, Melayu, தமிழ்.",
+        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "திங்கள்–வெள்ளி 8.30am–8.30pm · சனி 8.30am–4pm",
+        "CPF Board": "CPF வாரியம்",
+        "CPF LIFE payouts": "CPF LIFE தொகை விவரம்",
+        "CHAS": "CHAS",
+        "CHAS card, clinic subsidies": "CHAS அட்டை, கிளினிக் மானியம்",
+        "GovBenefits": "GovBenefits",
+        "GST Voucher, Pioneer Generation": "GST வவுச்சர், முன்னோடி தலைமுறை",
+        "Claiming and using vouchers": "வவுச்சர் பெறுதல் & பயன்படுத்துதல்",
+        "ComCare": "ComCare",
+        "Short of money for daily needs": "தினசரி செலவுகளுக்குப் பண உதவி",
+        "ScamShield Helpline": "ScamShield உதவி எண்",
+        "Not sure if a call or message is a scam": "அழைப்பு அல்லது செய்தி மோசடியா எனச் சரிபார்க்க",
+        "Samaritans of Singapore": "சிங்கப்பூர் சமாரிட்டன்ஸ் (SOS)",
+        "Feeling down and need to talk · 24 hours": "மனவருத்தமாக இருந்தால் பேசலாம் · 24 மணி நேரம்",
+    },
+}
+
+
+def tr_phrase(text: str, language: str) -> str:
+    lang = normalize_lang(language)
+    if lang == "en" or not text:
+        return text
+    table = PHRASE_MAP.get(lang, {})
+    if text in table:
+        return table[text]
+    # Handle dynamic "Age 65 (N yrs)" string
+    m = re.match(r"^Age 65 \((\d+) yrs\)$", text)
+    if m:
+        yrs = m.group(1)
+        if lang == "zh":
+            return f"65岁（还有 {yrs} 年）"
+        if lang == "ms":
+            return f"Umur 65 ({yrs} thn lagi)"
+        if lang == "ta":
+            return f"வயது 65 ({yrs} ஆண்டு)"
+    return text
+
+
+def localize_benefits(evaluated: dict[str, Any], language: str) -> dict[str, Any]:
+    lang = normalize_lang(language)
+    if lang == "en":
+        return evaluated
+
+    out = copy.deepcopy(evaluated)
+    summary = out.get("summary", {})
+    if summary.get("chas_tier"):
+        summary["chas_tier"] = tr_phrase(summary["chas_tier"], lang)
+    if summary.get("monthly_payout"):
+        summary["monthly_payout"] = tr_phrase(summary["monthly_payout"], lang)
+    if summary.get("annual_payouts"):
+        ap = summary["annual_payouts"]
+        if lang == "zh":
+            ap = ap.replace("CDC", "CDC购物券").replace("GSTV", "消费税券").replace("Seniors' Bonus", "乐龄花红")
+        elif lang == "ms":
+            ap = ap.replace("Seniors' Bonus", "Bonus Warga Emas")
+        elif lang == "ta":
+            ap = ap.replace("Seniors' Bonus", "மூத்தோர் போனஸ்")
+        summary["annual_payouts"] = ap
+
+    def _localize_item(item: dict[str, Any]) -> dict[str, Any]:
+        for key in ("title", "subtitle", "status_badge", "amount", "date_label", "date_value", "auto_note"):
+            if item.get(key):
+                item[key] = tr_phrase(item[key], lang)
+        if isinstance(item.get("how_to_claim"), list):
+            item["how_to_claim"] = [tr_phrase(step, lang) for step in item["how_to_claim"]]
+        if isinstance(item.get("suggested_todo"), dict):
+            st = item["suggested_todo"]
+            for key in ("title", "due_date", "where"):
+                if st.get(key):
+                    st[key] = tr_phrase(st[key], lang)
+        return item
+
+    for cat_key, items in out.get("categories", {}).items():
+        out["categories"][cat_key] = [_localize_item(item) for item in items]
+    out["ranked"] = [_localize_item(item) for item in out.get("ranked", [])]
+    return out
+
+
+def localize_hotlines(hotlines: dict[str, Any], language: str) -> dict[str, Any]:
+    lang = normalize_lang(language)
+    if lang == "en":
+        return hotlines
+
+    out = copy.deepcopy(hotlines)
+    for item in out.get("emergency", []):
+        if item.get("name"):
+            item["name"] = tr_phrase(item["name"], lang)
+    for key in ("non_emergency", "care_for_seniors"):
+        block = out.get(key)
+        if isinstance(block, dict):
+            for f in ("name", "description", "hours"):
+                if block.get(f):
+                    block[f] = tr_phrase(block[f], lang)
+    for group in ("my_benefits", "other_support"):
+        for item in out.get(group, []):
+            for f in ("name", "description"):
+                if item.get(f):
+                    item[f] = tr_phrase(item[f], lang)
+    return out
+
+
+SAMPLE_LETTER_TRANSLATIONS: dict[str, dict[str, dict[str, Any]]] = {
+    "polyclinic": {
+        "zh": {
+            "label": "综合诊疗所复诊通知",
+            "sender": "大巴窑综合诊疗所（NHG）",
+            "dated": "2026年12月18日",
+            "letter_type": "复诊预约通知",
+            "in_short": "您的高胆固醇、高血压和糖尿病半年复诊预约在 2027年1月15日 上午9:30，地点是大巴窑综合诊疗所。",
+            "steps": [
+                "抽血前一天晚上 10:00 后开始禁食（不可吃东西或喝甜饮料，只能喝白开水）。",
+                "2027年1月15日请携带身份证（NRIC）、建国一代卡/CHAS卡以及目前服用的药瓶。",
+                "如需更改日期或时间，请致电 6355 3000。",
+            ],
+            "important": "请提前15分钟到2楼化验室柜台报到。禁食从 2027年1月14日晚上10:00 开始。",
+            "scam_check": {
+                "status": "safe",
+                "label": "已核实官方信件",
+                "note": "来自国立健保集团（NHG）综合诊疗所的正规复诊通知，没有可疑链接或索取银行密码。",
+            },
+            "key_info": [
+                {"label": "时间", "value": "2027年1月15日 上午9:30"},
+                {"label": "地点", "value": "大巴窑综合诊疗所 2楼化验室"},
+                {"label": "联系电话", "value": "6355 3000"},
+            ],
+            "suggested_todo": {
+                "title": "空腹抽血与“三高”复诊",
+                "due_date": "2027年1月15日 9:30 AM",
+                "where": "大巴窑综合诊疗所",
+                "frequency": "每6个月一次",
+                "tags": ["高胆固醇", "高血压", "糖尿病"],
+            },
+        },
+        "ms": {
+            "label": "Surat Janji Temu Poliklinik",
+            "sender": "Poliklinik Toa Payoh (NHG)",
+            "dated": "18 Dis 2026",
+            "letter_type": "Notis janji temu",
+            "in_short": "Pemeriksaan 6 bulan anda untuk kolesterol tinggi, darah tinggi dan kencing manis dijadualkan pada 15 Jan 2027 jam 9:30 pagi di Poliklinik Toa Payoh.",
+            "steps": [
+                "Berpuasa (tiada makanan atau minuman manis, air kosong sahaja) mulai 10:00 malam sebelum hari ujian darah.",
+                "Bawa NRIC, kad Generasi Perintis / CHAS, dan botol ubat semasa anda pada 15 Jan 2027.",
+                "Hubungi 6355 3000 jika anda perlu menukar tarikh atau masa.",
+            ],
+            "important": "Tiba 15 minit lebih awal di Kaunter Makmal Tingkat 2. Puasa bermula jam 10:00 malam pada 14 Jan 2027.",
+            "scam_check": {
+                "status": "safe",
+                "label": "Surat Rasmi Disahkan",
+                "note": "Notis janji temu rasmi Poliklinik NHG. Tiada pautan mencurigakan atau permintaan kata laluan bank.",
+            },
+            "key_info": [
+                {"label": "Bila", "value": "15 Jan 2027, 9:30 pagi"},
+                {"label": "Di mana", "value": "Poliklinik Toa Payoh, Makmal Tingkat 2"},
+                {"label": "Telefon", "value": "6355 3000"},
+            ],
+            "suggested_todo": {
+                "title": "Ujian darah puasa & pemeriksaan 3 serangkai",
+                "due_date": "15 Jan 2027, 9:30 AM",
+                "where": "Poliklinik Toa Payoh",
+                "frequency": "Setiap 6 bulan",
+                "tags": ["Kolesterol tinggi", "Darah tinggi", "Kencing manis"],
+            },
+        },
+        "ta": {
+            "label": "பாலிகிளினிக் பரிசோதனை கடிதம்",
+            "sender": "தோ பாயோ பாலிகிளினிக் (NHG)",
+            "dated": "18 டிசம் 2026",
+            "letter_type": "மருத்துவ சந்திப்பு அறிவிப்பு",
+            "in_short": "உங்கள் கொலஸ்ட்ரால், இரத்த அழுத்தம் மற்றும் சர்க்கரை நோய்க்கான 6 மாத பரிசோதனை 15 ஜன 2027 காலை 9:30 மணிக்கு தோ பாயோ பாலிகிளினிக்கில் உள்ளது.",
+            "steps": [
+                "இரத்தப் பரிசோதனைக்காக முந்தைய இரவு 10:00 மணி முதல் உண்ணாமல் இருக்கவும் (சாதாரண தண்ணீர் மட்டும் குடிக்கலாம்).",
+                "15 ஜன 2027 அன்று உங்கள் NRIC, முன்னோடி தலைமுறை / CHAS அட்டை மற்றும் மருந்து பாட்டில்களைக் கொண்டு வாருங்கள்.",
+                "தேதி அல்லது நேரத்தை மாற்ற வேண்டுமானால் 6355 3000 என்ற எண்ணை அழைக்கவும்.",
+            ],
+            "important": "2வது தள ஆய்வக கவுண்டருக்கு 15 நிமிடம் முன்னதாக வாருங்கள். 14 ஜன 2027 இரவு 10:00 மணிக்கு விரதம் தொடங்குகிறது.",
+            "scam_check": {
+                "status": "safe",
+                "label": "உறுதிப்படுத்தப்பட்ட அதிகாரப்பூர்வ கடிதம்",
+                "note": "அதிகாரப்பூர்வ NHG பாலிகிளினிக் அறிவிப்பு. சந்தேகத்திற்கிடமான இணைப்புகளோ வங்கி கடவுச்சொல் கோரிக்கையோ இல்லை.",
+            },
+            "key_info": [
+                {"label": "எப்போது", "value": "15 ஜன 2027, காலை 9:30"},
+                {"label": "எங்கே", "value": "தோ பாயோ பாலிகிளினிக், 2வது தளம்"},
+                {"label": "தொடர்பு", "value": "6355 3000"},
+            ],
+            "suggested_todo": {
+                "title": "வெறும் வயிற்று இரத்தப் பரிசோதனை & 3 உயர்நிலை சோதனை",
+                "due_date": "15 Jan 2027, 9:30 AM",
+                "where": "தோ பாயோ பாலிகிளினிக்",
+                "frequency": "6 மாதங்களுக்கு ஒருமுறை",
+                "tags": ["கொலஸ்ட்ரால்", "இரத்த அழுத்தம்", "சர்க்கரை நோய்"],
+            },
+        },
+    },
+    "bill": {
+        "zh": {
+            "label": "医院门诊账单",
+            "sender": "陈笃生医院（TTSH）",
+            "dated": "2026年12月20日",
+            "letter_type": "医疗账单",
+            "in_short": "扣除建国一代津贴后，您有一笔 $18.50 的门诊账单需要缴付。",
+            "steps": [
+                "确认建国一代津贴已扣除（原价 $74.00，您只需付 $18.50）。",
+                "您可以通过 AXS 机器、账单上的 PayNow 二维码或到医院柜台付款。",
+                "如果付款有困难，请致电陈笃生医院医务社工 6357 8222。",
+            ],
+            "important": "应付金额：$18.50。请在 2027年1月10日 前缴付。",
+            "scam_check": {
+                "status": "safe",
+                "label": "已核实医院账单",
+                "note": "账单列明您的身份证后四位及建国一代政府津贴扣减明细。",
+            },
+            "key_info": [
+                {"label": "应付金额", "value": "$18.50"},
+                {"label": "截止日期", "value": "2027年1月10日"},
+                {"label": "联系电话", "value": "6357 8222"},
+            ],
+            "suggested_todo": {
+                "title": "缴付陈笃生医院账单（$18.50）",
+                "due_date": "2027年1月10日",
+                "where": "AXS / PayNow / 陈笃生医院柜台",
+                "frequency": "一次性",
+                "tags": ["账单"],
+            },
+        },
+        "ms": {
+            "label": "Bil Klinik Hospital",
+            "sender": "Hospital Tan Tock Seng",
+            "dated": "20 Dis 2026",
+            "letter_type": "Bil perubatan",
+            "in_short": "Anda mempunyai bil klinik pesakit luar sebanyak $18.50 selepas subsidi Generasi Perintis anda.",
+            "steps": [
+                "Semak bahawa subsidi Generasi Perintis telah ditolak (bil asal $74.00, anda bayar $18.50).",
+                "Anda boleh bayar di mesin AXS, melalui QR PayNow pada bil, atau di kaunter klinik.",
+                "Jika menghadapi kesukaran membayar, hubungi Pekerja Sosial Perubatan TTSH di 6357 8222.",
+            ],
+            "important": "Jumlah perlu dibayar: $18.50. Sila bayar sebelum 10 Jan 2027.",
+            "scam_check": {
+                "status": "safe",
+                "label": "Bil Hospital Disahkan",
+                "note": "Memaparkan 4 aksara terakhir NRIC anda dan potongan subsidi Generasi Perintis.",
+            },
+            "key_info": [
+                {"label": "Jumlah Perlu Dibayar", "value": "$18.50"},
+                {"label": "Tarikh Akhir", "value": "10 Jan 2027"},
+                {"label": "Telefon", "value": "6357 8222"},
+            ],
+            "suggested_todo": {
+                "title": "Bayar bil Hospital Tan Tock Seng ($18.50)",
+                "due_date": "10 Jan 2027",
+                "where": "AXS / PayNow / Kaunter TTSH",
+                "frequency": "Sekali sahaja",
+                "tags": ["Bil"],
+            },
+        },
+        "ta": {
+            "label": "மருத்துவமனை கிளினிக் பில்",
+            "sender": "டான் டோக் செங் மருத்துவமனை",
+            "dated": "20 டிசம் 2026",
+            "letter_type": "மருத்துவக் கட்டண பில்",
+            "in_short": "உங்கள் முன்னோடி தலைமுறை மானியம் கழிக்கப்பட்ட பிறகு, $18.50 வெளிநோயாளி கட்டணம் செலுத்த வேண்டியுள்ளது.",
+            "steps": [
+                "முன்னோடி தலைமுறை மானியம் கழிக்கப்பட்டுள்ளதா எனச் சரிபார்க்கவும் (மொத்த பில் $74.00, நீங்கள் செலுத்த வேண்டியது $18.50).",
+                "AXS இயந்திரம், பில்லில் உள்ள PayNow QR அல்லது கிளினிக் கவுண்டரில் செலுத்தலாம்.",
+                "கட்டணம் செலுத்த சிரமம் இருந்தால் TTSH மருத்துவ சமூகப் பணியாளர்களை 6357 8222-ல் அழைக்கவும்.",
+            ],
+            "important": "செலுத்த வேண்டிய தொகை: $18.50. 10 ஜன 2027-க்குள் செலுத்தவும்.",
+            "scam_check": {
+                "status": "safe",
+                "label": "உறுதிப்படுத்தப்பட்ட மருத்துவமனை பில்",
+                "note": "உங்கள் NRIC கடைசி 4 எழுத்துகள் மற்றும் முன்னோடி தலைமுறை மானியக் கழிவு காட்டப்பட்டுள்ளது.",
+            },
+            "key_info": [
+                {"label": "செலுத்த வேண்டிய தொகை", "value": "$18.50"},
+                {"label": "கடைசி தேதி", "value": "10 ஜன 2027"},
+                {"label": "தொடர்பு", "value": "6357 8222"},
+            ],
+            "suggested_todo": {
+                "title": "டான் டோக் செங் மருத்துவமனை பில் ($18.50) செலுத்து",
+                "due_date": "10 Jan 2027",
+                "where": "AXS / PayNow / TTSH கவுண்டர்",
+                "frequency": "ஒரு முறை",
+                "tags": ["பில்"],
+            },
+        },
+    },
+    "benefit": {
+        "zh": {
+            "label": "CDC 邻里购物券通知",
+            "sender": "人民协会 / GovBenefits",
+            "dated": "2027年1月2日",
+            "letter_type": "福利发放通知",
+            "in_short": "您的家庭从 2027年1月3日 起可领取 $300 社理会邻里购物券，可在邻里商店、小贩和超市使用。",
+            "steps": [
+                "使用 Singpass 登录 go.gov.sg/cdcv 网上领取，或请家人帮忙。",
+                "想要纸本购物券？请携带身份证到大巴窑中民众俱乐部请工作人员协助。",
+                "切勿点击短信里的链接或提供银行密码/OTP——真正的CDC通知绝不会向您索取银行密码。",
+            ],
+            "important": "2027年1月3日起可领取。切勿向来电者透露 Singpass 或银行验证码（OTP）。",
+            "scam_check": {
+                "status": "safe",
+                "label": "已核实政府福利通知",
+                "note": "使用官方 go.gov.sg/cdcv 网址和 Singpass 登录，绝不会索取银行密码。",
+            },
+            "key_info": [
+                {"label": "金额", "value": "$300 CDC 购物券"},
+                {"label": "开始领取", "value": "2027年1月3日"},
+                {"label": "领取方式", "value": "go.gov.sg/cdcv 或民众俱乐部"},
+            ],
+            "suggested_todo": {
+                "title": "在网上或民众俱乐部领取 $300 CDC 购物券",
+                "due_date": "2027年1月3日起",
+                "where": "大巴窑中民众俱乐部 / go.gov.sg/cdcv",
+                "frequency": "一次性",
+                "tags": ["福利"],
+            },
+        },
+        "ms": {
+            "label": "Notis Baucar CDC",
+            "sender": "Persatuan Rakyat / GovBenefits",
+            "dated": "2 Jan 2027",
+            "letter_type": "Notis manfaat",
+            "in_short": "Isi rumah anda boleh menuntut Baucar CDC $300 mulai 3 Jan 2027 untuk kedai kejiranan, penjaja dan pasar raya.",
+            "steps": [
+                "Tuntut secara digital di go.gov.sg/cdcv dengan Singpass, atau minta bantuan ahli keluarga.",
+                "Lebih suka baucar kertas? Bawa NRIC anda ke Kelab Masyarakat Toa Payoh Central untuk bantuan.",
+                "Jangan sekali-kali klik pautan SMS yang meminta PIN bank atau OTP — mesej CDC sebenar tidak meminta kata laluan bank.",
+            ],
+            "important": "Tuntut mulai 3 Jan 2027. Jangan kongsi Singpass atau OTP bank dengan pemanggil.",
+            "scam_check": {
+                "status": "safe",
+                "label": "Notis GovBenefits Disahkan",
+                "note": "Menggunakan domain rasmi go.gov.sg/cdcv dan log masuk Singpass. Tidak pernah meminta PIN bank.",
+            },
+            "key_info": [
+                {"label": "Jumlah", "value": "Baucar CDC $300"},
+                {"label": "Tuntut Mulai", "value": "3 Jan 2027"},
+                {"label": "Di mana", "value": "go.gov.sg/cdcv atau CC"},
+            ],
+            "suggested_todo": {
+                "title": "Tuntut Baucar CDC $300 di CC atau dalam talian",
+                "due_date": "Mulai 3 Jan 2027",
+                "where": "CC Toa Payoh Central / go.gov.sg/cdcv",
+                "frequency": "Sekali sahaja",
+                "tags": ["Manfaat"],
+            },
+        },
+        "ta": {
+            "label": "CDC வவுச்சர் அறிவிப்பு",
+            "sender": "மக்கள் கழகம் / GovBenefits",
+            "dated": "2 ஜன 2027",
+            "letter_type": "சலுகை அறிவிப்பு",
+            "in_short": "உங்கள் குடும்பம் 3 ஜன 2027 முதல் கடைகள், உணவங்காடிகள் மற்றும் சூப்பர்மார்க்கெட்டுகளில் பயன்படுத்த $300 CDC வவுச்சர்களைப் பெறலாம்.",
+            "steps": [
+                "go.gov.sg/cdcv இணையதளத்தில் Singpass மூலம் பெறவும், அல்லது குடும்ப உறுப்பினரின் உதவியை நாடவும்.",
+                "காகித வவுச்சர் வேண்டுமா? உதவிக்கு உங்கள் NRIC-ஐ தோ பாயோ சென்ட்ரல் சமூக மன்றத்திற்கு எடுத்துச் செல்லவும்.",
+                "வங்கி PIN அல்லது OTP கேட்கும் SMS இணைப்புகளை ஒருபோதும் தட்ட வேண்டாம் — உண்மையான CDC செய்திகள் வங்கி கடவுச்சொல்லைக் கேட்காது.",
+            ],
+            "important": "3 ஜன 2027 முதல் பெறலாம். அழைப்பாளர்களிடம் Singpass அல்லது வங்கி OTP-ஐப் பகிர வேண்டாம்.",
+            "scam_check": {
+                "status": "safe",
+                "label": "உறுதிப்படுத்தப்பட்ட GovBenefits அறிவிப்பு",
+                "note": "அதிகாரப்பூர்வ go.gov.sg/cdcv இணையதளம் மற்றும் Singpass உள்நுழைவைப் பயன்படுத்துகிறது. வங்கி PIN கேட்பதில்லை.",
+            },
+            "key_info": [
+                {"label": "தொகை", "value": "$300 CDC வவுச்சர்கள்"},
+                {"label": "பெறும் தேதி", "value": "3 ஜன 2027"},
+                {"label": "எங்கே", "value": "go.gov.sg/cdcv அல்லது சமூக மன்றம்"},
+            ],
+            "suggested_todo": {
+                "title": "சமூக மன்றம் அல்லது ஆன்லைனில் $300 CDC வவுச்சர் பெறு",
+                "due_date": "From 3 Jan 2027",
+                "where": "தோ பாயோ சென்ட்ரல் CC / go.gov.sg/cdcv",
+                "frequency": "ஒரு முறை",
+                "tags": ["சலுகைகள்"],
+            },
+        },
+    },
+    "scam": {
+        "zh": {
+            "label": "可疑短信截图",
+            "sender": "未知号码（+65 8XXX 9120）",
+            "dated": "今天",
+            "letter_type": "高风险诈骗警报",
+            "in_short": "请立即停止！这条短信疑似冒充人力部（MOM）/ 公积金局（CPF）的诈骗信息，诱骗您点击假链接并输入银行验证码（OTP）。",
+            "steps": [
+                "切勿点击短信中的链接或下载任何应用程序。",
+                "立即删除该短信并封锁发件号码。",
+                "如果您已经点击了链接，请马上拨打反诈骗热线 1799。",
+            ],
+            "important": "警告：正规的新加坡政府机构绝不会使用非 .gov.sg 的网址，也不会向您索取银行密码或 OTP。",
+            "scam_check": {
+                "status": "warning",
+                "label": "高诈骗风险 — 切勿点击",
+                "note": "使用虚假的紧急截止时间 + 非 .gov.sg 网址（sg-claim-payout-now.com）+ 要求验证银行账户。",
+            },
+            "key_info": [
+                {"label": "风险等级", "value": "高风险 — 疑似诈骗"},
+                {"label": "危险信号", "value": "非 .gov.sg 假链接"},
+                {"label": "求助热线", "value": "ScamShield 1799"},
+            ],
+            "suggested_todo": {
+                "title": "如对可疑短信有疑问，请致电反诈骗热线 1799",
+                "due_date": "今天",
+                "where": "致电 1799",
+                "frequency": "一次性",
+                "tags": ["防诈骗"],
+            },
+        },
+        "ms": {
+            "label": "Tangkap Layar SMS Mencurigakan",
+            "sender": "Tidak dikenali (+65 8XXX 9120)",
+            "dated": "Hari ini",
+            "letter_type": "Amaran Potensi Penipuan",
+            "in_short": "BERHENTI — mesej ini kelihatan seperti penipuan yang menyamar sebagai MOM / CPF untuk menyuruh anda klik pautan palsu dan memasukkan OTP bank anda.",
+            "steps": [
+                "JANGAN tekan pautan atau muat turun sebarang aplikasi daripada mesej ini.",
+                "Padamkan mesej ini dan sekat penghantarnya.",
+                "Hubungi Talian ScamShield 1799 jika anda sudah tertekan pautan tersebut.",
+            ],
+            "important": "AMARAN: Agensi kerajaan Singapura yang sebenar TIDAK PERNAH menggunakan pautan bukan .gov.sg atau meminta PIN/OTP bank.",
+            "scam_check": {
+                "status": "warning",
+                "label": "Risiko Penipuan Tinggi — Jangan Klik",
+                "note": "Menggunakan tarikh tamat segera palsu + URL bukan .gov.sg (sg-claim-payout-now.com) + meminta pengesahan bank.",
+            },
+            "key_info": [
+                {"label": "Tahap Risiko", "value": "TINGGI — Kemungkinan Penipuan"},
+                {"label": "Tanda Amaran", "value": "Pautan palsu bukan .gov.sg"},
+                {"label": "Hubungi Sebaliknya", "value": "ScamShield 1799"},
+            ],
+            "suggested_todo": {
+                "title": "Hubungi ScamShield 1799 jika ragu tentang SMS mencurigakan",
+                "due_date": "Hari ini",
+                "where": "Hubungi 1799",
+                "frequency": "Sekali sahaja",
+                "tags": ["Scam Shield"],
+            },
+        },
+        "ta": {
+            "label": "சந்தேகத்திற்கிடமான SMS படம்",
+            "sender": "அறியாத எண் (+65 8XXX 9120)",
+            "dated": "இன்று",
+            "letter_type": "சாத்தியமான மோசடி எச்சரிக்கை",
+            "in_short": "நிறுத்துங்கள் — இது MOM / CPF போல நடித்து, போலி இணைப்பைத் தட்டவும் உங்கள் வங்கி OTP-ஐ உள்ளிடவும் கேட்கும் மோசடிச் செய்தி போல உள்ளது.",
+            "steps": [
+                "இந்தச் செய்தியில் உள்ள இணைப்பைத் தட்டாதீர்கள், எந்த செயலியையும் பதிவிறக்காதீர்கள்.",
+                "செய்தியை நீக்கி, அனுப்புநரைத் தடுக்கவும் (Block).",
+                "ஏற்கனவே இணைப்பைத் தட்டியிருந்தால் உடனே ScamShield 1799-ஐ அழைக்கவும்.",
+            ],
+            "important": "எச்சரிக்கை: உண்மையான சிங்கப்பூர் அரசு நிறுவனங்கள் .gov.sg அல்லாத இணைப்புகளை அனுப்பாது, வங்கி PIN/OTP கேட்காது.",
+            "scam_check": {
+                "status": "warning",
+                "label": "அதிக மோசடி ஆபத்து — தட்ட வேண்டாம்",
+                "note": "போலி அவசர காலக்கெடு + .gov.sg அல்லாத இணைய முகவரி + வங்கி சரிபார்ப்பு கோருகிறது.",
+            },
+            "key_info": [
+                {"label": "ஆபத்து நிலை", "value": "அதிகம் — மோசடியாக இருக்கலாம்"},
+                {"label": "அபாய அறிகுறி", "value": "போலி .gov.sg அல்லாத இணைப்பு"},
+                {"label": "உதவி எண்", "value": "ScamShield 1799"},
+            ],
+            "suggested_todo": {
+                "title": "சந்தேகமான SMS குறித்து ScamShield 1799-ஐ அழைக்கவும்",
+                "due_date": "இன்று",
+                "where": "1799 அழைக்கவும்",
+                "frequency": "ஒரு முறை",
+                "tags": ["மோசடி தடுப்பு"],
+            },
+        },
+    },
+}
+
+
+def localize_sample_letter(letter: dict[str, Any], language: str) -> dict[str, Any]:
+    lang = normalize_lang(language)
+    out = copy.deepcopy(letter)
+    if lang == "en":
+        return out
+    sid = out.get("id")
+    override = SAMPLE_LETTER_TRANSLATIONS.get(str(sid), {}).get(lang)
+    if override:
+        for key, val in override.items():
+            out[key] = copy.deepcopy(val)
+    return out
+
+
+def localize_sample_list(samples: dict[str, dict[str, Any]], language: str) -> list[dict[str, str]]:
+    lang = normalize_lang(language)
+    result = []
+    for s in samples.values():
+        loc = localize_sample_letter(s, lang)
+        result.append(
+            {
+                "id": loc["id"],
+                "label": loc["label"],
+                "letter_type": loc["letter_type"],
+                "sender": loc["sender"],
+            }
+        )
+    return result

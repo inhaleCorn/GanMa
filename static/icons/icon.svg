@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#faf6f0"/>
+  <!-- Peranakan Pink speech-bubble circle -->
+  <path d="M256 64C144 64 56 149 56 254c0 54 24 103 63 137l-24 58 64-24c29 13 62 20 97 20 112 0 200-85 200-191S368 64 256 64z" fill="#d83879"/>
+  <!-- 4-petal Peranakan flower -->
+  <ellipse cx="256" cy="184" rx="34" ry="44" fill="#ffffff"/>
+  <ellipse cx="256" cy="324" rx="34" ry="44" fill="#ffffff"/>
+  <ellipse cx="186" cy="254" rx="44" ry="34" fill="#ffffff"/>
+  <ellipse cx="326" cy="254" rx="44" ry="34" fill="#ffffff"/>
+  <circle cx="256" cy="254" r="24" fill="#f7c873"/>
+</svg>

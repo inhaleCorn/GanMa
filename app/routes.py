@@ -1,0 +1,213 @@
+"""Starlette application factory and API routes for GanMa."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import FileResponse, JSONResponse
+from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
+from starlette.templating import Jinja2Templates
+
+from app.assistant import SAMPLE_LETTERS, analyze_letter, answer_question, translate_letter_payload
+from app.benefits import evaluate_benefits
+from app.i18n import localize_hotlines, localize_sample_list
+from app.storage import Store
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+
+
+def create_app(store_path: Path | str | None = None) -> Starlette:
+    """Create and configure the Starlette ASGI app."""
+    store = Store(path=store_path)
+
+    def _localized_state(state: dict[str, Any]) -> dict[str, Any]:
+        lang = state.get("language", "en")
+        state["evaluated_benefits"] = evaluate_benefits(state.get("profile", {}), language=lang)
+        state["hotlines"] = localize_hotlines(state.get("hotlines", {}), language=lang)
+        state["sample_letters"] = localize_sample_list(SAMPLE_LETTERS, language=lang)
+        return state
+
+    async def index(request: Request):
+        state = _localized_state(store.get_state())
+        return templates.TemplateResponse(
+            request,
+            "index.html",
+            {
+                "initial_state": json.dumps(state, ensure_ascii=False),
+                "sample_letters": json.dumps(state["sample_letters"], ensure_ascii=False),
+            },
+        )
+
+    async def service_worker(request: Request) -> FileResponse:
+        return FileResponse(
+            str(BASE_DIR / "static" / "sw.js"),
+            media_type="application/javascript",
+            headers={"Cache-Control": "no-cache"},
+        )
+
+    async def get_state(request: Request) -> JSONResponse:
+        return JSONResponse(_localized_state(store.get_state()))
+
+    async def singpass_login(request: Request) -> JSONResponse:
+        body = await _read_json(request)
+        persona_id = str(body.get("persona_id", "teo"))
+        state = _localized_state(store.singpass_login(persona_id=persona_id))
+        return JSONResponse(state)
+
+    async def singpass_logout(request: Request) -> JSONResponse:
+        state = _localized_state(store.logout())
+        return JSONResponse(state)
+
+    async def get_benefits(request: Request) -> JSONResponse:
+        state = store.get_state()
+        lang = request.query_params.get("language") or state.get("language", "en")
+        return JSONResponse(evaluate_benefits(state.get("profile", {}), language=lang))
+
+    async def set_language(request: Request) -> JSONResponse:
+        body = await _read_json(request)
+        lang = str(body.get("language", "en"))
+        data = store.set_language(lang)
+        localized = _localized_state(data)
+        return JSONResponse(
+            {
+                "language": localized["language"],
+                "evaluated_benefits": localized["evaluated_benefits"],
+                "hotlines": localized["hotlines"],
+                "sample_letters": localized["sample_letters"],
+            }
+        )
+
+    async def update_profile(request: Request) -> JSONResponse:
+        body = await _read_json(request)
+        updated = store.update_profile(body)
+        lang = store.get_state().get("language", "en")
+        return JSONResponse({"profile": updated, "evaluated_benefits": evaluate_benefits(updated, language=lang)})
+
+    async def add_todo(request: Request) -> JSONResponse:
+        body = await _read_json(request)
+        try:
+            item = store.add_todo(
+                title=str(body.get("title", "")),
+                due_date=str(body.get("due_date", "Soon")),
+                where=str(body.get("where", "To confirm")),
+                frequency=str(body.get("frequency", "One-time")),
+                tags=body.get("tags") if isinstance(body.get("tags"), list) else [],
+            )
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        return JSONResponse({"todo": item, "todos": store.get_state()["todos"]}, status_code=201)
+
+    async def toggle_todo_done(request: Request) -> JSONResponse:
+        todo_id = request.path_params["todo_id"]
+        item = store.toggle_todo_done(todo_id)
+        if item is None:
+            return JSONResponse({"error": "To-do not found"}, status_code=404)
+        return JSONResponse({"todo": item, "todos": store.get_state()["todos"]})
+
+    async def toggle_todo_remind(request: Request) -> JSONResponse:
+        todo_id = request.path_params["todo_id"]
+        body = await _read_json(request)
+        remind_at = body.get("remind_at") if isinstance(body.get("remind_at"), str) else None
+        item = store.toggle_todo_remind(todo_id, remind_at=remind_at)
+        if item is None:
+            return JSONResponse({"error": "To-do not found"}, status_code=404)
+        return JSONResponse({"todo": item, "todos": store.get_state()["todos"]})
+
+    async def delete_todo(request: Request) -> JSONResponse:
+        todo_id = request.path_params["todo_id"]
+        if not store.delete_todo(todo_id):
+            return JSONResponse({"error": "To-do not found"}, status_code=404)
+        return JSONResponse({"todos": store.get_state()["todos"]})
+
+    async def ask(request: Request) -> JSONResponse:
+        body = await _read_json(request)
+        state = store.get_state()
+        question = str(body.get("question", "")).strip()
+        language = str(body.get("language") or state.get("language", "en"))
+        letter_context = body.get("letter_context") if isinstance(body.get("letter_context"), dict) else None
+        result = answer_question(
+            question=question,
+            profile=state["profile"],
+            benefits=state["benefits"],
+            todos=state["todos"],
+            language=language,
+            letter_context=letter_context,
+        )
+        return JSONResponse(result)
+
+    async def scan_letter(request: Request) -> JSONResponse:
+        state = store.get_state()
+        language = state.get("language", "en")
+        content_type_header = request.headers.get("content-type", "")
+
+        if "multipart/form-data" in content_type_header:
+            form = await request.form()
+            language = str(form.get("language") or language)
+            sample_id = form.get("sample_id")
+            upload = form.get("file")
+            if sample_id:
+                result = analyze_letter(sample_id=str(sample_id), language=language)
+                return JSONResponse(result)
+            if upload is not None and hasattr(upload, "read"):
+                file_bytes = await upload.read()
+                try:
+                    result = analyze_letter(
+                        file_bytes=file_bytes,
+                        filename=getattr(upload, "filename", "letter.jpg"),
+                        content_type=getattr(upload, "content_type", "image/jpeg"),
+                        language=language,
+                    )
+                except ValueError as exc:
+                    return JSONResponse({"error": str(exc)}, status_code=400)
+                return JSONResponse(result)
+            return JSONResponse({"error": "Please upload a photo/PDF or pick a sample letter."}, status_code=400)
+
+        body = await _read_json(request)
+        sample_id = body.get("sample_id")
+        language = str(body.get("language") or language)
+        if not sample_id:
+            return JSONResponse({"error": "Missing sample_id or file."}, status_code=400)
+        result = analyze_letter(sample_id=str(sample_id), language=language)
+        return JSONResponse(result)
+
+    async def translate_letter(request: Request) -> JSONResponse:
+        body = await _read_json(request)
+        letter = body.get("letter")
+        if not isinstance(letter, dict):
+            return JSONResponse({"error": "Missing letter payload."}, status_code=400)
+        lang = str(body.get("language") or store.get_state().get("language", "en"))
+        return JSONResponse(translate_letter_payload(letter, language=lang))
+
+    routes = [
+        Route("/", index, methods=["GET"]),
+        Route("/sw.js", service_worker, methods=["GET"]),
+        Route("/api/state", get_state, methods=["GET"]),
+        Route("/api/auth/singpass", singpass_login, methods=["POST"]),
+        Route("/api/auth/logout", singpass_logout, methods=["POST"]),
+        Route("/api/benefits", get_benefits, methods=["GET"]),
+        Route("/api/language", set_language, methods=["POST"]),
+        Route("/api/profile", update_profile, methods=["PUT"]),
+        Route("/api/todos", add_todo, methods=["POST"]),
+        Route("/api/todos/{todo_id}/done", toggle_todo_done, methods=["POST"]),
+        Route("/api/todos/{todo_id}/remind", toggle_todo_remind, methods=["POST"]),
+        Route("/api/todos/{todo_id}", delete_todo, methods=["DELETE"]),
+        Route("/api/ask", ask, methods=["POST"]),
+        Route("/api/scan-letter", scan_letter, methods=["POST"]),
+        Route("/api/translate-letter", translate_letter, methods=["POST"]),
+        Mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static"),
+    ]
+    return Starlette(routes=routes)
+
+
+async def _read_json(request: Request) -> dict[str, Any]:
+    try:
+        data = await request.json()
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}

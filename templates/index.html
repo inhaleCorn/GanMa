@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#d83879" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GanMa?!" />
+  <title>GanMa?! — Singapore Senior AI Co-Pilot</title>
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="desktop-backdrop">
+    <!-- Subtle Peranakan floral corner accents matching the design board -->
+    <svg class="backdrop-floral backdrop-floral-tl" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+      <g opacity="0.65">
+        <path d="M18 118 C42 90, 78 88, 96 112 C74 128, 44 134, 18 118Z" fill="#B7DBC8"/>
+        <path d="M98 16 C122 40, 122 76, 98 96 C82 74, 78 44, 98 16Z" fill="#B7DBC8"/>
+        <path d="M56 54 C84 52, 108 74, 104 102 C78 104, 54 82, 56 54Z" fill="#95C9AE"/>
+        <circle cx="48" cy="48" r="24" fill="#F8C8DA"/>
+        <circle cx="34" cy="36" r="14" fill="#F29FBF"/>
+        <circle cx="62" cy="36" r="14" fill="#F29FBF"/>
+        <circle cx="34" cy="60" r="14" fill="#F29FBF"/>
+        <circle cx="62" cy="60" r="14" fill="#F29FBF"/>
+        <circle cx="48" cy="48" r="9" fill="#F7C873"/>
+        <circle cx="116" cy="46" r="15" fill="#F6B8D0"/>
+        <circle cx="116" cy="46" r="6" fill="#F7C873"/>
+        <circle cx="44" cy="112" r="14" fill="#F6B8D0"/>
+        <circle cx="44" cy="112" r="5" fill="#F7C873"/>
+      </g>
+    </svg>
+    <svg class="backdrop-floral backdrop-floral-br" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+      <g opacity="0.65">
+        <path d="M202 102 C178 130, 142 132, 124 108 C146 92, 176 86, 202 102Z" fill="#B7DBC8"/>
+        <path d="M122 204 C98 180, 98 144, 122 124 C138 146, 142 176, 122 204Z" fill="#B7DBC8"/>
+        <circle cx="170" cy="168" r="24" fill="#F8C8DA"/>
+        <circle cx="156" cy="156" r="14" fill="#F29FBF"/>
+        <circle cx="184" cy="156" r="14" fill="#F29FBF"/>
+        <circle cx="156" cy="180" r="14" fill="#F29FBF"/>
+        <circle cx="184" cy="180" r="14" fill="#F29FBF"/>
+        <circle cx="170" cy="168" r="9" fill="#F7C873"/>
+        <circle cx="104" cy="172" r="14" fill="#F6B8D0"/>
+        <circle cx="104" cy="172" r="5" fill="#F7C873"/>
+      </g>
+    </svg>
+
+    <div class="phone-shell" id="appShell">
+      <main class="screen-scroll" id="screenScroll">
+        <!-- Screens are rendered dynamically by app.js for crisp transitions -->
+        <div id="screenContainer"></div>
+      </main>
+      <svg class="shell-floral-bg" viewBox="0 0 430 90" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <g opacity="0.28">
+          <path d="M16 82 C36 52, 76 54, 92 84 Z" fill="#9BCBB3"/>
+          <path d="M338 84 C354 54, 394 52, 414 82 Z" fill="#9BCBB3"/>
+          <circle cx="42" cy="70" r="18" fill="#F4A8C5"/>
+          <circle cx="42" cy="70" r="6" fill="#F7C873"/>
+          <circle cx="80" cy="78" r="13" fill="#F8C8DA"/>
+          <circle cx="388" cy="70" r="18" fill="#F4A8C5"/>
+          <circle cx="388" cy="70" r="6" fill="#F7C873"/>
+          <circle cx="350" cy="78" r="13" fill="#F8C8DA"/>
+          <circle cx="215" cy="82" r="10" fill="#F8C8DA"/>
+        </g>
+      </svg>
+
+      <!-- Persistent Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Primary Navigation">
+        <button class="nav-tab" id="navTodos" data-route="todos" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 7 5 9 8 5"></polyline>
+              <line x1="11" y1="7" x2="21" y2="7"></line>
+              <polyline points="3 14 5 16 8 12"></polyline>
+              <line x1="11" y1="14" x2="21" y2="14"></line>
+              <line x1="3" y1="20" x2="21" y2="20"></line>
+            </svg>
+          </span>
+          <span class="nav-label" data-i18n="nav_todos">To-Do List</span>
+        </button>
+
+        <button class="nav-tab nav-mic-tab" id="navMic" data-route="home" type="button">
+          <span class="mic-fab" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+              <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+              <line x1="12" y1="18" x2="12" y2="22"></line>
+              <line x1="8" y1="22" x2="16" y2="22"></line>
+            </svg>
+          </span>
+          <span class="nav-label" data-i18n="nav_mic">Mic</span>
+        </button>
+
+        <button class="nav-tab" id="navOthers" data-route="others" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </span>
+          <span class="nav-label" data-i18n="nav_others">Others</span>
+        </button>
+      </nav>
+
+      <!-- Modal / Bottom Sheet Overlay -->
+      <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+        <div class="modal-sheet" id="modalContent"></div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    window.__INITIAL_STATE__ = {{ initial_state | safe }};
+    window.__SAMPLE_LETTERS__ = {{ sample_letters | safe }};
+  </script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

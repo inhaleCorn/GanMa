@@ -1,0 +1,192 @@
+{
+  "language": "en",
+  "profile": {
+    "name": "Teo En Ming",
+    "greeting_name": "Uncle Teo",
+    "initials": "TE",
+    "tier": "Pioneer Generation",
+    "gender": "Male",
+    "age": 77,
+    "marital_status": "Single",
+    "occupation": "Retired",
+    "home": "2-room flat",
+    "health": [
+      "High cholesterol",
+      "High blood pressure",
+      "Diabetes"
+    ]
+  },
+  "todos": [
+    {
+      "id": "todo-25aada1d",
+      "title": "Fasting blood test & 3 highs check-up",
+      "frequency": "Every 6 months",
+      "tags": [
+        "High cholesterol",
+        "High blood pressure",
+        "Diabetes"
+      ],
+      "due_date": "15 Jan 2027, 9:30 AM",
+      "where": "Toa Payoh Polyclinic",
+      "reminded": false,
+      "done": false
+    },
+    {
+      "id": "todo-3highs",
+      "title": "Health check-up for 3 highs",
+      "frequency": "Every 6 months",
+      "tags": [
+        "High cholesterol",
+        "High blood pressure",
+        "Diabetes"
+      ],
+      "due_date": "15 Jan 2027",
+      "where": "Toa Payoh Polyclinic",
+      "reminded": false,
+      "done": false,
+      "last_done": "7 Dec 2026"
+    },
+    {
+      "id": "todo-done-1",
+      "title": "Health check-up for 3 highs",
+      "frequency": "Every 6 months",
+      "tags": [
+        "High cholesterol",
+        "High blood pressure",
+        "Diabetes"
+      ],
+      "last_done": "15 Jul 2026",
+      "where": "Toa Payoh Polyclinic",
+      "reminded": false,
+      "done": true
+    }
+  ],
+  "benefits": {
+    "active": [
+      {
+        "id": "chas",
+        "title": "CHAS Card",
+        "subtitle": "Pioneer Generation tier",
+        "description": "Cheaper visits at CHAS GP and dental clinics. Show this card at the counter.",
+        "meta_label": "Valid until",
+        "meta_value": "31 Dec 2027",
+        "icon": "card"
+      },
+      {
+        "id": "cpf-life",
+        "title": "CPF LIFE",
+        "subtitle": "Monthly payout, for life",
+        "highlight_amount": "$500",
+        "highlight_unit": "/ month",
+        "meta_label": "Next payout:",
+        "meta_value": "1 Jan 2027",
+        "icon": "home"
+      },
+      {
+        "id": "pg-card",
+        "title": "Pioneer Generation Card",
+        "subtitle": "Member",
+        "description": "Extra help with medical bills, MediShield Life premiums and outpatient care.",
+        "icon": "shield"
+      }
+    ],
+    "coming_up": [
+      {
+        "id": "cdc-vouchers",
+        "title": "CDC Vouchers",
+        "subtitle": "For heartland shops and hawkers",
+        "badge": "New",
+        "amount": "$300",
+        "date_label": "Claim from",
+        "date_value": "3 Jan 2027",
+        "cta": "How to claim",
+        "how_to_claim": [
+          "Go to go.gov.sg/cdcv or ask a family member or Community Centre volunteer to help.",
+          "Log in using your Singpass.",
+          "Show the QR code on your phone at participating hawker stalls, heartland shops, or supermarkets.",
+          "If you do not use a smartphone for vouchers, visit your nearest Community Club with your NRIC to print paper vouchers."
+        ]
+      },
+      {
+        "id": "gst-voucher",
+        "title": "GST Voucher – Cash",
+        "subtitle": "Government payout",
+        "amount": "$450",
+        "date_label": "Paid on",
+        "date_value": "1 Aug 2027",
+        "auto_note": "Paid into your bank account automatically"
+      }
+    ]
+  },
+  "hotlines": {
+    "emergency": [
+      {
+        "name": "Ambulance / Fire",
+        "number": "995",
+        "style": "solid"
+      },
+      {
+        "name": "Police",
+        "number": "999",
+        "style": "solid"
+      }
+    ],
+    "non_emergency": {
+      "name": "Non-emergency ambulance",
+      "description": "Not urgent, but need a ride to hospital",
+      "number": "1777"
+    },
+    "care_for_seniors": {
+      "name": "AIC & Silver Generation Office",
+      "description": "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.",
+      "hours": "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm",
+      "number": "1800 650 6060"
+    },
+    "my_benefits": [
+      {
+        "name": "CPF Board",
+        "description": "CPF LIFE payouts",
+        "number": "1800 227 1188"
+      },
+      {
+        "name": "CHAS",
+        "description": "CHAS card, clinic subsidies",
+        "number": "1800 275 2427"
+      },
+      {
+        "name": "GovBenefits",
+        "description": "GST Voucher, Pioneer Generation",
+        "number": "1800 2222 888"
+      },
+      {
+        "name": "CDC Vouchers",
+        "description": "Claiming and using vouchers",
+        "number": "6225 5322"
+      },
+      {
+        "name": "ComCare",
+        "description": "Short of money for daily needs",
+        "number": "1800 222 0000"
+      }
+    ],
+    "other_support": [
+      {
+        "name": "ScamShield Helpline",
+        "description": "Not sure if a call or message is a scam",
+        "number": "1799"
+      },
+      {
+        "name": "Samaritans of Singapore",
+        "description": "Feeling down and need to talk · 24 hours",
+        "number": "1767"
+      }
+    ]
+  },
+  "auth": {
+    "logged_in": true,
+    "method": "singpass",
+    "persona_id": "teo",
+    "nric_masked": "SXXXX771A",
+    "last_login": "7 Dec 2026, 05:18 PM"
+  }
+}

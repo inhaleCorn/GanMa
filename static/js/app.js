@@ -1,0 +1,2821 @@
+/* GanMa Senior Assistant — Client Application */
+
+const I18N = {
+  en: {
+    nav_todos: "To-Do List",
+    nav_mic: "Mic",
+    nav_others: "Others",
+    home: "Home",
+    back: "Back",
+    choose_language: "Choose language",
+    lang_switched: "Language switched to English",
+    login_welcome: "Welcome to GanMa?!",
+    login_sub: "Speak in your language, scan confusing letters, and check your government benefits — without typing.",
+    login_spoken: "Welcome to GanMa. Your friendly Singapore senior co-pilot. Tap the red button to log in with Singpass, no typing needed.",
+    login_singpass: "Log in with Singpass",
+    login_myinfo_note: "To personalise your benefits and services",
+    privacy_note: "Your information is used only to provide relevant help.",
+    install_add_home: "Add GanMa?! to your home screen",
+    install_save_phone: "Save GanMa?! to your phone",
+    install_app: "Install App",
+    singpass_modal_title: "Approve with 1 tap",
+    singpass_modal_sub: "Choose a Singpass profile to auto-fill your age, CHAS, flat type & health eligibility.",
+    persona_teo_sub: "Age 77 · Pioneer Generation · 2-room flat",
+    persona_tan_sub: "Age 68 · Merdeka Generation · 3-room flat",
+    syncing_singpass: "Syncing Singpass MyInfo...",
+    welcome_toast: "Welcome, {name}!",
+    greeting_prefix: "Morning",
+    home_sub: "Eaten breakfast already? Anything you want to ask, just tell me.",
+    tap_to_speak: "Tap and talk",
+    lang_hint: "English, 华语, Melayu or dialect — all can",
+    try_saying_label: "Try saying:",
+    voice_hint_examples: "Try saying: \"What benefits can I get?\"",
+    chip_rank_benefits: "Rank my benefits",
+    chip_rank_query: "Rank my eligible benefits",
+    chip_open_scan: "Open Scan",
+    chip_open_scan_query: "Open Scan",
+    chip_check_scam: "Check scam call",
+    chip_check_scam_query: "Is this call a scam?",
+    reminder_set: "Reminder set:",
+    due_prefix: "Due",
+    soon: "Soon",
+    view: "View",
+    todo_title: "To-Do List",
+    todo_empty_spoken: "To-Do List. Everything is marked as done.",
+    todo_spoken_prefix: "To-Do List. Coming up next:",
+    coming_next: "Coming up next",
+    already_done: "Already done",
+    next_due: "Next due",
+    where_label: "Where",
+    polyclinic_default: "Polyclinic",
+    one_time: "One-time",
+    all_caught_up: "All caught up! Tap below to add a new to-do.",
+    last_done: "Last done",
+    recently: "Recently",
+    undo: "Undo",
+    remind_me: "Remind me",
+    reminded: "Reminder set ✓",
+    mark_done: "Mark as done",
+    todo_filter_all: "All",
+    todo_filter_upcoming: "Upcoming",
+    todo_filter_done: "Done",
+    add_a_task: "+ Add a task",
+    or_label: "or",
+    checked_for_you: "We've checked for you.",
+    eligible_banner_sub: "{count} benefits you are eligible for.",
+    in_simple_words: "In simple words...",
+    key_information: "Key information",
+    delete_todo: "Delete task",
+    deleted_todo_toast: "Task deleted",
+    delete_todo_error: "Could not delete task",
+    say_new_todo: "Say a new to-do",
+    remind_modal_title: "Set To-Do Notification",
+    remind_now: "🔔 Notify me right now (Demo)",
+    remind_10s: "⏱ Notify me in 10 seconds",
+    remind_tomorrow: "📅 Tomorrow at 9:00 AM",
+    remind_now_val: "Now (Demo)",
+    remind_10s_val: "In 10 seconds",
+    remind_tomorrow_val: "Tomorrow 9:00 AM",
+    reminder_off_toast: "Reminder turned off",
+    notification_set_toast: "Notification set: {label}",
+    marked_done_toast: "Marked as done!",
+    moved_back_toast: "Moved back to Coming up next",
+    todo_added_toast: "Added to your To-Do List!",
+    todo_add_error: "Could not add to-do",
+    todo_network_error: "Network error adding to-do",
+    others_title: "Others",
+    others_spoken: "Others menu. Scan a letter, To-Do List, My Benefits, My Profile for {name}, or Talk to a person.",
+    others_todo_sub: "{count} upcoming check-up / task · sends reminders",
+    others_benefits_sub: "GovBenefits, MediHealth & CHAS eligibility",
+    singpass_synced: "Singpass synced",
+    my_benefits: "My Benefits",
+    my_benefits_sub: "CHAS, CPF LIFE, Pioneer, vouchers",
+    my_profile: "My Profile",
+    scan_letter: "Scan a letter",
+    scan_letter_sub: "Take a photo, hear what it says",
+    talk_person: "Talk to a person",
+    singpass_auto_checked: "Singpass Auto-Checked",
+    schemes_applicable: "{count} Schemes Applicable",
+    tab_all: "All",
+    tab_govbenefits: "GovBenefits",
+    tab_medihealth: "MediHealth",
+    tab_chas: "CHAS",
+    benefit_subsidy: "Benefit / Subsidy",
+    eligible_now: "Eligible Now",
+    check_label: "Check",
+    how_to_claim: "How to claim",
+    add_todo_short: "Add To-Do",
+    read_short: "🔊 Read",
+    hotlines_title: "Hotlines",
+    hotlines_sub: "AIC / Silver Generation Office, CPF, CHAS and more",
+    call_prefix: "📞 Call {num}",
+    got_it: "Got it",
+    benefits_spoken_intro: "My Benefits. Based on your Singpass profile, you are eligible for {count} schemes.",
+    need_help: "Need help?",
+    ask_benefits: "Ask about my benefits",
+    my_health: "My health",
+    verified: "Verified",
+    gender: "Gender",
+    age: "Age",
+    marital_status: "Marital status",
+    occupation: "Occupation",
+    home_label: "Home",
+    profile_benefits_sub: "View GovBenefits, MediHealth & CHAS eligibility",
+    update_details: "Something wrong? Update my details",
+    switch_sign_out: "Switch account / Sign out of Singpass",
+    signed_out_toast: "Signed out of Singpass",
+    edit_profile_title: "Update my details",
+    field_full_name: "Full Name",
+    field_call_you: "What should GanMa call you?",
+    field_age: "Age",
+    field_gender: "Gender",
+    gender_male: "Male",
+    gender_female: "Female",
+    field_marital: "Marital status",
+    field_occupation: "Occupation",
+    field_home: "Home",
+    field_health: "Health conditions (comma separated)",
+    save: "Save",
+    profile_updated_toast: "Profile updated!",
+    you_asked: "You asked",
+    top_benefits_ranked: "Top Benefits Ranked for You",
+    useful_contacts: "Useful Contacts (Tap to Call)",
+    eligible_short: "Eligible",
+    ask_another: "Ask another question",
+    type_placeholder: "Or type your question...",
+    thinking_toast: "GanMa is thinking...",
+    could_not_reach: "Could not reach GanMa right now.",
+    default_question: "What benefits can I get?",
+    voice_say_todo: "Say your new to-do",
+    voice_listening: "I'm listening, {name}",
+    voice_speak_or_type: "Speak now, or type below if you prefer.",
+    voice_no_mic: "Voice mic not available in this browser — type below!",
+    voice_todo_placeholder: "e.g. Collect medicine at Polyclinic",
+    voice_ask_placeholder: "e.g. What benefits can I get?",
+    voice_when: "When",
+    voice_where: "Where",
+    voice_tomorrow: "Tomorrow",
+    voice_add_todo: "Add To-Do",
+    voice_ask_ganma: "Ask GanMa",
+    voice_mic_error: "Couldn't hear mic — please type your message below.",
+    voice_unsupported: "Voice playback is not supported in this browser.",
+    scan_sub: "Lay the letter flat. Hold your phone above it.",
+    fit_box: "Fit the whole letter inside the box",
+    take_photo: "Take photo",
+    snap_photo: "Snap Photo",
+    upload_photo_file: "Upload Photo File",
+    camera_ready: "Point at the letter and tap Snap Photo.",
+    choose_photos: "Choose from my photos",
+    try_sample_label: "Or try a sample letter right now:",
+    reading_letter: "Reading letter...",
+    reading_your_letter: "Reading your letter...",
+    scan_sample_err: "Could not scan sample letter.",
+    scan_upload_err: "Could not read letter.",
+    upload_failed: "Upload failed.",
+    scan_another: "Scan another letter",
+    what_says: "What this letter says",
+    read_to_me: "Read it to me",
+    from_label: "From",
+    dated_label: "Dated",
+    letter_type_label: "Type of letter",
+    important_label: "Important:",
+    safety_check: "Safety Check",
+    in_short: "In short",
+    what_to_do: "What you need to do",
+    add_to_todo: "Add to To-Do",
+    ask_about_it: "Ask about it",
+    ask_about_letter_query: "What do I need to do for this letter?",
+    see_photo: "See the photo of the letter",
+    photo_of_letter: "Photo of the letter",
+    no_preview: "No image preview available.",
+    close: "Close",
+    get_help_phone: "Get help by phone",
+    tap_call: "Tap a number to call.",
+    emergency_heading: "Emergency",
+    care_seniors_heading: "Care for seniors",
+    other_support_heading: "Other support",
+    toll_free_note: "1800 numbers are free from a home phone. Calling from a mobile may cost airtime.",
+    hotlines_spoken: "Get help by phone. Emergency ambulance or fire 995, Police 999, Non-emergency ambulance 1777. Care for seniors AIC and Silver Generation Office 1800 650 6060.",
+    call_confirm_prefix: "Call {name}?",
+    call_now: "Call Now",
+    cancel: "Cancel",
+  },
+  zh: {
+    nav_todos: "待办清单",
+    nav_mic: "说话",
+    nav_others: "更多",
+    home: "主页",
+    back: "返回",
+    choose_language: "选择语言",
+    lang_switched: "已切换为华语",
+    login_welcome: "欢迎使用 GanMa?!",
+    login_sub: "用您熟悉的语言说话、扫描看不懂的信件，并查看政府福利——无需打字。",
+    login_spoken: "欢迎使用 GanMa，您的贴心乐龄助手。点击红色按钮用 Singpass 一键登录，无需打字。",
+    login_singpass: "使用 Singpass 登录",
+    login_myinfo_note: "为您自动匹配福利与贴心服务",
+    privacy_note: "您的资料仅用于为您提供相关帮助。",
+    install_add_home: "将 GanMa?! 添加到主屏幕",
+    install_save_phone: "将 GanMa?! 保存到手机",
+    install_app: "安装应用",
+    singpass_modal_title: "一键确认登录",
+    singpass_modal_sub: "选择一个 Singpass 资料，自动填写您的年龄、CHAS、组屋类型和福利资格。",
+    persona_teo_sub: "77岁 · 建国一代 · 二房式组屋",
+    persona_tan_sub: "68岁 · 立国一代 · 三房式组屋",
+    syncing_singpass: "正在同步 Singpass MyInfo...",
+    welcome_toast: "欢迎，{name}！",
+    greeting_prefix: "早安",
+    home_sub: "吃早餐了吗？有什么想问的，尽管跟我说。",
+    tap_to_speak: "点击说话",
+    lang_hint: "英语、华语、马来语或方言——都可以",
+    try_saying_label: "试着这样说：",
+    voice_hint_examples: "试试说：“我能领什么福利？”",
+    chip_rank_benefits: "帮我排列福利",
+    chip_rank_query: "帮我查看和排列符合资格的福利",
+    chip_open_scan: "打开扫描",
+    chip_open_scan_query: "打开扫描",
+    chip_check_scam: "检查诈骗电话",
+    chip_check_scam_query: "这个电话是不是诈骗？",
+    reminder_set: "已设提醒：",
+    due_prefix: "时间：",
+    soon: "近期",
+    view: "查看",
+    todo_title: "待办清单",
+    todo_empty_spoken: "待办清单。所有事项都已完成。",
+    todo_spoken_prefix: "待办清单。接下来要做：",
+    coming_next: "接下来要做",
+    already_done: "已经完成",
+    next_due: "下次时间",
+    where_label: "地点",
+    polyclinic_default: "综合诊疗所",
+    one_time: "一次性",
+    all_caught_up: "全部完成了！点击下方添加新的待办事项。",
+    last_done: "上次完成",
+    recently: "最近",
+    undo: "撤销",
+    remind_me: "提醒我",
+    reminded: "已设提醒 ✓",
+    mark_done: "标记完成",
+    todo_filter_all: "全部",
+    todo_filter_upcoming: "待完成",
+    todo_filter_done: "已完成",
+    add_a_task: "+ 添加事项",
+    or_label: "或",
+    checked_for_you: "我们已为您核对完成。",
+    eligible_banner_sub: "您共有 {count} 项符合资格的福利。",
+    in_simple_words: "简单来说……",
+    key_information: "重要信息",
+    delete_todo: "删除事项",
+    deleted_todo_toast: "已删除待办事项",
+    delete_todo_error: "无法删除该事项",
+    say_new_todo: "说出新的待办事项",
+    remind_modal_title: "设置待办提醒",
+    remind_now: "🔔 马上提醒我（演示）",
+    remind_10s: "⏱ 10秒后提醒我",
+    remind_tomorrow: "📅 明天上午 9:00",
+    remind_now_val: "立即（演示）",
+    remind_10s_val: "10秒后",
+    remind_tomorrow_val: "明天上午 9:00",
+    reminder_off_toast: "已关闭提醒",
+    notification_set_toast: "已设置提醒：{label}",
+    marked_done_toast: "已标记完成！",
+    moved_back_toast: "已移回待办事项",
+    todo_added_toast: "已加入您的待办清单！",
+    todo_add_error: "无法添加待办事项",
+    todo_network_error: "网络错误，无法添加待办事项",
+    others_title: "更多功能",
+    others_spoken: "更多功能菜单。可扫描信件、查看待办清单、我的福利、{name}的个人资料，或致电真人求助。",
+    others_todo_sub: "{count} 项待办体检/事项 · 可发送提醒",
+    others_benefits_sub: "政府补助、医药保健与 CHAS 资格",
+    singpass_synced: "已同步 Singpass",
+    my_benefits: "我的福利",
+    my_benefits_sub: "CHAS、CPF LIFE、建国一代、购物券",
+    my_profile: "我的资料",
+    scan_letter: "扫描信件",
+    scan_letter_sub: "拍张照，听听信里说什么",
+    talk_person: "致电真人求助",
+    singpass_auto_checked: "Singpass 自动核对",
+    schemes_applicable: "共有 {count} 项适用计划",
+    tab_all: "全部",
+    tab_govbenefits: "政府补助",
+    tab_medihealth: "医药保健",
+    tab_chas: "CHAS",
+    benefit_subsidy: "福利 / 津贴",
+    eligible_now: "现在符合资格",
+    check_label: "查看",
+    how_to_claim: "如何领取",
+    add_todo_short: "加入待办",
+    read_short: "🔊 朗读",
+    hotlines_title: "求助热线",
+    hotlines_sub: "护联中心（AIC）、公积金局、CHAS 等",
+    call_prefix: "📞 拨打 {num}",
+    got_it: "知道了",
+    benefits_spoken_intro: "我的福利。根据您的 Singpass 资料，您符合 {count} 项计划。",
+    need_help: "需要帮助？",
+    ask_benefits: "询问我的福利",
+    my_health: "我的健康",
+    verified: "已验证",
+    gender: "性别",
+    age: "年龄",
+    marital_status: "婚姻状况",
+    occupation: "职业",
+    home_label: "住所",
+    profile_benefits_sub: "查看政府补助、医药保健与 CHAS 资格",
+    update_details: "资料有误？更新我的资料",
+    switch_sign_out: "切换账户 / 退出 Singpass",
+    signed_out_toast: "已退出 Singpass",
+    edit_profile_title: "更新我的资料",
+    field_full_name: "姓名",
+    field_call_you: "希望 GanMa 怎么称呼您？",
+    field_age: "年龄",
+    field_gender: "性别",
+    gender_male: "男",
+    gender_female: "女",
+    field_marital: "婚姻状况",
+    field_occupation: "职业",
+    field_home: "住所",
+    field_health: "健康状况（用逗号分隔）",
+    save: "保存",
+    profile_updated_toast: "资料已更新！",
+    you_asked: "您问了",
+    top_benefits_ranked: "为您优先推荐的福利",
+    useful_contacts: "常用求助电话（点击拨打）",
+    eligible_short: "符合资格",
+    ask_another: "再问一个问题",
+    type_placeholder: "或者输入您的问题...",
+    thinking_toast: "GanMa 正在思考...",
+    could_not_reach: "暂时无法连接 GanMa。",
+    default_question: "我可以领取哪些福利？",
+    voice_say_todo: "说出您的新待办事项",
+    voice_listening: "我在听呢，{name}",
+    voice_speak_or_type: "请直接说话，也可以在下方打字。",
+    voice_no_mic: "当前浏览器不支持麦克风，请在下方输入！",
+    voice_todo_placeholder: "例如：去综合诊疗所拿药",
+    voice_ask_placeholder: "例如：我可以领取哪些福利？",
+    voice_when: "时间",
+    voice_where: "地点",
+    voice_tomorrow: "明天",
+    voice_add_todo: "加入待办",
+    voice_ask_ganma: "问问 GanMa",
+    voice_mic_error: "听不清麦克风——请在下方输入您的问题。",
+    voice_unsupported: "当前浏览器不支持语音朗读。",
+    scan_sub: "把信件放平，把手机拿在上方。",
+    fit_box: "请把整封信放进框内",
+    take_photo: "拍照",
+    snap_photo: "立即拍照",
+    upload_photo_file: "上传照片文件",
+    camera_ready: "对准信件后点击“立即拍照”。",
+    choose_photos: "从相册选择",
+    try_sample_label: "或者立即试用一封示例信件：",
+    reading_letter: "正在阅读信件...",
+    reading_your_letter: "正在识别您的信件...",
+    scan_sample_err: "无法读取示例信件。",
+    scan_upload_err: "无法识别该信件。",
+    upload_failed: "上传失败。",
+    scan_another: "扫描另一封信",
+    what_says: "信件内容说明",
+    read_to_me: "读给我听",
+    from_label: "寄件方",
+    dated_label: "日期",
+    letter_type_label: "信件类型",
+    important_label: "重要提示：",
+    safety_check: "安全检查",
+    in_short: "简短说明",
+    what_to_do: "您需要做什么",
+    add_to_todo: "加入待办",
+    ask_about_it: "询问这封信",
+    ask_about_letter_query: "这封信我需要做什么？",
+    see_photo: "查看信件照片",
+    photo_of_letter: "信件照片",
+    no_preview: "暂无照片预览。",
+    close: "关闭",
+    get_help_phone: "电话求助",
+    tap_call: "点击号码即可拨打。",
+    emergency_heading: "紧急电话",
+    care_seniors_heading: "乐龄关怀服务",
+    other_support_heading: "其他援助",
+    toll_free_note: "使用家用固定电话拨打 1800 号码免费；使用手机拨打可能会产生通话费。",
+    hotlines_spoken: "电话求助。紧急救护车或消防 995，警察 999，非紧急救护车 1777。乐龄关怀护联中心与银发族办事处 1800 650 6060。",
+    call_confirm_prefix: "要拨打 {name} 吗？",
+    call_now: "立即拨打",
+    cancel: "取消",
+  },
+  ms: {
+    nav_todos: "Senarai Tugas",
+    nav_mic: "Mik",
+    nav_others: "Lain-lain",
+    home: "Utama",
+    back: "Kembali",
+    choose_language: "Pilih bahasa",
+    lang_switched: "Bahasa ditukar ke Melayu",
+    login_welcome: "Selamat datang ke GanMa?!",
+    login_sub: "Bercakap dalam bahasa anda, imbas surat yang mengelirukan, dan semak bantuan kerajaan — tanpa perlu menaip.",
+    login_spoken: "Selamat datang ke GanMa. Pembantu warga emas Singapura anda. Tekan butang merah untuk log masuk dengan Singpass.",
+    login_singpass: "Log masuk dengan Singpass",
+    login_myinfo_note: "Untuk memadankan manfaat dan perkhidmatan anda",
+    privacy_note: "Maklumat anda hanya digunakan untuk memberi bantuan yang sesuai.",
+    install_add_home: "Tambah GanMa?! ke skrin utama anda",
+    install_save_phone: "Simpan GanMa?! ke telefon anda",
+    install_app: "Pasang Aplikasi",
+    singpass_modal_title: "Sahkan dengan 1 tekan",
+    singpass_modal_sub: "Pilih profil Singpass untuk mengisi umur, CHAS, jenis rumah & kelayakan manfaat anda secara automatik.",
+    persona_teo_sub: "Umur 77 · Generasi Perintis · Flat 2 bilik",
+    persona_tan_sub: "Umur 68 · Generasi Merdeka · Flat 3 bilik",
+    syncing_singpass: "Menyelaras Singpass MyInfo...",
+    welcome_toast: "Selamat datang, {name}!",
+    greeting_prefix: "Selamat pagi",
+    home_sub: "Sudah makan sarapan? Apa-apa nak tanya, cakap sahaja.",
+    tap_to_speak: "Tekan dan cakap",
+    lang_hint: "English, 华语, Melayu atau dialek — semua boleh",
+    try_saying_label: "Cuba sebut:",
+    voice_hint_examples: "Cuba sebut: \"Apakah manfaat yang saya dapat?\"",
+    chip_rank_benefits: "Susun manfaat saya",
+    chip_rank_query: "Susun manfaat yang saya layak",
+    chip_open_scan: "Buka Imbas",
+    chip_open_scan_query: "Buka imbas",
+    chip_check_scam: "Semak panggilan penipuan",
+    chip_check_scam_query: "Adakah panggilan ini penipuan?",
+    reminder_set: "Peringatan aktif:",
+    due_prefix: "Tarikh",
+    soon: "Tidak lama lagi",
+    view: "Lihat",
+    todo_title: "Senarai Tugas",
+    todo_empty_spoken: "Senarai Tugas. Semua tugasan telah selesai.",
+    todo_spoken_prefix: "Senarai Tugas. Seterusnya:",
+    coming_next: "Seterusnya",
+    already_done: "Sudah selesai",
+    next_due: "Tarikh seterusnya",
+    where_label: "Di mana",
+    polyclinic_default: "Poliklinik",
+    one_time: "Sekali sahaja",
+    all_caught_up: "Semua selesai! Tekan di bawah untuk menambah tugas baharu.",
+    last_done: "Terakhir selesai",
+    recently: "Baru-baru ini",
+    undo: "Batal",
+    remind_me: "Ingatkan saya",
+    reminded: "Peringatan aktif ✓",
+    mark_done: "Tandakan selesai",
+    todo_filter_all: "Semua",
+    todo_filter_upcoming: "Akan datang",
+    todo_filter_done: "Selesai",
+    add_a_task: "+ Tambah tugas",
+    or_label: "atau",
+    checked_for_you: "Kami telah semak untuk anda.",
+    eligible_banner_sub: "{count} manfaat yang anda layak terima.",
+    in_simple_words: "Dengan kata mudah...",
+    key_information: "Maklumat penting",
+    delete_todo: "Padam tugas",
+    deleted_todo_toast: "Tugas dipadamkan",
+    delete_todo_error: "Tidak dapat memadamkan tugas",
+    say_new_todo: "Sebut tugas baharu",
+    remind_modal_title: "Tetapkan Pemberitahuan Tugas",
+    remind_now: "🔔 Beritahu saya sekarang (Demo)",
+    remind_10s: "⏱ Beritahu dalam 10 saat",
+    remind_tomorrow: "📅 Esok jam 9:00 pagi",
+    remind_now_val: "Sekarang (Demo)",
+    remind_10s_val: "Dalam 10 saat",
+    remind_tomorrow_val: "Esok 9:00 PG",
+    reminder_off_toast: "Peringatan dimatikan",
+    notification_set_toast: "Pemberitahuan ditetapkan: {label}",
+    marked_done_toast: "Ditandakan selesai!",
+    moved_back_toast: "Dipindahkan semula ke Seterusnya",
+    todo_added_toast: "Ditambah ke Senarai Tugas anda!",
+    todo_add_error: "Tidak dapat menambah tugas",
+    todo_network_error: "Ralat rangkaian semasa menambah tugas",
+    others_title: "Lain-lain",
+    others_spoken: "Menu lain-lain. Imbas surat, Senarai Tugas, Manfaat Saya, Profil Saya untuk {name}, atau Hubungi petugas.",
+    others_todo_sub: "{count} pemeriksaan / tugas akan datang · hantar peringatan",
+    others_benefits_sub: "Kelayakan GovBenefits, MediHealth & CHAS",
+    singpass_synced: "Singpass diselaraskan",
+    my_benefits: "Manfaat Saya",
+    my_benefits_sub: "CHAS, CPF LIFE, Pioneer, baucar",
+    my_profile: "Profil Saya",
+    scan_letter: "Imbas surat",
+    scan_letter_sub: "Ambil gambar, dengar kandungannya",
+    talk_person: "Hubungi petugas",
+    singpass_auto_checked: "Disemak Automatik Singpass",
+    schemes_applicable: "{count} Skim Layak",
+    tab_all: "Semua",
+    tab_govbenefits: "GovBenefits",
+    tab_medihealth: "MediHealth",
+    tab_chas: "CHAS",
+    benefit_subsidy: "Manfaat / Subsidi",
+    eligible_now: "Layak Sekarang",
+    check_label: "Semak",
+    how_to_claim: "Cara menuntut",
+    add_todo_short: "Tambah Tugas",
+    read_short: "🔊 Baca",
+    hotlines_title: "Talian Bantuan",
+    hotlines_sub: "AIC / Pejabat Generasi Perak, CPF, CHAS dan lain-lain",
+    call_prefix: "📞 Hubungi {num}",
+    got_it: "Faham",
+    benefits_spoken_intro: "Manfaat Saya. Berdasarkan profil Singpass anda, anda layak untuk {count} skim.",
+    need_help: "Perlukan bantuan?",
+    ask_benefits: "Tanya tentang manfaat saya",
+    my_health: "Kesihatan saya",
+    verified: "Disahkan",
+    gender: "Jantina",
+    age: "Umur",
+    marital_status: "Status perkahwinan",
+    occupation: "Pekerjaan",
+    home_label: "Rumah",
+    profile_benefits_sub: "Lihat kelayakan GovBenefits, MediHealth & CHAS",
+    update_details: "Ada kesilapan? Kemas kini butiran",
+    switch_sign_out: "Tukar akaun / Log keluar Singpass",
+    signed_out_toast: "Log keluar dari Singpass",
+    edit_profile_title: "Kemas kini butiran saya",
+    field_full_name: "Nama Penuh",
+    field_call_you: "Apakah nama panggilan anda?",
+    field_age: "Umur",
+    field_gender: "Jantina",
+    gender_male: "Lelaki",
+    gender_female: "Perempuan",
+    field_marital: "Status perkahwinan",
+    field_occupation: "Pekerjaan",
+    field_home: "Rumah",
+    field_health: "Keadaan kesihatan (asingkan dengan koma)",
+    save: "Simpan",
+    profile_updated_toast: "Profil dikemas kini!",
+    you_asked: "Anda bertanya",
+    top_benefits_ranked: "Manfaat Terbaik Untuk Anda",
+    useful_contacts: "Nombor Berguna (Tekan untuk Telefon)",
+    eligible_short: "Layak",
+    ask_another: "Tanya soalan lain",
+    type_placeholder: "Atau taip soalan anda...",
+    thinking_toast: "GanMa sedang berfikir...",
+    could_not_reach: "Tidak dapat menghubungi GanMa buat masa ini.",
+    default_question: "Apakah manfaat yang saya boleh dapat?",
+    voice_say_todo: "Sebut tugas baharu anda",
+    voice_listening: "Saya mendengar, {name}",
+    voice_speak_or_type: "Bercakap sekarang, atau taip di bawah jika mahu.",
+    voice_no_mic: "Mikrofon suara tidak tersedia — taip di bawah!",
+    voice_todo_placeholder: "cth. Ambil ubat di Poliklinik",
+    voice_ask_placeholder: "cth. Apakah manfaat yang boleh saya dapat?",
+    voice_when: "Bila",
+    voice_where: "Di mana",
+    voice_tomorrow: "Esok",
+    voice_add_todo: "Tambah Tugas",
+    voice_ask_ganma: "Tanya GanMa",
+    voice_mic_error: "Tidak dapat mendengar mikrofon — sila taip mesej di bawah.",
+    voice_unsupported: "Main balik suara tidak disokong dalam pelayar ini.",
+    scan_sub: "Letakkan surat rata. Pegang telefon di atasnya.",
+    fit_box: "Muatkan seluruh surat dalam kotak",
+    take_photo: "Ambil gambar",
+    snap_photo: "Tangkap Gambar",
+    upload_photo_file: "Muat Naik Fail Gambar",
+    camera_ready: "Halakan ke surat dan tekan Tangkap Gambar.",
+    choose_photos: "Pilih dari gambar saya",
+    try_sample_label: "Atau cuba surat contoh sekarang:",
+    reading_letter: "Membaca surat...",
+    reading_your_letter: "Membaca surat anda...",
+    scan_sample_err: "Tidak dapat mengimbas surat contoh.",
+    scan_upload_err: "Tidak dapat membaca surat.",
+    upload_failed: "Muat naik gagal.",
+    scan_another: "Imbas surat lain",
+    what_says: "Isi surat ini",
+    read_to_me: "Bacakan untuk saya",
+    from_label: "Daripada",
+    dated_label: "Bertarikh",
+    letter_type_label: "Jenis surat",
+    important_label: "Penting:",
+    safety_check: "Semakan Keselamatan",
+    in_short: "Ringkasnya",
+    what_to_do: "Apa yang perlu dibuat",
+    add_to_todo: "Tambah ke Tugas",
+    ask_about_it: "Tanya tentang surat ini",
+    ask_about_letter_query: "Apa yang perlu saya buat untuk surat ini?",
+    see_photo: "Lihat gambar surat",
+    photo_of_letter: "Gambar surat",
+    no_preview: "Tiada pratonton gambar tersedia.",
+    close: "Tutup",
+    get_help_phone: "Bantuan telefon",
+    tap_call: "Tekan nombor untuk menelefon.",
+    emergency_heading: "Kecemasan",
+    care_seniors_heading: "Penjagaan warga emas",
+    other_support_heading: "Sokongan lain",
+    toll_free_note: "Nombor 1800 adalah percuma dari telefon rumah. Panggilan dari telefon bimbit mungkin dikenakan caj.",
+    hotlines_spoken: "Bantuan telefon. Ambulans kecemasan atau bomba 995, Polis 999, Ambulans bukan kecemasan 1777. Penjagaan warga emas AIC 1800 650 6060.",
+    call_confirm_prefix: "Hubungi {name}?",
+    call_now: "Hubungi Sekarang",
+    cancel: "Batal",
+  },
+  ta: {
+    nav_todos: "செய்ய வேண்டியவை",
+    nav_mic: "மைக்",
+    nav_others: "மற்றவை",
+    home: "முகப்பு",
+    back: "பின்",
+    choose_language: "மொழியைத் தேர்ந்தெடுக்கவும்",
+    lang_switched: "மொழி தமிழ் ஆக மாற்றப்பட்டது",
+    login_welcome: "GanMa?!-க்கு வரவேற்கிறோம்",
+    login_sub: "உங்கள் மொழியில் பேசுங்கள், புரியாத கடிதங்களை ஸ்கேன் செய்யுங்கள், அரசு சலுகைகளைப் பாருங்கள் — தட்டச்சு செய்யத் தேவையில்லை.",
+    login_spoken: "GanMa-க்கு வரவேற்கிறோம். சிங்கப்பூர் மூத்தோருக்கான உங்கள் உதவியாளர். Singpass மூலம் உள்நுழைய சிவப்பு பொத்தானை அழுத்தவும்.",
+    login_singpass: "Singpass மூலம் உள்நுழையவும்",
+    login_myinfo_note: "உங்கள் சலுகைகள் மற்றும் சேவைகளைத் தனிப்பயனாக்க",
+    privacy_note: "உங்களுக்குத் தேவையான உதவியை வழங்க மட்டுமே உங்கள் தகவல் பயன்படுத்தப்படும்.",
+    install_add_home: "முகப்புத் திரையில் GanMa?! சேர்க்கவும்",
+    install_save_phone: "தொலைபேசியில் GanMa?! சேமிக்கவும்",
+    install_app: "செயலி நிறுவு",
+    singpass_modal_title: "1 தட்டலில் அனுமதிக்கவும்",
+    singpass_modal_sub: "உங்கள் வயது, CHAS, வீட்டு வகை & சலுகைத் தகுதியை தானாக நிரப்ப Singpass சுயவிவரத்தைத் தேர்ந்தெடுக்கவும்.",
+    persona_teo_sub: "வயது 77 · முன்னோடி தலைமுறை · 2-அறை வீடு",
+    persona_tan_sub: "வயது 68 · மெர்டேக்கா தலைமுறை · 3-அறை வீடு",
+    syncing_singpass: "Singpass MyInfo இணைக்கப்படுகிறது...",
+    welcome_toast: "வரவேற்கிறோம், {name}!",
+    greeting_prefix: "காலை வணக்கம்",
+    home_sub: "காலை உணவு சாப்பிட்டீர்களா? எதைப் பற்றியும் கேளுங்கள்.",
+    tap_to_speak: "தட்டிப் பேசுங்கள்",
+    lang_hint: "English, 华语, Melayu அல்லது தமிழ் — எல்லாம் பேசலாம்",
+    try_saying_label: "இப்படிச் சொல்லிப் பாருங்கள்:",
+    voice_hint_examples: "\"எனக்கு என்ன சலுகைகள் கிடைக்கும்?\" என்று கேளுங்கள்",
+    chip_rank_benefits: "என் சலுகைகளை வரிசைப்படுத்து",
+    chip_rank_query: "எனக்கு தகுதியான சலுகைகளை வரிசைப்படுத்து",
+    chip_open_scan: "ஸ்கேன் திற",
+    chip_open_scan_query: "ஸ்கேன் திற",
+    chip_check_scam: "மோசடி அழைப்பா எனப் பார்",
+    chip_check_scam_query: "இந்த அழைப்பு மோசடியா?",
+    reminder_set: "நினைவூட்டல் அமைக்கப்பட்டது:",
+    due_prefix: "தேதி",
+    soon: "விரைவில்",
+    view: "பார்",
+    todo_title: "செய்ய வேண்டியவை",
+    todo_empty_spoken: "செய்ய வேண்டியவை. அனைத்தும் முடிந்துவிட்டன.",
+    todo_spoken_prefix: "செய்ய வேண்டியவை. அடுத்து வருபவை:",
+    coming_next: "அடுத்து வருபவை",
+    already_done: "முடிந்தவை",
+    next_due: "அடுத்த தேதி",
+    where_label: "எங்கே",
+    polyclinic_default: "பாலிகிளினிக்",
+    one_time: "ஒரு முறை",
+    all_caught_up: "அனைத்தும் முடிந்துவிட்டன! புதிய பணியைச் சேர்க்க கீழே தட்டவும்.",
+    last_done: "கடைசியாக செய்தது",
+    recently: "சமீபத்தில்",
+    undo: "மீளப்பெறு",
+    remind_me: "நினைவூட்டு",
+    reminded: "நினைவூட்டல் அமைக்கப்பட்டது ✓",
+    mark_done: "முடிந்ததாக குறி",
+    todo_filter_all: "அனைத்தும்",
+    todo_filter_upcoming: "வரவிருப்பவை",
+    todo_filter_done: "முடிந்தவை",
+    add_a_task: "+ பணி சேர்",
+    or_label: "அல்லது",
+    checked_for_you: "உங்களுக்காகச் சரிபார்த்துவிட்டோம்.",
+    eligible_banner_sub: "நீங்கள் தகுதியுள்ள {count} சலுகைகள்.",
+    in_simple_words: "எளிய வார்த்தைகளில்...",
+    key_information: "முக்கிய தகவல்",
+    delete_todo: "பணியை நீக்கு",
+    deleted_todo_toast: "பணி நீக்கப்பட்டது",
+    delete_todo_error: "பணியை நீக்க முடியவில்லை",
+    say_new_todo: "புதிய பணியைச் சொல்லுங்கள்",
+    remind_modal_title: "நினைவூட்டல் அமைக்கவும்",
+    remind_now: "🔔 இப்போதே நினைவூட்டு (டெமோ)",
+    remind_10s: "⏱ 10 வினாடிகளில் நினைவூட்டு",
+    remind_tomorrow: "📅 நாளை காலை 9:00 மணிக்கு",
+    remind_now_val: "இப்போது (டெமோ)",
+    remind_10s_val: "10 வினாடிகளில்",
+    remind_tomorrow_val: "நாளை 9:00 AM",
+    reminder_off_toast: "நினைவூட்டல் அணைக்கப்பட்டது",
+    notification_set_toast: "நினைவூட்டல் அமைக்கப்பட்டது: {label}",
+    marked_done_toast: "முடிந்ததாக குறிக்கப்பட்டது!",
+    moved_back_toast: "அடுத்து வருபவைக்கு மாற்றப்பட்டது",
+    todo_added_toast: "உங்கள் பட்டியலில் சேர்க்கப்பட்டது!",
+    todo_add_error: "பணியைச் சேர்க்க முடியவில்லை",
+    todo_network_error: "இணையப் பிழை: பணியைச் சேர்க்க முடியவில்லை",
+    others_title: "மற்றவை",
+    others_spoken: "மற்றவை பட்டி. கடிதம் ஸ்கேன், செய்ய வேண்டியவை, என் சலுகைகள், {name} சுயவிவரம், அல்லது உதவி எண்ணை அழைக்கவும்.",
+    others_todo_sub: "{count} வரவிருக்கும் பரிசோதனை / பணி · நினைவூட்டல் அனுப்பும்",
+    others_benefits_sub: "GovBenefits, MediHealth & CHAS தகுதி",
+    singpass_synced: "Singpass இணைக்கப்பட்டது",
+    my_benefits: "என் சலுகைகள்",
+    my_benefits_sub: "CHAS, CPF LIFE, Pioneer, வவுச்சர்கள்",
+    my_profile: "என் சுயவிவரம்",
+    scan_letter: "கடிதத்தை ஸ்கேன் செய்",
+    scan_letter_sub: "புகைப்படம் எடுத்து விளக்கம் கேளுங்கள்",
+    talk_person: "உதவி எண்ணை அழைக்கவும்",
+    singpass_auto_checked: "Singpass தானியங்கி சரிபார்ப்பு",
+    schemes_applicable: "{count} திட்டங்கள் பொருந்தும்",
+    tab_all: "அனைத்தும்",
+    tab_govbenefits: "GovBenefits",
+    tab_medihealth: "MediHealth",
+    tab_chas: "CHAS",
+    benefit_subsidy: "சலுகை / மானியம்",
+    eligible_now: "இப்போது தகுதி உள்ளது",
+    check_label: "சரிபார்",
+    how_to_claim: "பெறுவது எப்படி",
+    add_todo_short: "பட்டியல் சேர்",
+    read_short: "🔊 படி",
+    hotlines_title: "உதவி எண்கள்",
+    hotlines_sub: "AIC / மூத்தோர் அலுவலகம், CPF, CHAS மற்றும் பல",
+    call_prefix: "📞 {num} அழைக்கவும்",
+    got_it: "புரிந்தது",
+    benefits_spoken_intro: "என் சலுகைகள். உங்கள் Singpass விவரப்படி {count} திட்டங்களுக்குத் தகுதி உள்ளது.",
+    need_help: "உதவி தேவையா?",
+    ask_benefits: "என் சலுகைகள் பற்றி கேள்",
+    my_health: "என் உடல்நலம்",
+    verified: "சரிபார்க்கப்பட்டது",
+    gender: "பாலினம்",
+    age: "வயது",
+    marital_status: "திருமண நிலை",
+    occupation: "தொழில்",
+    home_label: "வீடு",
+    profile_benefits_sub: "GovBenefits, MediHealth & CHAS தகுதியைப் பார்க்கவும்",
+    update_details: "தவறு உள்ளதா? விவரங்களை மாற்று",
+    switch_sign_out: "கணக்கு மாற்று / Singpass வெளியேறு",
+    signed_out_toast: "Singpass-லிருந்து வெளியேறியது",
+    edit_profile_title: "விவரங்களை மாற்று",
+    field_full_name: "முழு பெயர்",
+    field_call_you: "GanMa உங்களை எப்படி அழைக்க வேண்டும்?",
+    field_age: "வயது",
+    field_gender: "பாலினம்",
+    gender_male: "ஆண்",
+    gender_female: "பெண்",
+    field_marital: "திருமண நிலை",
+    field_occupation: "தொழில்",
+    field_home: "வீடு",
+    field_health: "உடல்நல நிலைகள் (காமாவால் பிரிக்கவும்)",
+    save: "சேமி",
+    profile_updated_toast: "சுயவிவரம் புதுப்பிக்கப்பட்டது!",
+    you_asked: "நீங்கள் கேட்டது",
+    top_benefits_ranked: "உங்களுக்கான சிறந்த சலுகைகள்",
+    useful_contacts: "பயனுள்ள எண்கள் (அழைக்க தட்டவும்)",
+    eligible_short: "தகுதி உள்ளது",
+    ask_another: "மற்றொரு கேள்வி கேள்",
+    type_placeholder: "அல்லது உங்கள் கேள்வியை தட்டச்சு செய்க...",
+    thinking_toast: "GanMa சிந்திக்கிறது...",
+    could_not_reach: "தற்போது GanMa-ஐத் தொடர்பு கொள்ள முடியவில்லை.",
+    default_question: "எனக்கு என்ன சலுகைகள் கிடைக்கும்?",
+    voice_say_todo: "உங்கள் புதிய பணியைச் சொல்லுங்கள்",
+    voice_listening: "நான் கேட்கிறேன், {name}",
+    voice_speak_or_type: "இப்போது பேசுங்கள், அல்லது கீழே தட்டச்சு செய்யுங்கள்.",
+    voice_no_mic: "இந்த உலாவியில் மைக் வசதி இல்லை — கீழே தட்டச்சு செய்யவும்!",
+    voice_todo_placeholder: "எ.கா. பாலிகிளினிக்கில் மருந்து வாங்கு",
+    voice_ask_placeholder: "எ.கா. எனக்கு என்ன சலுகைகள் கிடைக்கும்?",
+    voice_when: "எப்போது",
+    voice_where: "எங்கே",
+    voice_tomorrow: "நாளை",
+    voice_add_todo: "பட்டியலில் சேர்",
+    voice_ask_ganma: "GanMa-விடம் கேள்",
+    voice_mic_error: "மைக் கேட்கவில்லை — கீழே தட்டச்சு செய்யவும்.",
+    voice_unsupported: "இந்த உலாவியில் குரல் வாசிப்பு ஆதரிக்கப்படவில்லை.",
+    scan_sub: "கடிதத்தை தட்டையாக வைத்து மேலே போனைப் பிடியுங்கள்.",
+    fit_box: "முழு கடிதத்தையும் கட்டத்திற்குள் வைக்கவும்",
+    take_photo: "புகைப்படம் எடு",
+    snap_photo: "புகைப்படம் எடு",
+    upload_photo_file: "படக் கோப்பைப் பதிவேற்று",
+    camera_ready: "கடிதத்தைக் காட்டி புகைப்படம் எடு என்பதைத் தட்டவும்.",
+    choose_photos: "படங்களில் இருந்து தேர்வு செய்",
+    try_sample_label: "அல்லது கீழே உள்ள மாதிரி கடிதத்தை முயற்சிக்கவும்:",
+    reading_letter: "கடிதம் படிக்கப்படுகிறது...",
+    reading_your_letter: "உங்கள் கடிதம் படிக்கப்படுகிறது...",
+    scan_sample_err: "மாதிரி கடிதத்தை ஸ்கேன் செய்ய முடியவில்லை.",
+    scan_upload_err: "கடிதத்தைப் படிக்க முடியவில்லை.",
+    upload_failed: "பதிவேற்றம் தோல்வி.",
+    scan_another: "மற்றொரு கடிதம் ஸ்கேன் செய்",
+    what_says: "கடிதம் சொல்வது",
+    read_to_me: "எனக்குப் படித்துக் காட்டு",
+    from_label: "அனுப்புநர்",
+    dated_label: "தேதி",
+    letter_type_label: "கடித வகை",
+    important_label: "முக்கியம்:",
+    safety_check: "பாதுகாப்பு சோதனை",
+    in_short: "சுருக்கமாக",
+    what_to_do: "நீங்கள் செய்ய வேண்டியது",
+    add_to_todo: "செய்ய வேண்டியதில் சேர்",
+    ask_about_it: "இதைப் பற்றி கேள்",
+    ask_about_letter_query: "இந்தக் கடிதத்திற்கு நான் என்ன செய்ய வேண்டும்?",
+    see_photo: "கடிதப் படத்தைப் பார்",
+    photo_of_letter: "கடிதத்தின் படம்",
+    no_preview: "பட முன்னோட்டம் இல்லை.",
+    close: "மூடு",
+    get_help_phone: "தொலைபேசி உதவி",
+    tap_call: "அழைக்க எண்ணைத் தட்டவும்.",
+    emergency_heading: "அவசரம்",
+    care_seniors_heading: "மூத்தோர் பராமரிப்பு",
+    other_support_heading: "மற்ற உதவிகள்",
+    toll_free_note: "வீட்டுத் தொலைபேசியிலிருந்து 1800 எண்கள் இலவசம். மொபைலில் கட்டணம் ஏற்படலாம்.",
+    hotlines_spoken: "தொலைபேசி உதவி. அவசர ஆம்புலன்ஸ் அல்லது தீயணைப்பு 995, காவல்துறை 999, அவசரமில்லாத ஆம்புலன்ஸ் 1777. மூத்தோர் பராமரிப்பு AIC 1800 650 6060.",
+    call_confirm_prefix: "{name}-ஐ அழைக்கவா?",
+    call_now: "இப்போது அழை",
+    cancel: "ரத்து செய்",
+  },
+};
+
+const DATA_TERM_MAP = {
+  zh: {
+    "Pioneer Generation": "建国一代",
+    "Merdeka Generation": "立国一代",
+    "Male": "男",
+    "Female": "女",
+    "Single": "单身",
+    "Married": "已婚",
+    "Retired": "已退休",
+    "2-room flat": "二房式组屋",
+    "3-room flat": "三房式组屋",
+    "4-room flat": "四房式组屋",
+    "High cholesterol": "高胆固醇",
+    "High blood pressure": "高血压",
+    "Diabetes": "糖尿病",
+    "Health check-up for 3 highs": "“三高”健康检查",
+    "Every 6 months": "每6个月一次",
+    "One-time": "一次性",
+    "Toa Payoh Polyclinic": "大巴窑综合诊疗所",
+    "Polyclinic": "综合诊疗所",
+    "Soon": "近期",
+    "Tomorrow": "明天",
+    "Recently": "最近",
+    "Now (Demo)": "立即（演示）",
+    "In 10 seconds": "10秒后",
+    "Tomorrow 9:00 AM": "明天上午 9:00",
+    "Scheduled": "已安排",
+    "To confirm": "待确认",
+    "Uncle Teo": "张伯伯",
+    "Auntie Mei Ling": "陈阿姨",
+  },
+  ms: {
+    "Pioneer Generation": "Generasi Perintis",
+    "Merdeka Generation": "Generasi Merdeka",
+    "Male": "Lelaki",
+    "Female": "Perempuan",
+    "Single": "Bujang",
+    "Married": "Berkahwin",
+    "Retired": "Bersara",
+    "2-room flat": "Flat 2 bilik",
+    "3-room flat": "Flat 3 bilik",
+    "4-room flat": "Flat 4 bilik",
+    "High cholesterol": "Kolesterol tinggi",
+    "High blood pressure": "Darah tinggi",
+    "Diabetes": "Kencing manis",
+    "Health check-up for 3 highs": "Pemeriksaan kesihatan 3 serangkai",
+    "Every 6 months": "Setiap 6 bulan",
+    "One-time": "Sekali sahaja",
+    "Toa Payoh Polyclinic": "Poliklinik Toa Payoh",
+    "Polyclinic": "Poliklinik",
+    "Soon": "Tidak lama lagi",
+    "Tomorrow": "Esok",
+    "Recently": "Baru-baru ini",
+    "Now (Demo)": "Sekarang (Demo)",
+    "In 10 seconds": "Dalam 10 saat",
+    "Tomorrow 9:00 AM": "Esok 9:00 PG",
+    "Scheduled": "Dijadualkan",
+    "To confirm": "Untuk disahkan",
+    "Uncle Teo": "Pak Cik Teo",
+    "Auntie Mei Ling": "Mak Cik Mei Ling",
+  },
+  ta: {
+    "Pioneer Generation": "முன்னோடி தலைமுறை",
+    "Merdeka Generation": "மெர்டேக்கா தலைமுறை",
+    "Male": "ஆண்",
+    "Female": "பெண்",
+    "Single": "திருமணமாகாதவர்",
+    "Married": "திருமணமானவர்",
+    "Retired": "ஓய்வு பெற்றவர்",
+    "2-room flat": "2-அறை வீடு",
+    "3-room flat": "3-அறை வீடு",
+    "4-room flat": "4-அறை வீடு",
+    "High cholesterol": "அதிக கொலஸ்ட்ரால்",
+    "High blood pressure": "உயர் இரத்த அழுத்தம்",
+    "Diabetes": "சர்க்கரை நோய்",
+    "Health check-up for 3 highs": "3 உயர்நிலை உடல்நலப் பரிசோதனை",
+    "Every 6 months": "6 மாதங்களுக்கு ஒருமுறை",
+    "One-time": "ஒரு முறை",
+    "Toa Payoh Polyclinic": "தோ பாயோ பாலிகிளினிக்",
+    "Polyclinic": "பாலிகிளினிக்",
+    "Soon": "விரைவில்",
+    "Tomorrow": "நாளை",
+    "Recently": "சமீபத்தில்",
+    "Now (Demo)": "இப்போது (டெமோ)",
+    "In 10 seconds": "10 வினாடிகளில்",
+    "Tomorrow 9:00 AM": "நாளை 9:00 AM",
+    "Scheduled": "திட்டமிடப்பட்டது",
+    "To confirm": "உறுதிப்படுத்த வேண்டும்",
+    "Uncle Teo": "மாமா தியோ",
+    "Auntie Mei Ling": "அத்தை மெய் லிங்",
+  },
+};
+
+const appState = {
+  data: window.__INITIAL_STATE__,
+  samples: window.__SAMPLE_LETTERS__ || [],
+  route: (window.__INITIAL_STATE__ && window.__INITIAL_STATE__.auth && window.__INITIAL_STATE__.auth.logged_in) ? "home" : "login",
+  history: [],
+  benefitTab: "all",
+  todoFilter: "all",
+  askResult: null,
+  askHistory: [],
+  scannedLetter: null,
+  scannedPhotoUrl: null,
+  speaking: false,
+  deferredInstallPrompt: null,
+  swReg: null,
+};
+
+function registerPwa() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then((reg) => {
+        appState.swReg = reg;
+      })
+      .catch(() => null);
+
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "GANMA_NAVIGATE" && event.data.route) {
+        if (appState.data.auth && appState.data.auth.logged_in) {
+          navigate(event.data.route);
+        }
+      }
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    appState.deferredInstallPrompt = e;
+    if (appState.route === "home" || appState.route === "login") render();
+  });
+}
+
+async function sendTodoNotification(todo, delayMs = 0) {
+  const title = `GanMa?! Reminder: ${todo.title}`;
+  const body = `Due ${todo.due_date || "soon"} at ${todo.where || "your clinic / counter"}.`;
+  const fire = async () => {
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        if (appState.swReg && appState.swReg.showNotification) {
+          await appState.swReg.showNotification(title, {
+            body,
+            icon: "/static/icons/icon-192.png",
+            badge: "/static/icons/icon-192.png",
+            data: { route: "todos" },
+          });
+          return;
+        }
+        new Notification(title, { body, icon: "/static/icons/icon-192.png" });
+        return;
+      } catch (_) {}
+    }
+    showToast(`Reminder: ${todo.title} (${todo.due_date || "Soon"})`);
+  };
+
+  if (delayMs > 0) {
+    setTimeout(fire, delayMs);
+  } else {
+    await fire();
+  }
+}
+
+function t(key, vars = null) {
+  const lang = appState.data.language || "en";
+  let text = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if (vars && typeof vars === "object") {
+    Object.entries(vars).forEach(([k, v]) => {
+      text = text.replaceAll(`{${k}}`, String(v ?? ""));
+    });
+  }
+  return text;
+}
+
+function trData(val) {
+  const lang = appState.data.language || "en";
+  const str = String(val ?? "");
+  if (lang === "en" || !str) return str;
+  return (DATA_TERM_MAP[lang] && DATA_TERM_MAP[lang][str]) || str;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  appState.speaking = false;
+  document.querySelectorAll(".speaker-btn").forEach((b) => b.classList.remove("speaking"));
+}
+
+function speakText(text, btnEl) {
+  if (!("speechSynthesis" in window)) {
+    showToast(t("voice_unsupported"));
+    return;
+  }
+  if (appState.speaking) {
+    stopSpeech();
+    return;
+  }
+  stopSpeech();
+  const utter = new SpeechSynthesisUtterance(text);
+  const langMap = { en: "en-SG", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
+  utter.lang = langMap[appState.data.language || "en"] || "en-SG";
+  utter.rate = 0.92;
+  appState.speaking = true;
+  if (btnEl) btnEl.classList.add("speaking");
+  utter.onend = () => stopSpeech();
+  utter.onerror = () => stopSpeech();
+  window.speechSynthesis.speak(utter);
+}
+
+function navigate(route, pushHistory = true) {
+  stopSpeech();
+  if (pushHistory && appState.route !== route) {
+    appState.history.push(appState.route);
+  }
+  appState.route = route;
+  render();
+  document.getElementById("screenScroll").scrollTop = 0;
+}
+
+function goBack(fallback = "others") {
+  stopSpeech();
+  const prev = appState.history.pop();
+  appState.route = prev || fallback;
+  render();
+  document.getElementById("screenScroll").scrollTop = 0;
+}
+
+function updateBottomNav() {
+  const bottomNav = document.querySelector(".bottom-nav");
+  const navTodos = document.getElementById("navTodos");
+  const navMic = document.getElementById("navMic");
+  const navOthers = document.getElementById("navOthers");
+
+  if (appState.route === "login") {
+    bottomNav.classList.add("hidden");
+    return;
+  }
+  bottomNav.classList.remove("hidden");
+
+  navTodos.classList.remove("active");
+  navMic.classList.remove("active");
+  navOthers.classList.remove("active");
+
+  if (appState.route === "todos") {
+    navTodos.classList.add("active");
+  } else if (appState.route === "home" || appState.route === "ask") {
+    navMic.classList.add("active");
+  } else {
+    navOthers.classList.add("active");
+  }
+
+  navTodos.querySelector(".nav-label").textContent = t("nav_todos");
+  navMic.querySelector(".nav-label").textContent = t("nav_mic");
+  navOthers.querySelector(".nav-label").textContent = t("nav_others");
+}
+
+function speakerIconSvg() {
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+}
+
+function micIconSvg(size = 22) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"></rect><path d="M5 10v1a7 7 0 0 0 14 0v-1"></path><line x1="12" y1="18" x2="12" y2="22"></line><line x1="8" y1="22" x2="16" y2="22"></line></svg>`;
+}
+
+function trashIconSvg(size = 18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
+}
+
+function homePillHtml() {
+  return `<button class="home-pill" type="button" data-nav="home">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>
+    ${escapeHtml(t("home"))}
+  </button>`;
+}
+
+function brandBadgeSvg(size = 34) {
+  return `
+  <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M32 6C17.6 6 6 17 6 30.6c0 7 3.1 13.3 8.1 17.7l-3.1 7.6 8.3-3.1c3.8 1.7 8 2.6 12.7 2.6 14.4 0 26-11 26-24.8S46.4 6 32 6z" fill="#D83879"/>
+    <ellipse cx="32" cy="21.5" rx="4.4" ry="5.8" fill="#FFFFFF"/>
+    <ellipse cx="32" cy="39.5" rx="4.4" ry="5.8" fill="#FFFFFF"/>
+    <ellipse cx="23" cy="30.5" rx="5.8" ry="4.4" fill="#FFFFFF"/>
+    <ellipse cx="41" cy="30.5" rx="5.8" ry="4.4" fill="#FFFFFF"/>
+    <circle cx="32" cy="30.5" r="3.2" fill="#F7C873"/>
+  </svg>`;
+}
+
+function brandLogoHtml() {
+  return `
+    <div class="brand-logo">
+      <span class="brand-flower-badge">${brandBadgeSvg(34)}</span>
+      <span class="brand-wordmark">ganma<span class="brand-punct">?!</span></span>
+    </div>`;
+}
+
+function shophouseSvg() {
+  return `
+  <svg class="shophouse-svg" viewBox="0 0 280 185" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Singapore Peranakan shophouse">
+    <ellipse cx="140" cy="170" rx="112" ry="9" fill="#EFE6D8"/>
+    <!-- Left bay: Nostalgic Rose Pink Peranakan Shophouse -->
+    <rect x="44" y="42" width="94" height="124" rx="3" fill="#FDEAF1" stroke="#D83879" stroke-width="2.2"/>
+    <path d="M38 44 L91 18 L142 44 Z" fill="#EC86AE" stroke="#D83879" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Ornamental cornice & dado tiles -->
+    <line x1="44" y1="98" x2="138" y2="98" stroke="#D83879" stroke-width="1.8"/>
+    <rect x="48" y="102" width="86" height="8" rx="2" fill="#F6C8DA"/>
+    <!-- Upper arched French windows with louvred shutters -->
+    <rect x="57" y="54" width="24" height="34" rx="12" fill="#FFFFFF" stroke="#D83879" stroke-width="1.8"/>
+    <line x1="69" y1="54" x2="69" y2="88" stroke="#D83879" stroke-width="1.4"/>
+    <line x1="57" y1="70" x2="81" y2="70" stroke="#D83879" stroke-width="1.4"/>
+    <rect x="99" y="54" width="24" height="34" rx="12" fill="#FFFFFF" stroke="#D83879" stroke-width="1.8"/>
+    <line x1="111" y1="54" x2="111" y2="88" stroke="#D83879" stroke-width="1.4"/>
+    <line x1="99" y1="70" x2="123" y2="70" stroke="#D83879" stroke-width="1.4"/>
+    <!-- Ground floor pintu pagar (swinging Peranakan half-doors) & pillars -->
+    <rect x="52" y="114" width="8" height="52" fill="#FFFFFF" stroke="#D83879" stroke-width="1.5"/>
+    <rect x="122" y="114" width="8" height="52" fill="#FFFFFF" stroke="#D83879" stroke-width="1.5"/>
+    <path d="M74 166 V128 C74 118, 108 118, 108 128 V166" fill="#F9D0E0" stroke="#D83879" stroke-width="1.8"/>
+    <line x1="91" y1="120" x2="91" y2="166" stroke="#D83879" stroke-width="1.5"/>
+
+    <!-- Right bay: Heritage Mint-Jade Peranakan Shophouse -->
+    <rect x="138" y="34" width="94" height="132" rx="3" fill="#E8F4EE" stroke="#1D6E52" stroke-width="2.2"/>
+    <path d="M132 36 L185 10 L238 36 Z" fill="#4C9D80" stroke="#1D6E52" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="138" y1="94" x2="232" y2="94" stroke="#1D6E52" stroke-width="1.8"/>
+    <rect x="142" y="98" width="86" height="8" rx="2" fill="#C4E3D3"/>
+    <!-- Upper arched windows -->
+    <rect x="151" y="48" width="24" height="36" rx="12" fill="#FFFFFF" stroke="#1D6E52" stroke-width="1.8"/>
+    <line x1="163" y1="48" x2="163" y2="84" stroke="#1D6E52" stroke-width="1.4"/>
+    <line x1="151" y1="65" x2="175" y2="65" stroke="#1D6E52" stroke-width="1.4"/>
+    <rect x="193" y="48" width="24" height="36" rx="12" fill="#FFFFFF" stroke="#1D6E52" stroke-width="1.8"/>
+    <line x1="205" y1="48" x2="205" y2="84" stroke="#1D6E52" stroke-width="1.4"/>
+    <line x1="193" y1="65" x2="217" y2="65" stroke="#1D6E52" stroke-width="1.4"/>
+    <!-- Ground floor arch & veranda pillars -->
+    <rect x="146" y="112" width="8" height="54" fill="#FFFFFF" stroke="#1D6E52" stroke-width="1.5"/>
+    <rect x="216" y="112" width="8" height="54" fill="#FFFFFF" stroke="#1D6E52" stroke-width="1.5"/>
+    <path d="M168 166 V126 C168 116, 202 116, 202 126 V166" fill="#C9E7D8" stroke="#1D6E52" stroke-width="1.8"/>
+    <line x1="185" y1="118" x2="185" y2="166" stroke="#1D6E52" stroke-width="1.5"/>
+
+    <!-- Nostalgic Peranakan floral clusters framing left & right -->
+    <path d="M22 156 C32 138, 52 140, 58 158 Z" fill="#89C3A8"/>
+    <circle cx="42" cy="152" r="14" fill="#F6B8D0"/>
+    <circle cx="30" cy="160" r="10" fill="#F28EB4"/>
+    <circle cx="52" cy="160" r="10" fill="#F8D2E1"/>
+    <circle cx="42" cy="152" r="5" fill="#F7C873"/>
+
+    <path d="M258 156 C248 138, 228 140, 222 158 Z" fill="#89C3A8"/>
+    <circle cx="238" cy="152" r="14" fill="#F6B8D0"/>
+    <circle cx="250" cy="160" r="10" fill="#F28EB4"/>
+    <circle cx="228" cy="160" r="10" fill="#F8D2E1"/>
+    <circle cx="238" cy="152" r="5" fill="#F7C873"/>
+  </svg>`;
+}
+
+function petalHaloSvg() {
+  return `
+  <svg class="petal-halo-svg" viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g fill="#F6D5E3">
+      <ellipse cx="105" cy="24" rx="22" ry="26"/>
+      <ellipse cx="105" cy="186" rx="22" ry="26"/>
+      <ellipse cx="24" cy="105" rx="26" ry="22"/>
+      <ellipse cx="186" cy="105" rx="26" ry="22"/>
+      <ellipse cx="48" cy="48" rx="22" ry="24" transform="rotate(-45 48 48)"/>
+      <ellipse cx="162" cy="48" rx="22" ry="24" transform="rotate(45 162 48)"/>
+      <ellipse cx="48" cy="162" rx="22" ry="24" transform="rotate(45 48 162)"/>
+      <ellipse cx="162" cy="162" rx="22" ry="24" transform="rotate(-45 162 162)"/>
+    </g>
+  </svg>`;
+}
+
+function formattedTodayLabel() {
+  const langMap = { en: "en-SG", zh: "zh-SG", ms: "ms-MY", ta: "ta-IN" };
+  const locale = langMap[appState.data.language || "en"] || "en-SG";
+  try {
+    return new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+  } catch (_) {
+    return "";
+  }
+}
+
+/* ---------- Screen Renderers ---------- */
+
+function renderLangSelect(compact = false) {
+  const { language } = appState.data;
+  return `
+      <div class="lang-select-wrap${compact ? " compact" : ""}">
+        <span class="lang-globe" aria-hidden="true">
+          <svg width="${compact ? 14 : 16}" height="${compact ? 14 : 16}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        </span>
+        <select class="lang-select" id="langSelect" aria-label="${escapeHtml(t("choose_language"))}">
+          <option value="en" ${language === "en" ? "selected" : ""}>English</option>
+          <option value="zh" ${language === "zh" ? "selected" : ""}>华语</option>
+          <option value="ms" ${language === "ms" ? "selected" : ""}>Melayu</option>
+          <option value="ta" ${language === "ta" ? "selected" : ""}>தமிழ்</option>
+        </select>
+        <span class="lang-chevron" aria-hidden="true">▾</span>
+      </div>`;
+}
+
+function renderSubHeader({ backRoute = null, navRoute = null, labelKey = "back", showHome = true } = {}) {
+  const backBtn = navRoute
+    ? `<button class="back-link" type="button" data-nav="${escapeHtml(navRoute)}">‹ ${escapeHtml(t(labelKey))}</button>`
+    : `<button class="back-link" type="button" data-back="${escapeHtml(backRoute || "others")}">‹ ${escapeHtml(t(labelKey))}</button>`;
+  return `
+    <div class="sub-header">
+      ${backBtn}
+      <div class="sub-header-actions">
+        ${renderLangSelect(true)}
+        ${showHome ? homePillHtml() : ""}
+      </div>
+    </div>`;
+}
+
+function renderBrandBar(centeredLogo = false) {
+  if (centeredLogo) {
+    return `
+      <div class="brand-bar" style="margin-bottom:8px;">
+        <span style="width:34px;"></span>
+        ${brandLogoHtml()}
+        <div class="top-controls">
+          ${renderLangSelect(true)}
+        </div>
+      </div>
+    `;
+  }
+  return `
+    <div class="brand-bar">
+      ${brandLogoHtml()}
+      <div class="top-controls">
+        ${renderLangSelect(false)}
+      </div>
+    </div>
+  `;
+}
+
+function renderLogin() {
+  const spoken = t("login_spoken");
+  return `
+    <div class="login-shell">
+      ${renderBrandBar(true)}
+      <div class="login-hero">
+        <div class="shophouse-wrap">${shophouseSvg()}</div>
+
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;">
+          <h1 class="page-title" style="font-size:27px;">${escapeHtml(t("login_singpass"))}</h1>
+          <button class="speaker-btn" style="width:40px;height:40px;" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
+            ${speakerIconSvg()}
+          </button>
+        </div>
+        <p class="page-subtitle" style="font-size:15px;margin-bottom:16px;">
+          ${escapeHtml(t("login_myinfo_note"))}
+        </p>
+
+        <button class="btn-singpass" type="button" id="openSingpassBtn">
+          <span class="singpass-badge">singpass</span>
+          <span>${escapeHtml(t("login_singpass"))}</span>
+        </button>
+
+        <div class="privacy-note-card">
+          <span style="color:var(--green);display:inline-flex;flex-shrink:0;" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <span>${escapeHtml(t("privacy_note"))}</span>
+        </div>
+      </div>
+
+      ${
+        appState.deferredInstallPrompt
+          ? `<div class="install-pwa-bar">
+               <div style="font-weight:700;font-size:15px;">${escapeHtml(t("install_add_home"))}</div>
+               <button class="btn-sm-solid" style="flex:0 0 auto;padding:9px 14px;" type="button" id="installPwaBtn">${escapeHtml(t("install_app"))}</button>
+             </div>`
+          : ""
+      }
+    </div>
+  `;
+}
+
+function renderHome() {
+  const { profile, todos } = appState.data;
+  const greetingName = trData(profile.greeting_name || "Uncle Teo");
+  const remindedActive = (todos || []).filter((x) => !x.done && x.reminded);
+  const nextActive = remindedActive[0] || (todos || []).find((x) => !x.done);
+  const spoken = `${t("greeting_prefix")}, ${greetingName}! ${t("home_sub")}`;
+
+  return `
+    ${renderBrandBar()}
+
+    <div class="date-eyebrow">${escapeHtml(formattedTodayLabel())}</div>
+    <div class="title-row">
+      <h1 class="page-title">${escapeHtml(t("greeting_prefix"))}, ${escapeHtml(greetingName)}!</h1>
+      <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
+        ${speakerIconSvg()}
+      </button>
+    </div>
+
+    ${
+      nextActive
+        ? `<div class="reminder-pill-card">
+             <div style="display:flex;align-items:center;gap:10px;">
+               <span style="color:var(--pink);font-size:18px;" aria-hidden="true">🔔</span>
+               <div>
+                 <div style="font-size:12px;color:var(--text-muted);font-weight:700;">${escapeHtml(remindedActive.length ? t("reminder_set") : t("coming_next"))}</div>
+                 <div style="font-weight:800;font-size:15px;">${escapeHtml(trData(nextActive.title))} · ${escapeHtml(trData(nextActive.due_date || "Soon"))}</div>
+               </div>
+             </div>
+             <button class="btn-sm-outline" style="flex:0 0 auto;padding:6px 12px;font-size:13px;" type="button" data-nav="todos">${escapeHtml(t("view"))}</button>
+           </div>`
+        : `<p class="page-subtitle">${escapeHtml(t("home_sub"))}</p>`
+    }
+
+    <div class="home-hero-section">
+      <div class="petal-mic-wrap">
+        ${petalHaloSvg()}
+        <span class="petal-badge-mini">${brandBadgeSvg(36)}</span>
+        <button class="petal-mic-btn" type="button" id="tapSpeakBtn" aria-label="${escapeHtml(t("tap_to_speak"))}">
+          ${micIconSvg(54)}
+        </button>
+      </div>
+      <h2 class="tap-talk-title">${escapeHtml(t("tap_to_speak"))}</h2>
+      <p class="hero-caption">${escapeHtml(t("voice_hint_examples"))}</p>
+
+      <div class="prompt-stack">
+        <button class="prompt-pill-btn" type="button" data-quick-ask="${escapeHtml(t("chip_rank_query"))}">
+          <span class="prompt-icon-pink" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12"/><path d="M3 12h18"/><path d="M12 8c-2-3-5-3-5 0s3 0 5 0c2 0 5 3 5 0s-3-3-5 0z"/></svg>
+          </span>
+          <span>${escapeHtml(t("chip_rank_benefits"))}</span>
+        </button>
+        <button class="prompt-pill-btn" type="button" data-quick-ask="${escapeHtml(t("chip_check_scam_query"))}">
+          <span class="prompt-icon-pink" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg>
+          </span>
+          <span>${escapeHtml(t("chip_check_scam"))}</span>
+        </button>
+        <button class="prompt-pill-btn" type="button" data-quick-ask="${escapeHtml(t("chip_open_scan_query"))}">
+          <span class="prompt-icon-pink" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5a2 2 0 0 1 2-2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v2"/><path d="M20 17v2a2 2 0 0 1-2 2h-2"/><path d="M8 21H6a2 2 0 0 1-2-2v-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          </span>
+          <span>${escapeHtml(t("chip_open_scan"))}</span>
+        </button>
+      </div>
+    </div>
+
+    ${
+      appState.deferredInstallPrompt
+        ? `<div class="install-pwa-bar">
+             <div style="font-weight:700;font-size:15px;">${escapeHtml(t("install_save_phone"))}</div>
+             <button class="btn-sm-solid" style="flex:0 0 auto;padding:9px 14px;" type="button" id="installPwaBtn">${escapeHtml(t("install_app"))}</button>
+           </div>`
+        : ""
+    }
+  `;
+}
+
+function renderTodos() {
+  const todos = appState.data.todos || [];
+  const active = todos.filter((x) => !x.done);
+  const done = todos.filter((x) => x.done);
+  const filter = appState.todoFilter || "all";
+
+  const showActive = filter === "all" || filter === "upcoming";
+  const showDone = filter === "all" || filter === "done";
+
+  const spokenSummary =
+    active.length > 0
+      ? `${t("todo_spoken_prefix")} ${active.map((a) => `${trData(a.title)}, ${trData(a.due_date || "Soon")}, ${trData(a.where || "Polyclinic")}`).join(". ")}.`
+      : t("todo_empty_spoken");
+
+  return `
+    ${renderSubHeader({ navRoute: "home", labelKey: "home", showHome: false })}
+    <div class="title-row">
+      <h1 class="page-title">${escapeHtml(t("todo_title"))}</h1>
+      <button class="speaker-btn" type="button" data-speak="${escapeHtml(spokenSummary)}" aria-label="${escapeHtml(t("read_to_me"))}">
+        ${speakerIconSvg()}
+      </button>
+    </div>
+
+    <div class="todo-filter-strip">
+      <button class="filter-pill ${filter === "all" ? "active" : ""}" type="button" data-todo-filter="all">${escapeHtml(t("todo_filter_all"))} (${todos.length})</button>
+      <button class="filter-pill ${filter === "upcoming" ? "active" : ""}" type="button" data-todo-filter="upcoming">${escapeHtml(t("todo_filter_upcoming"))} (${active.length})</button>
+      <button class="filter-pill ${filter === "done" ? "active" : ""}" type="button" data-todo-filter="done">${escapeHtml(t("todo_filter_done"))} (${done.length})</button>
+    </div>
+
+    ${
+      showActive
+        ? `
+    <div class="section-label">${escapeHtml(t("coming_next"))}</div>
+    ${
+      active.length
+        ? active
+            .map(
+              (item) => `
+      <div class="card ${item.reminded ? "card-pink-tint" : ""}">
+        <div class="card-header-flex" style="justify-content:space-between;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <button class="todo-check-box" type="button" data-done-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("mark_done"))}"></button>
+            <div>
+              <h2 class="card-title">${escapeHtml(trData(item.title))}</h2>
+              <p class="card-sub" style="${item.reminded ? "color:var(--pink-dark);font-weight:700;" : ""}">${escapeHtml(trData(item.frequency || "One-time"))}${item.reminded && item.remind_at ? ` · 🔔 ${escapeHtml(trData(item.remind_at))}` : ""}</p>
+            </div>
+          </div>
+          <div class="todo-card-actions">
+            <button class="speaker-btn" style="width:38px;height:38px;" type="button" data-speak="${escapeHtml(`${trData(item.title)}. ${trData(item.due_date || "Soon")}, ${trData(item.where || "Polyclinic")}`)}" aria-label="${escapeHtml(t("read_to_me"))}">
+              ${speakerIconSvg()}
+            </button>
+            <button class="todo-delete-btn" type="button" data-delete-todo-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("delete_todo"))}" title="${escapeHtml(t("delete_todo"))}">
+              ${trashIconSvg(17)}
+            </button>
+          </div>
+        </div>
+        ${
+          item.tags && item.tags.length
+            ? `<div class="pill-row">${item.tags.map((tag) => `<span class="pill-tag">${escapeHtml(trData(tag))}</span>`).join("")}</div>`
+            : ""
+        }
+        <div class="meta-grid-2">
+          <div>
+            <div class="meta-label">${escapeHtml(t("next_due"))}</div>
+            <div class="meta-val">${escapeHtml(trData(item.due_date || "Soon"))}</div>
+          </div>
+          <div>
+            <div class="meta-label">${escapeHtml(t("where_label"))}</div>
+            <div class="meta-val">${escapeHtml(trData(item.where || "Polyclinic"))}</div>
+          </div>
+        </div>
+        <div class="btn-row-2">
+          <button class="btn-sm-outline ${item.reminded ? "active" : ""}" type="button" data-remind-id="${escapeHtml(item.id)}">
+            ${escapeHtml(item.reminded ? t("reminded") : t("remind_me"))}
+          </button>
+          <button class="btn-sm-solid" type="button" data-done-id="${escapeHtml(item.id)}">
+            ${escapeHtml(t("mark_done"))}
+          </button>
+        </div>
+      </div>`
+            )
+            .join("")
+        : `<div class="card"><p class="card-sub" style="margin:0;">${escapeHtml(t("all_caught_up"))}</p></div>`
+    }`
+        : ""
+    }
+
+    ${
+      showDone && done.length
+        ? `
+    <div class="section-label">${escapeHtml(t("already_done"))}</div>
+    ${done
+      .map(
+        (item) => `
+      <div class="card done-card">
+        <div class="done-left">
+          <span class="check-circle" aria-hidden="true">✓</span>
+          <div>
+            <div style="font-weight:800;font-size:17px;">${escapeHtml(trData(item.title))}</div>
+            <div class="card-sub">${escapeHtml(t("last_done"))} ${escapeHtml(trData(item.last_done || "Recently"))}</div>
+          </div>
+        </div>
+        <div class="todo-card-actions">
+          <button class="back-link" style="font-size:14px;color:var(--pink);" type="button" data-done-id="${escapeHtml(item.id)}">${escapeHtml(t("undo"))}</button>
+          <button class="todo-delete-btn" type="button" data-delete-todo-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("delete_todo"))}" title="${escapeHtml(t("delete_todo"))}">
+            ${trashIconSvg(16)}
+          </button>
+        </div>
+      </div>`
+      )
+      .join("")}`
+        : ""
+    }
+
+    <div class="todo-fab-row">
+      <button class="btn-pink-pill" type="button" id="addTodoBtn">
+        <span>${escapeHtml(t("add_a_task"))}</span>
+      </button>
+    </div>
+  `;
+}
+
+function renderOthers() {
+  const { profile, todos } = appState.data;
+  const activeCount = (todos || []).filter((x) => !x.done).length;
+  const spoken = t("others_spoken", { name: profile.name });
+  return `
+    ${renderSubHeader({ navRoute: "home", labelKey: "home", showHome: false })}
+    <div class="title-row">
+      <h1 class="page-title">${escapeHtml(t("others_title"))}</h1>
+      <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
+        ${speakerIconSvg()}
+      </button>
+    </div>
+    <div style="height:12px;"></div>
+
+    <button class="menu-card" type="button" data-nav="scan">
+      <span class="menu-card-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5a2 2 0 0 1 2-2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v2"/><path d="M20 17v2a2 2 0 0 1-2 2h-2"/><path d="M8 21H6a2 2 0 0 1-2-2v-2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+      </span>
+      <span class="menu-card-body">
+        <div class="menu-card-title">${escapeHtml(t("scan_letter"))}</div>
+        <div class="menu-card-sub">${escapeHtml(t("scan_letter_sub"))}</div>
+      </span>
+      <span class="chevron-right">›</span>
+    </button>
+
+    <button class="menu-card" type="button" data-nav="todos">
+      <span class="menu-card-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 7 5 9 8 5"></polyline><line x1="11" y1="7" x2="21" y2="7"></line><polyline points="3 14 5 16 8 12"></polyline><line x1="11" y1="14" x2="21" y2="14"></line><line x1="3" y1="20" x2="21" y2="20"></line></svg>
+      </span>
+      <span class="menu-card-body">
+        <div class="menu-card-title">${escapeHtml(t("todo_title"))}</div>
+        <div class="menu-card-sub">${escapeHtml(t("others_todo_sub", { count: activeCount }))}</div>
+      </span>
+      <span class="chevron-right">›</span>
+    </button>
+
+    <button class="menu-card" type="button" data-nav="benefits">
+      <span class="menu-card-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h4"/><path d="M2 10h20"/></svg>
+      </span>
+      <span class="menu-card-body">
+        <div class="menu-card-title">${escapeHtml(t("my_benefits"))}</div>
+        <div class="menu-card-sub">${escapeHtml(t("others_benefits_sub"))}</div>
+      </span>
+      <span class="chevron-right">›</span>
+    </button>
+
+    <button class="menu-card" type="button" data-nav="profile">
+      <span class="menu-card-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+      </span>
+      <span class="menu-card-body">
+        <div class="menu-card-title">${escapeHtml(t("my_profile"))}</div>
+        <div class="menu-card-sub">${escapeHtml(profile.name)} · ${escapeHtml(t("singpass_synced"))}</div>
+      </span>
+      <span class="chevron-right">›</span>
+    </button>
+
+    <div style="height:18px;"></div>
+    <button class="btn-secondary" type="button" data-nav="hotlines">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>${escapeHtml(t("talk_person"))}</span>
+    </button>
+  `;
+}
+
+function renderBenefits() {
+  const evaluated = appState.data.evaluated_benefits || { summary: {}, categories: {}, ranked: [] };
+  const summary = evaluated.summary || {};
+  const categories = evaluated.categories || {};
+  const tab = appState.benefitTab || "all";
+
+  let list = [];
+  if (tab === "govbenefits") list = categories.govbenefits || [];
+  else if (tab === "medihealth") list = categories.medihealth || [];
+  else if (tab === "chas") list = categories.chas || [];
+  else list = evaluated.ranked || [];
+
+  const schemeCount = summary.eligible_count || list.length;
+  const spoken = `${t("benefits_spoken_intro", { count: schemeCount })} ${summary.chas_tier || "CHAS"}, ${summary.monthly_payout || ""}, ${summary.annual_payouts || ""}.`;
+
+  return `
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    <div class="title-row">
+      <h1 class="page-title">${escapeHtml(t("my_benefits"))}</h1>
+      <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
+        ${speakerIconSvg()}
+      </button>
+    </div>
+
+    <div class="benefits-check-banner">
+      <div class="benefits-check-circle" aria-hidden="true">✓</div>
+      <div>
+        <div style="font-weight:800;font-size:17px;color:var(--green-dark);">${escapeHtml(t("checked_for_you"))}</div>
+        <div style="font-size:15px;color:var(--text);">${escapeHtml(t("eligible_banner_sub", { count: schemeCount }))}</div>
+        <div class="benefits-summary-sub">${escapeHtml(summary.chas_tier || "CHAS")} · ${escapeHtml(summary.monthly_payout || "")}</div>
+      </div>
+    </div>
+
+    <div class="tab-strip" style="grid-template-columns:repeat(4, 1fr);">
+      <button class="tab-pill ${tab === "all" ? "active" : ""}" type="button" data-benefit-tab="all">${escapeHtml(t("tab_all"))}</button>
+      <button class="tab-pill ${tab === "govbenefits" ? "active" : ""}" type="button" data-benefit-tab="govbenefits">${escapeHtml(t("tab_govbenefits"))}</button>
+      <button class="tab-pill ${tab === "medihealth" ? "active" : ""}" type="button" data-benefit-tab="medihealth">${escapeHtml(t("tab_medihealth"))}</button>
+      <button class="tab-pill ${tab === "chas" ? "active" : ""}" type="button" data-benefit-tab="chas">${escapeHtml(t("tab_chas"))}</button>
+    </div>
+
+    ${list
+      .map(
+        (b) => `
+      <div class="card ${b.eligible ? "card-green-outline" : ""}">
+        <div class="card-header-flex" style="justify-content:space-between;align-items:flex-start;">
+          <div>
+            <h2 class="card-title">${escapeHtml(b.title)}</h2>
+            <p class="card-sub">${escapeHtml(b.subtitle)}</p>
+          </div>
+          <span class="status-chip ${b.eligible ? "eligible" : "future"}">${escapeHtml(b.status_badge || (b.eligible ? t("eligible_now") : t("check_label")))}</span>
+        </div>
+        <div class="meta-grid-2">
+          <div>
+            <div class="meta-label">${escapeHtml(t("benefit_subsidy"))}</div>
+            <div class="meta-val">${escapeHtml(b.amount || "")}</div>
+          </div>
+          <div>
+            <div class="meta-label">${escapeHtml(b.date_label || "")}</div>
+            <div class="meta-val">${escapeHtml(b.date_value || "")}</div>
+          </div>
+        </div>
+        ${b.auto_note ? `<div style="display:flex;gap:8px;align-items:center;color:var(--green);font-weight:700;font-size:15px;margin-bottom:10px;">✓ <span>${escapeHtml(b.auto_note)}</span></div>` : ""}
+        <div class="btn-row-2">
+          <button class="btn-sm-outline" type="button" data-claim-benefit="${escapeHtml(b.id)}">${escapeHtml(t("how_to_claim"))}</button>
+          ${
+            b.suggested_todo
+              ? `<button class="btn-sm-solid" type="button" data-benefit-todo="${escapeHtml(b.id)}">${escapeHtml(t("add_todo_short"))}</button>`
+              : `<button class="btn-sm-outline" type="button" data-speak="${escapeHtml(`${b.title}. ${b.amount}. ${(b.how_to_claim || []).join(" ")}`)}">${escapeHtml(t("read_short"))}</button>`
+          }
+        </div>
+      </div>`
+      )
+      .join("")}
+
+    <div class="section-heading">${escapeHtml(t("need_help"))}</div>
+    <button class="menu-card" type="button" data-nav="hotlines">
+      <span class="menu-card-icon" style="width:46px;height:46px;" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </span>
+      <span class="menu-card-body">
+        <div class="menu-card-title" style="font-size:18px;">${escapeHtml(t("hotlines_title"))}</div>
+        <div class="menu-card-sub">${escapeHtml(t("hotlines_sub"))}</div>
+      </span>
+      <span class="chevron-right">›</span>
+    </button>
+
+    <button class="btn-blush" type="button" data-quick-ask="${escapeHtml(t("chip_rank_query"))}">
+      ${micIconSvg(20)}
+      <span>${escapeHtml(t("ask_benefits"))}</span>
+    </button>
+  `;
+}
+
+function renderProfile() {
+  const { profile, auth } = appState.data;
+  const spoken = `${t("my_profile")}. ${profile.name}, ${trData(profile.tier)}, ${trData(profile.gender)}, ${t("age")} ${profile.age}, ${trData(profile.marital_status)}, ${trData(profile.occupation)}, ${trData(profile.home)}. ${t("my_health")}: ${(profile.health || []).map(trData).join(", ")}.`;
+
+  return `
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+
+    <div class="profile-header">
+      <div class="avatar-circle">${escapeHtml(profile.initials || "TE")}</div>
+      <div style="flex:1;">
+        <h1 class="page-title" style="font-size:27px;">${escapeHtml(profile.name)}</h1>
+        <div class="card-sub" style="font-size:16px;">${escapeHtml(trData(profile.tier))} · Singpass ${escapeHtml((auth && auth.nric_masked) || t("verified"))}</div>
+      </div>
+      <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
+        ${speakerIconSvg()}
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="info-table">
+        <div class="info-row"><span class="info-row-label">${escapeHtml(t("gender"))}</span><span class="info-row-val">${escapeHtml(trData(profile.gender))}</span></div>
+        <div class="info-row"><span class="info-row-label">${escapeHtml(t("age"))}</span><span class="info-row-val">${escapeHtml(profile.age)}</span></div>
+        <div class="info-row"><span class="info-row-label">${escapeHtml(t("marital_status"))}</span><span class="info-row-val">${escapeHtml(trData(profile.marital_status))}</span></div>
+        <div class="info-row"><span class="info-row-label">${escapeHtml(t("occupation"))}</span><span class="info-row-val">${escapeHtml(trData(profile.occupation))}</span></div>
+        <div class="info-row"><span class="info-row-label">${escapeHtml(t("home_label"))}</span><span class="info-row-val">${escapeHtml(trData(profile.home))}</span></div>
+      </div>
+    </div>
+
+    <div class="section-heading">${escapeHtml(t("my_health"))}</div>
+    <div class="pill-row">
+      ${(profile.health || []).map((h) => `<span class="pill-tag" style="padding:7px 14px;font-size:15px;">${escapeHtml(trData(h))}</span>`).join("")}
+    </div>
+
+    <button class="menu-card" style="margin-top:16px;" type="button" data-nav="benefits">
+      <span class="menu-card-body">
+        <div class="menu-card-title" style="font-size:18px;">${escapeHtml(t("my_benefits"))}</div>
+        <div class="menu-card-sub">${escapeHtml(t("profile_benefits_sub"))}</div>
+      </span>
+      <span class="chevron-right">›</span>
+    </button>
+
+    <button class="text-action-center" type="button" id="editProfileBtn">
+      ${escapeHtml(t("update_details"))}
+    </button>
+
+    <button class="text-action-center" style="color:var(--pink);margin-top:4px;" type="button" id="singpassLogoutBtn">
+      ${escapeHtml(t("switch_sign_out"))}
+    </button>
+  `;
+}
+
+function renderAsk() {
+  const res = appState.askResult || {
+    question: t("default_question"),
+    heading: `${t("greeting_prefix")}, ${trData(appState.data.profile.greeting_name || "Uncle Teo")}`,
+    items: [
+      { lead: t("tab_chas"), text: t("my_benefits_sub"), link_label: t("my_benefits"), link_route: "benefits" },
+    ],
+    ranked_benefits: ((appState.data.evaluated_benefits && appState.data.evaluated_benefits.ranked) || []).slice(0, 3),
+    contacts: [],
+    spoken_summary: t("my_benefits_sub"),
+  };
+
+  return `
+    <div class="sub-header">
+      <button class="back-link" type="button" data-nav="home">‹ ${escapeHtml(t("home"))}</button>
+      <div class="sub-header-actions">
+        ${renderLangSelect(true)}
+      </div>
+    </div>
+
+    <div class="user-chat-row">
+      <div class="user-chat-bubble">${escapeHtml(res.question)}</div>
+    </div>
+
+    <div class="assistant-reply-card">
+      <div class="title-row" style="align-items:center;margin-bottom:8px;">
+        <h2 class="answer-heading" style="margin:0;">${escapeHtml(res.heading)}</h2>
+        <button class="speaker-btn" style="width:40px;height:40px;" type="button" data-speak="${escapeHtml(res.spoken_summary || res.heading)}" aria-label="${escapeHtml(t("read_to_me"))}">
+          ${speakerIconSvg()}
+        </button>
+      </div>
+      <div class="step-list" style="margin-bottom:0;">
+        ${(res.items || [])
+          .map(
+            (item, i) => `
+          <div class="step-item">
+            <span class="step-num">${i + 1}</span>
+            <div>
+              <strong>${escapeHtml(item.lead)}</strong> — ${escapeHtml(item.text)}
+              ${
+                item.link_label && item.link_route
+                  ? ` <button class="inline-link" type="button" data-nav="${escapeHtml(item.link_route)}">${escapeHtml(item.link_label)}</button>`
+                  : ""
+              }
+            </div>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </div>
+
+    ${
+      res.ranked_benefits && res.ranked_benefits.length
+        ? `<div class="section-heading">${escapeHtml(t("top_benefits_ranked"))}</div>
+           ${res.ranked_benefits
+             .map(
+               (rb, idx) => `
+             <div class="card" style="padding:12px 14px;margin-bottom:8px;">
+               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                 <div style="font-weight:800;font-size:16px;">#${idx + 1} ${escapeHtml(rb.title)}</div>
+                 <span class="status-chip eligible">${escapeHtml(rb.status_badge || t("eligible_short"))}</span>
+               </div>
+               <div class="card-sub" style="margin-top:4px;">${escapeHtml(rb.amount || "")}</div>
+             </div>`
+             )
+             .join("")}`
+        : ""
+    }
+
+    ${
+      res.contacts && res.contacts.length
+        ? `<div class="section-heading">${escapeHtml(t("useful_contacts"))}</div>
+           ${res.contacts
+             .map(
+               (c) => `
+             <button class="contact-mini-card" type="button" data-call-name="${escapeHtml(c.name)}" data-call-num="${escapeHtml(c.number)}">
+               <div>
+                 <div style="font-weight:800;font-size:16px;">${escapeHtml(c.name)}</div>
+                 <div class="card-sub">${escapeHtml(c.note || "")}</div>
+               </div>
+               <div class="hotline-num">${escapeHtml(c.number)}</div>
+             </button>`
+             )
+             .join("")}`
+        : ""
+    }
+
+    <button class="btn-primary" style="margin-top:10px;" type="button" id="askAnotherVoiceBtn">
+      ${micIconSvg(22)}
+      <span>${escapeHtml(t("ask_another"))}</span>
+    </button>
+
+    <form class="type-bar" id="askTextForm">
+      <input class="type-input" id="askTextInput" type="text" placeholder="${escapeHtml(t("type_placeholder"))}" required />
+      <button class="send-btn" type="submit" aria-label="${escapeHtml(t("voice_ask_ganma"))}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </form>
+  `;
+}
+
+function renderScan() {
+  return `
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    <div class="title-row">
+      <h1 class="page-title">${escapeHtml(t("scan_letter"))}</h1>
+      <button class="speaker-btn" type="button" data-speak="${escapeHtml(t("scan_letter") + ". " + t("scan_sub"))}" aria-label="${escapeHtml(t("read_to_me"))}">
+        ${speakerIconSvg()}
+      </button>
+    </div>
+    <p class="page-subtitle" style="margin-bottom:14px;">${escapeHtml(t("scan_sub"))}</p>
+
+    <div class="viewfinder">
+      <div class="viewfinder-frame">
+        <span class="vf-corner tl" aria-hidden="true"></span>
+        <span class="vf-corner tr" aria-hidden="true"></span>
+        <span class="vf-corner bl" aria-hidden="true"></span>
+        <span class="vf-corner br" aria-hidden="true"></span>
+        <div class="doc-line short"></div>
+        <div class="doc-line full"></div>
+        <div class="doc-line full"></div>
+        <div class="doc-line med"></div>
+        <div class="doc-line full"></div>
+        <button class="vf-camera-fab" type="button" id="vfCameraBtn" aria-label="${escapeHtml(t("take_photo"))}">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+      </div>
+      <div style="font-size:15px;font-weight:700;color:var(--text);margin-top:8px;">${escapeHtml(t("fit_box"))}</div>
+    </div>
+
+    <button class="btn-blush" type="button" id="takePhotoBtn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>${escapeHtml(t("take_photo"))}</span>
+    </button>
+
+    <div class="or-divider">${escapeHtml(t("or_label"))}</div>
+
+    <button class="btn-secondary" type="button" id="choosePhotoBtn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>${escapeHtml(t("choose_photos"))}</span>
+    </button>
+
+    <input class="hidden-input" id="cameraFileInput" type="file" accept="image/*" capture="environment" />
+    <input class="hidden-input" id="galleryFileInput" type="file" accept="image/*,.pdf" />
+
+    <div class="sample-strip">
+      <div class="sample-strip-label">${escapeHtml(t("try_sample_label"))}</div>
+      <div class="example-thumb-grid">
+        ${appState.samples
+          .map(
+            (s) => `
+          <button class="example-thumb-card" type="button" data-sample-letter="${escapeHtml(s.id)}">
+            <div class="example-mini-doc" aria-hidden="true">
+              <div class="example-mini-bar" style="width:55%;background:${s.id === "scam" ? "#e8a5a5" : "#b8d6c9"};"></div>
+              <div class="example-mini-bar" style="width:90%;"></div>
+              <div class="example-mini-bar" style="width:72%;"></div>
+            </div>
+            <span class="example-thumb-title">${escapeHtml(s.label)}</span>
+          </button>`
+          )
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderLetterResult() {
+  const letter = appState.scannedLetter;
+  if (!letter) {
+    return renderScan();
+  }
+  const scam = letter.scam_check || { status: "safe", label: t("safety_check"), note: "" };
+  const keyInfo = letter.key_info || [];
+  const photoSrc = letter.preview_data_url || appState.scannedPhotoUrl;
+  const readText = `${letter.letter_type}, ${letter.sender}, ${letter.dated}. ${scam.label}. ${t("in_short")}: ${letter.in_short}. ${t("what_to_do")}: ${(letter.steps || []).join(". ")}. ${t("important_label")} ${letter.important}`;
+
+  return `
+    ${renderSubHeader({ navRoute: "scan", labelKey: "scan_another", showHome: true })}
+    <h1 class="page-title" style="margin-bottom:12px;">${escapeHtml(t("what_says"))}</h1>
+
+    <div class="result-doc-header">
+      <button class="result-thumb-btn" type="button" id="thumbPreviewBtn" aria-label="${escapeHtml(t("see_photo"))}">
+        ${
+          photoSrc
+            ? `<img class="result-thumb-img" src="${escapeHtml(photoSrc)}" alt="${escapeHtml(t("photo_of_letter"))}" />`
+            : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`
+        }
+      </button>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:800;font-size:17px;color:var(--text);">${escapeHtml(letter.sender)}</div>
+        <div class="card-sub">${escapeHtml(letter.letter_type)} · ${escapeHtml(letter.dated)}</div>
+      </div>
+    </div>
+
+    <div class="scam-banner ${escapeHtml(scam.status || "caution")}">
+      <div style="font-weight:900;font-size:16px;">${scam.status === "warning" ? "⚠ " : scam.status === "safe" ? "✓ " : "ⓘ "}${escapeHtml(scam.label || t("safety_check"))}</div>
+      ${scam.note ? `<div style="font-size:14px;margin-top:4px;">${escapeHtml(scam.note)}</div>` : ""}
+    </div>
+
+    <div class="simple-words-card">
+      <div class="title-row" style="align-items:center;margin-bottom:6px;">
+        <div class="section-heading" style="margin:0;">${escapeHtml(t("in_simple_words"))}</div>
+        <button class="speaker-btn" style="width:40px;height:40px;" type="button" data-speak="${escapeHtml(readText)}" aria-label="${escapeHtml(t("read_to_me"))}">
+          ${speakerIconSvg()}
+        </button>
+      </div>
+      <p style="font-size:17px;margin:0;">${escapeHtml(letter.in_short)}</p>
+    </div>
+
+    <div class="card">
+      <div class="section-heading" style="margin:0 0 10px;">${escapeHtml(t("key_information"))}</div>
+      <div class="meta-grid-2" style="margin:0 0 10px;">
+        <div>
+          <div class="meta-label">${escapeHtml(t("from_label"))}</div>
+          <div class="meta-val">${escapeHtml(letter.sender)}</div>
+        </div>
+        <div>
+          <div class="meta-label">${escapeHtml(t("dated_label"))}</div>
+          <div class="meta-val">${escapeHtml(letter.dated)}</div>
+        </div>
+      </div>
+      <div class="meta-label">${escapeHtml(t("letter_type_label"))}</div>
+      <div class="meta-val">${escapeHtml(letter.letter_type)}</div>
+      ${
+        keyInfo.length
+          ? `<div class="meta-grid-2" style="margin-top:10px;">
+               ${keyInfo
+                 .map(
+                   (k) => `<div><div class="meta-label">${escapeHtml(k.label)}</div><div class="meta-val" style="font-size:15px;">${escapeHtml(k.value)}</div></div>`
+                 )
+                 .join("")}
+             </div>`
+          : ""
+      }
+    </div>
+
+    <div class="section-heading">${escapeHtml(t("what_to_do"))}</div>
+    <div class="step-list" style="margin-bottom:12px;">
+      ${(letter.steps || [])
+        .map(
+          (st, idx) => `
+        <div class="step-item">
+          <span class="step-num">${idx + 1}</span>
+          <div>${escapeHtml(st)}</div>
+        </div>`
+        )
+        .join("")}
+    </div>
+
+    <div class="important-box">
+      <span style="color:var(--pink);font-weight:900;font-size:20px;">ⓘ</span>
+      <div><strong>${escapeHtml(t("important_label"))}</strong> ${escapeHtml(letter.important)}</div>
+    </div>
+
+    <button class="btn-primary" style="margin-bottom:10px;" type="button" id="addLetterTodoBtn">
+      <span>☑ ${escapeHtml(t("add_to_todo"))}</span>
+    </button>
+
+    <div class="btn-row-2" style="margin-bottom:6px;">
+      <button class="btn-sm-outline" type="button" id="askLetterBtn">${escapeHtml(t("ask_about_it"))}</button>
+      <button class="btn-sm-outline" type="button" id="seeLetterPhotoBtn">${escapeHtml(t("see_photo"))}</button>
+    </div>
+  `;
+}
+
+function renderHotlines() {
+  const h = appState.data.hotlines;
+  const spoken = t("hotlines_spoken");
+  return `
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    <div class="title-row">
+      <h1 class="page-title">${escapeHtml(t("get_help_phone"))}</h1>
+      <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
+        ${speakerIconSvg()}
+      </button>
+    </div>
+    <p class="page-subtitle" style="margin-bottom:10px;">${escapeHtml(t("tap_call"))}</p>
+
+    <div class="section-heading" style="color:var(--red-singpass);margin-top:8px;">${escapeHtml(t("emergency_heading"))}</div>
+    <div class="emergency-grid">
+      ${h.emergency
+        .map(
+          (e) => `
+        <button class="emergency-card" type="button" data-call-name="${escapeHtml(e.name)}" data-call-num="${escapeHtml(e.number)}">
+          <div class="emergency-num">${escapeHtml(e.number)}</div>
+          <div class="emergency-label">${escapeHtml(e.name)}</div>
+        </button>`
+        )
+        .join("")}
+    </div>
+
+    <button class="non-emerg-card" type="button" data-call-name="${escapeHtml(h.non_emergency.name)}" data-call-num="${escapeHtml(h.non_emergency.number)}">
+      <div>
+        <div style="font-weight:800;font-size:17px;">${escapeHtml(h.non_emergency.name)}</div>
+        <div class="card-sub">${escapeHtml(h.non_emergency.description)}</div>
+      </div>
+      <div style="font-size:22px;font-weight:900;color:var(--pink);">${escapeHtml(h.non_emergency.number)}</div>
+    </button>
+
+    <div class="section-heading">${escapeHtml(t("care_seniors_heading"))}</div>
+    <div class="card">
+      <div style="font-weight:800;font-size:18px;">${escapeHtml(h.care_for_seniors.name)}</div>
+      <p style="margin:6px 0;font-size:15px;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.description)}</p>
+      <p style="margin:0 0 12px;font-size:14px;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.hours)}</p>
+      <button class="btn-primary" style="font-size:19px;" type="button" data-call-name="${escapeHtml(h.care_for_seniors.name)}" data-call-num="${escapeHtml(h.care_for_seniors.number)}">
+        📞 <span>${escapeHtml(h.care_for_seniors.number)}</span>
+      </button>
+    </div>
+
+    <div class="section-heading">${escapeHtml(t("my_benefits"))}</div>
+    ${h.my_benefits
+      .map(
+        (b) => `
+      <button class="hotline-row" type="button" data-call-name="${escapeHtml(b.name)}" data-call-num="${escapeHtml(b.number)}">
+        <div>
+          <div style="font-weight:800;font-size:17px;">${escapeHtml(b.name)}</div>
+          <div class="card-sub">${escapeHtml(b.description)}</div>
+        </div>
+        <div class="hotline-num">${escapeHtml(b.number)}</div>
+      </button>`
+      )
+      .join("")}
+
+    <div class="section-heading">${escapeHtml(t("other_support_heading"))}</div>
+    ${h.other_support
+      .map(
+        (b) => `
+      <button class="hotline-row" type="button" data-call-name="${escapeHtml(b.name)}" data-call-num="${escapeHtml(b.number)}">
+        <div>
+          <div style="font-weight:800;font-size:17px;">${escapeHtml(b.name)}</div>
+          <div class="card-sub">${escapeHtml(b.description)}</div>
+        </div>
+        <div class="hotline-num">${escapeHtml(b.number)}</div>
+      </button>`
+      )
+      .join("")}
+
+    <p class="card-sub" style="margin-top:12px;">${escapeHtml(t("toll_free_note"))}</p>
+  `;
+}
+
+function render() {
+  const container = document.getElementById("screenContainer");
+  let html = "";
+  switch (appState.route) {
+    case "login":
+      html = renderLogin();
+      break;
+    case "todos":
+      html = renderTodos();
+      break;
+    case "others":
+      html = renderOthers();
+      break;
+    case "benefits":
+      html = renderBenefits();
+      break;
+    case "profile":
+      html = renderProfile();
+      break;
+    case "ask":
+      html = renderAsk();
+      break;
+    case "scan":
+      html = renderScan();
+      break;
+    case "letter-result":
+      html = renderLetterResult();
+      break;
+    case "hotlines":
+      html = renderHotlines();
+      break;
+    default:
+      html = renderHome();
+  }
+  document.documentElement.lang = appState.data.language || "en";
+  container.innerHTML = html;
+  updateBottomNav();
+  bindDynamicHandlers();
+}
+
+/* ---------- Modals & Actions ---------- */
+
+function openModal(html) {
+  const backdrop = document.getElementById("modalBackdrop");
+  const content = document.getElementById("modalContent");
+  content.innerHTML = html;
+  backdrop.classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.add("hidden");
+  document.getElementById("modalContent").innerHTML = "";
+}
+
+async function askAssistant(question, letterContext = null, options = {}) {
+  if (!question || !question.trim()) return;
+  if (!options.silent) showToast(t("thinking_toast"));
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: question.trim(),
+        language: appState.data.language,
+        letter_context: letterContext,
+      }),
+    });
+    const data = await res.json();
+    if (!options.keepRoute && data.action && data.action.type === "navigate" && data.action.route) {
+      showToast(data.spoken_summary || data.action.label || data.action.route);
+      navigate(data.action.route);
+      return;
+    }
+    if (letterContext) data.letter_context = letterContext;
+    appState.askResult = data;
+    if (!options.keepRoute) {
+      appState.askHistory.push(data);
+      navigate("ask");
+    }
+  } catch (err) {
+    if (!options.silent) showToast(t("could_not_reach"));
+  }
+}
+
+async function applyLanguageChange(language) {
+  stopSpeech();
+  appState.data.language = language;
+  document.documentElement.lang = language;
+  render();
+
+  try {
+    const res = await fetch("/api/language", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language }),
+    });
+    if (res.ok) {
+      const payload = await res.json();
+      if (payload.evaluated_benefits) appState.data.evaluated_benefits = payload.evaluated_benefits;
+      if (payload.hotlines) appState.data.hotlines = payload.hotlines;
+      if (payload.sample_letters) appState.samples = payload.sample_letters;
+    }
+
+    if (appState.scannedLetter) {
+      const trRes = await fetch("/api/translate-letter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ letter: appState.scannedLetter, language }),
+      });
+      if (trRes.ok) {
+        appState.scannedLetter = await trRes.json();
+      }
+    }
+
+    if (appState.askResult && appState.askResult.question) {
+      const nextLetterCtx = appState.askResult.letter_context
+        ? (appState.scannedLetter || appState.askResult.letter_context)
+        : null;
+      await askAssistant(
+        appState.askResult.question,
+        nextLetterCtx,
+        { silent: true, keepRoute: true }
+      );
+    }
+  } catch (_) {}
+
+  render();
+  showToast(t("lang_switched"));
+}
+
+function openVoiceModal(mode = "ask") {
+  const isTodo = mode === "todo";
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const greetingName = trData(appState.data.profile.greeting_name || "Uncle Teo");
+  let recognition = null;
+
+  openModal(`
+    <div style="text-align:center;">
+      <div class="listening-pulse">${micIconSvg(34)}</div>
+      <h2 style="margin:0 0 6px;font-size:23px;">${isTodo ? escapeHtml(t("voice_say_todo")) : escapeHtml(t("voice_listening", { name: greetingName }))}</h2>
+      <p class="card-sub" id="voiceStatusText" style="margin-bottom:14px;">
+        ${SpeechRec ? escapeHtml(t("voice_speak_or_type")) : escapeHtml(t("voice_no_mic"))}
+      </p>
+      <form id="voiceFallbackForm">
+        <div class="form-field" style="text-align:left;">
+          <input id="voiceInputBox" type="text" placeholder="${escapeHtml(isTodo ? t("voice_todo_placeholder") : t("voice_ask_placeholder"))}" required />
+        </div>
+        ${
+          isTodo
+            ? `<div class="meta-grid-2" style="text-align:left;margin:8px 0 12px;">
+                 <div class="form-field" style="margin:0;"><label>${escapeHtml(t("voice_when"))}</label><input id="todoDueInput" type="text" value="${escapeHtml(t("voice_tomorrow"))}" /></div>
+                 <div class="form-field" style="margin:0;"><label>${escapeHtml(t("voice_where"))}</label><input id="todoWhereInput" type="text" value="${escapeHtml(t("polyclinic_default"))}" /></div>
+               </div>`
+            : ""
+        }
+        <div class="btn-row-2">
+          <button class="btn-sm-outline" type="button" id="cancelVoiceModal">${escapeHtml(t("cancel"))}</button>
+          <button class="btn-sm-solid" type="submit">${escapeHtml(isTodo ? t("voice_add_todo") : t("voice_ask_ganma"))}</button>
+        </div>
+      </form>
+    </div>
+  `);
+
+  const stopRec = () => {
+    if (recognition) {
+      try { recognition.stop(); } catch (_) {}
+      recognition = null;
+    }
+  };
+
+  document.getElementById("cancelVoiceModal").addEventListener("click", () => {
+    stopRec();
+    closeModal();
+  });
+
+  document.getElementById("voiceFallbackForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    stopRec();
+    const text = document.getElementById("voiceInputBox").value.trim();
+    if (!text) return;
+    if (isTodo) {
+      const due = document.getElementById("todoDueInput").value.trim() || "Soon";
+      const where = document.getElementById("todoWhereInput").value.trim() || "To confirm";
+      closeModal();
+      await createTodo(text, due, where);
+    } else {
+      closeModal();
+      await askAssistant(text);
+    }
+  });
+
+  if (SpeechRec) {
+    try {
+      recognition = new SpeechRec();
+      const langMap = { en: "en-SG", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
+      recognition.lang = langMap[appState.data.language || "en"] || "en-SG";
+      recognition.interimResults = true;
+      recognition.onresult = async (ev) => {
+        const transcript = Array.from(ev.results).map((r) => r[0].transcript).join(" ");
+        const box = document.getElementById("voiceInputBox");
+        if (box) box.value = transcript;
+        if (ev.results[ev.results.length - 1].isFinal && transcript.trim()) {
+          stopRec();
+          closeModal();
+          if (isTodo) {
+            await createTodo(transcript.trim(), "Soon", "To confirm");
+          } else {
+            await askAssistant(transcript.trim());
+          }
+        }
+      };
+      recognition.onerror = () => {
+        const status = document.getElementById("voiceStatusText");
+        if (status) status.textContent = t("voice_mic_error");
+      };
+      recognition.start();
+    } catch (_) {}
+  }
+}
+
+async function createTodo(title, due_date = "Soon", where = "To confirm", frequency = "One-time", tags = []) {
+  try {
+    const res = await fetch("/api/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, due_date, where, frequency, tags }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      appState.data.todos = data.todos;
+      showToast(t("todo_added_toast"));
+      if (appState.route === "todos") render();
+    } else {
+      showToast(data.error || t("todo_add_error"));
+    }
+  } catch (_) {
+    showToast(t("todo_network_error"));
+  }
+}
+
+async function scanSampleLetter(sampleId) {
+  showToast(t("reading_letter"));
+  try {
+    const res = await fetch("/api/scan-letter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sample_id: sampleId, language: appState.data.language }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      appState.scannedLetter = data;
+      appState.scannedPhotoUrl = null;
+      navigate("letter-result");
+    }
+  } catch (_) {
+    showToast(t("scan_sample_err"));
+  }
+}
+
+async function openCameraOrFilePicker(cameraInput) {
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    let stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+    } catch (_) {
+      stream = null;
+    }
+
+    if (stream) {
+      const stopStream = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+      };
+      openModal(`
+        <h2 style="margin:0 0 8px;font-size:21px;">${escapeHtml(t("take_photo"))}</h2>
+        <p class="card-sub" style="margin-bottom:10px;">${escapeHtml(t("camera_ready"))}</p>
+        <div class="camera-video-box">
+          <video id="liveCameraVideo" autoplay playsinline muted></video>
+        </div>
+        <button class="btn-primary" type="button" id="snapCameraBtn" style="margin-bottom:10px;">${escapeHtml(t("snap_photo"))}</button>
+        <div class="btn-row-2">
+          <button class="btn-sm-outline" type="button" id="fallbackFileBtn">${escapeHtml(t("upload_photo_file"))}</button>
+          <button class="btn-sm-outline" type="button" id="cancelCameraBtn">${escapeHtml(t("cancel"))}</button>
+        </div>
+      `);
+      const videoEl = document.getElementById("liveCameraVideo");
+      videoEl.srcObject = stream;
+
+      document.getElementById("cancelCameraBtn").addEventListener("click", () => {
+        stopStream();
+        closeModal();
+      });
+      document.getElementById("fallbackFileBtn").addEventListener("click", () => {
+        stopStream();
+        closeModal();
+        if (cameraInput) cameraInput.click();
+      });
+      document.getElementById("snapCameraBtn").addEventListener("click", () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = videoEl.videoWidth || 1280;
+        canvas.height = videoEl.videoHeight || 960;
+        canvas.getContext("2d").drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+        stopStream();
+        closeModal();
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const capturedFile = new File([blob], `camera-letter-${Date.now()}.jpg`, { type: "image/jpeg" });
+              scanUploadedFile(capturedFile);
+            }
+          },
+          "image/jpeg",
+          0.92
+        );
+      });
+      return;
+    }
+  }
+
+  if (cameraInput) cameraInput.click();
+}
+
+async function scanUploadedFile(file) {
+  if (!file) return;
+  showToast(t("reading_your_letter"));
+  if (appState.scannedPhotoUrl && appState.scannedPhotoUrl.startsWith("blob:")) {
+    try { URL.revokeObjectURL(appState.scannedPhotoUrl); } catch (_) {}
+  }
+  const looksLikeImage =
+    (file.type && file.type.startsWith("image/")) ||
+    /\.(jpe?g|png|gif|webp|bmp|heic|heif)$/i.test(file.name || "");
+  if (looksLikeImage) {
+    appState.scannedPhotoUrl = URL.createObjectURL(file);
+  } else {
+    appState.scannedPhotoUrl = null;
+  }
+  const form = new FormData();
+  form.append("file", file);
+  form.append("language", appState.data.language || "en");
+  try {
+    const res = await fetch("/api/scan-letter", { method: "POST", body: form });
+    const data = await res.json();
+    if (res.ok) {
+      appState.scannedLetter = data;
+      if (data.preview_data_url) {
+        appState.scannedPhotoUrl = data.preview_data_url;
+      }
+      navigate("letter-result");
+    } else {
+      showToast(data.error || t("scan_upload_err"));
+    }
+  } catch (_) {
+    showToast(t("upload_failed"));
+  }
+}
+
+function openEditProfileModal() {
+  const p = appState.data.profile;
+  openModal(`
+    <h2 style="margin:0 0 12px;font-size:22px;">${escapeHtml(t("edit_profile_title"))}</h2>
+    <form id="editProfileForm">
+      <div class="form-field"><label>${escapeHtml(t("field_full_name"))}</label><input name="name" value="${escapeHtml(p.name)}" required /></div>
+      <div class="form-field"><label>${escapeHtml(t("field_call_you"))}</label><input name="greeting_name" value="${escapeHtml(p.greeting_name)}" required /></div>
+      <div class="meta-grid-2">
+        <div class="form-field" style="margin:0;"><label>${escapeHtml(t("field_age"))}</label><input name="age" type="number" min="1" max="120" value="${escapeHtml(p.age)}" required /></div>
+        <div class="form-field" style="margin:0;"><label>${escapeHtml(t("field_gender"))}</label>
+          <select name="gender">
+            <option value="Male" ${p.gender === "Male" ? "selected" : ""}>${escapeHtml(t("gender_male"))}</option>
+            <option value="Female" ${p.gender === "Female" ? "selected" : ""}>${escapeHtml(t("gender_female"))}</option>
+          </select>
+        </div>
+      </div>
+      <div class="meta-grid-2">
+        <div class="form-field" style="margin:0;"><label>${escapeHtml(t("field_marital"))}</label><input name="marital_status" value="${escapeHtml(p.marital_status)}" /></div>
+        <div class="form-field" style="margin:0;"><label>${escapeHtml(t("field_occupation"))}</label><input name="occupation" value="${escapeHtml(p.occupation)}" /></div>
+      </div>
+      <div class="form-field"><label>${escapeHtml(t("field_home"))}</label><input name="home" value="${escapeHtml(p.home)}" /></div>
+      <div class="form-field"><label>${escapeHtml(t("field_health"))}</label><input name="health" value="${escapeHtml((p.health || []).join(", "))}" /></div>
+      <div class="btn-row-2" style="margin-top:14px;">
+        <button class="btn-sm-outline" type="button" id="cancelProfileEdit">${escapeHtml(t("cancel"))}</button>
+        <button class="btn-sm-solid" type="submit">${escapeHtml(t("save"))}</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("cancelProfileEdit").addEventListener("click", closeModal);
+  document.getElementById("editProfileForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = {
+      name: fd.get("name"),
+      greeting_name: fd.get("greeting_name"),
+      age: Number(fd.get("age")),
+      gender: fd.get("gender"),
+      marital_status: fd.get("marital_status"),
+      occupation: fd.get("occupation"),
+      home: fd.get("home"),
+      health: String(fd.get("health") || "").split(",").map((s) => s.trim()).filter(Boolean),
+    };
+    const res = await fetch("/api/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      appState.data.profile = data.profile;
+      if (data.evaluated_benefits) {
+        appState.data.evaluated_benefits = data.evaluated_benefits;
+      }
+      closeModal();
+      render();
+      showToast(t("profile_updated_toast"));
+    }
+  });
+}
+
+function bindDynamicHandlers() {
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    el.addEventListener("click", () => navigate(el.getAttribute("data-nav")));
+  });
+
+  document.querySelectorAll("[data-back]").forEach((el) => {
+    el.addEventListener("click", () => goBack(el.getAttribute("data-back")));
+  });
+
+  document.querySelectorAll("[data-speak]").forEach((el) => {
+    el.addEventListener("click", () => speakText(el.getAttribute("data-speak"), el));
+  });
+
+  document.querySelectorAll("[data-quick-ask]").forEach((el) => {
+    el.addEventListener("click", () => askAssistant(el.getAttribute("data-quick-ask")));
+  });
+
+  const langSelect = document.getElementById("langSelect");
+  if (langSelect) {
+    langSelect.addEventListener("change", () => applyLanguageChange(langSelect.value));
+  }
+
+  document.querySelectorAll("[data-todo-filter]").forEach((el) => {
+    el.addEventListener("click", () => {
+      appState.todoFilter = el.getAttribute("data-todo-filter") || "all";
+      render();
+    });
+  });
+
+  const tapSpeakBtn = document.getElementById("tapSpeakBtn");
+  if (tapSpeakBtn) tapSpeakBtn.addEventListener("click", () => openVoiceModal("ask"));
+
+  const askAnotherBtn = document.getElementById("askAnotherVoiceBtn");
+  if (askAnotherBtn) askAnotherBtn.addEventListener("click", () => openVoiceModal("ask"));
+
+  const askTextForm = document.getElementById("askTextForm");
+  if (askTextForm) {
+    askTextForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = document.getElementById("askTextInput").value.trim();
+      if (val) await askAssistant(val);
+    });
+  }
+
+  // Singpass Login / Logout & PWA Install
+  const openSingpassBtn = document.getElementById("openSingpassBtn");
+  if (openSingpassBtn) {
+    openSingpassBtn.addEventListener("click", () => {
+      openModal(`
+        <div style="text-align:center;">
+          <div style="display:inline-block;background:#cf0b24;color:#fff;font-weight:900;padding:4px 14px;border-radius:10px;font-size:15px;margin-bottom:10px;">singpass MyInfo</div>
+          <h2 style="margin:0 0 6px;font-size:22px;">${escapeHtml(t("singpass_modal_title"))}</h2>
+          <p class="card-sub" style="margin-bottom:14px;">${escapeHtml(t("singpass_modal_sub"))}</p>
+          <button class="persona-card" type="button" data-singpass-persona="teo">
+            <div class="avatar-circle" style="width:48px;height:48px;font-size:18px;">TE</div>
+            <div>
+              <div style="font-weight:800;font-size:17px;">Teo En Ming (${escapeHtml(trData("Uncle Teo"))})</div>
+              <div class="card-sub">${escapeHtml(t("persona_teo_sub"))}</div>
+            </div>
+          </button>
+          <button class="persona-card" type="button" data-singpass-persona="tan">
+            <div class="avatar-circle" style="width:48px;height:48px;font-size:18px;">TM</div>
+            <div>
+              <div style="font-weight:800;font-size:17px;">Tan Mei Ling (${escapeHtml(trData("Auntie Mei Ling"))})</div>
+              <div class="card-sub">${escapeHtml(t("persona_tan_sub"))}</div>
+            </div>
+          </button>
+          <button class="btn-sm-outline" style="width:100%;margin-top:6px;" type="button" id="cancelSingpassModal">${escapeHtml(t("cancel"))}</button>
+        </div>
+      `);
+      document.getElementById("cancelSingpassModal").addEventListener("click", closeModal);
+      document.querySelectorAll("[data-singpass-persona]").forEach((pBtn) => {
+        pBtn.addEventListener("click", async () => {
+          const personaId = pBtn.getAttribute("data-singpass-persona");
+          showToast(t("syncing_singpass"));
+          const res = await fetch("/api/auth/singpass", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ persona_id: personaId }),
+          });
+          if (res.ok) {
+            appState.data = await res.json();
+            if (appState.data.sample_letters) appState.samples = appState.data.sample_letters;
+            closeModal();
+            navigate("home", false);
+            showToast(t("welcome_toast", { name: trData(appState.data.profile.greeting_name) }));
+          }
+        });
+      });
+    });
+  }
+
+  const singpassLogoutBtn = document.getElementById("singpassLogoutBtn");
+  if (singpassLogoutBtn) {
+    singpassLogoutBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/auth/logout", { method: "POST" });
+      if (res.ok) {
+        appState.data = await res.json();
+        appState.history = [];
+        navigate("login", false);
+        showToast(t("signed_out_toast"));
+      }
+    });
+  }
+
+  const installPwaBtn = document.getElementById("installPwaBtn");
+  if (installPwaBtn && appState.deferredInstallPrompt) {
+    installPwaBtn.addEventListener("click", async () => {
+      appState.deferredInstallPrompt.prompt();
+      await appState.deferredInstallPrompt.userChoice;
+      appState.deferredInstallPrompt = null;
+      render();
+    });
+  }
+
+  // To-Do actions (with notification support)
+  document.querySelectorAll("[data-remind-id]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const id = el.getAttribute("data-remind-id");
+      const current = (appState.data.todos || []).find((x) => x.id === id);
+      if (current && current.reminded) {
+        const res = await fetch(`/api/todos/${encodeURIComponent(id)}/remind`, { method: "POST" });
+        if (res.ok) {
+          const data = await res.json();
+          appState.data.todos = data.todos;
+          render();
+          showToast(t("reminder_off_toast"));
+        }
+        return;
+      }
+
+      if ("Notification" in window && Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+
+      openModal(`
+        <h2 style="margin:0 0 6px;font-size:22px;">${escapeHtml(t("remind_modal_title"))}</h2>
+        <p class="card-sub" style="margin-bottom:14px;">${escapeHtml(trData((current && current.title) || "Reminder"))}</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn-primary" style="font-size:17px;padding:13px;" type="button" data-remind-choice="Now (Demo)" data-delay="400">${escapeHtml(t("remind_now"))}</button>
+          <button class="btn-sm-outline" type="button" data-remind-choice="In 10 seconds" data-delay="10000">${escapeHtml(t("remind_10s"))}</button>
+          <button class="btn-sm-outline" type="button" data-remind-choice="Tomorrow 9:00 AM" data-delay="0">${escapeHtml(t("remind_tomorrow"))}</button>
+          <button class="text-action-center" style="margin-top:4px;" type="button" id="cancelRemindModal">${escapeHtml(t("cancel"))}</button>
+        </div>
+      `);
+      document.getElementById("cancelRemindModal").addEventListener("click", closeModal);
+      document.querySelectorAll("[data-remind-choice]").forEach((cBtn) => {
+        cBtn.addEventListener("click", async () => {
+          const label = cBtn.getAttribute("data-remind-choice");
+          const delay = Number(cBtn.getAttribute("data-delay") || "0");
+          const res = await fetch(`/api/todos/${encodeURIComponent(id)}/remind`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ remind_at: label }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            appState.data.todos = data.todos;
+            closeModal();
+            render();
+            showToast(t("notification_set_toast", { label: trData(label) }));
+            if (delay > 0) {
+              sendTodoNotification(data.todo, delay);
+            }
+          }
+        });
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-done-id]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const id = el.getAttribute("data-done-id");
+      const res = await fetch(`/api/todos/${encodeURIComponent(id)}/done`, { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        appState.data.todos = data.todos;
+        render();
+        showToast(data.todo.done ? t("marked_done_toast") : t("moved_back_toast"));
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-delete-todo-id]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const id = el.getAttribute("data-delete-todo-id");
+      try {
+        const res = await fetch(`/api/todos/${encodeURIComponent(id)}`, { method: "DELETE" });
+        if (res.ok) {
+          const data = await res.json();
+          appState.data.todos = data.todos;
+          render();
+          showToast(t("deleted_todo_toast"));
+        } else {
+          showToast(t("delete_todo_error"));
+        }
+      } catch (_) {
+        showToast(t("delete_todo_error"));
+      }
+    });
+  });
+
+  const addTodoBtn = document.getElementById("addTodoBtn");
+  if (addTodoBtn) addTodoBtn.addEventListener("click", () => openVoiceModal("todo"));
+
+  // Benefits tabs, How to claim & Add To-Do
+  document.querySelectorAll("[data-benefit-tab]").forEach((el) => {
+    el.addEventListener("click", () => {
+      appState.benefitTab = el.getAttribute("data-benefit-tab");
+      render();
+    });
+  });
+
+  const allEvaluatedBenefits = (() => {
+    const cats = (appState.data.evaluated_benefits && appState.data.evaluated_benefits.categories) || {};
+    return [...(cats.govbenefits || []), ...(cats.medihealth || []), ...(cats.chas || [])];
+  })();
+
+  document.querySelectorAll("[data-claim-benefit]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const bid = el.getAttribute("data-claim-benefit");
+      const b = allEvaluatedBenefits.find((x) => x.id === bid);
+      if (!b) return;
+      const steps = b.how_to_claim || [];
+      openModal(`
+        <h2 style="margin:0 0 6px;font-size:22px;">${escapeHtml(b.title)}</h2>
+        <p class="card-sub" style="margin-bottom:12px;">${escapeHtml(b.amount || "")}</p>
+        <div class="step-list" style="margin-bottom:16px;">
+          ${steps.map((s, i) => `<div class="step-item"><span class="step-num">${i + 1}</span><div>${escapeHtml(s)}</div></div>`).join("")}
+        </div>
+        ${b.hotline ? `<button class="btn-sm-outline" style="width:100%;margin-bottom:10px;" type="button" data-call-name="${escapeHtml(b.title)}" data-call-num="${escapeHtml(b.hotline)}">${escapeHtml(t("call_prefix", { num: b.hotline }))}</button>` : ""}
+        <button class="btn-primary" type="button" id="closeBenefitModal">${escapeHtml(t("got_it"))}</button>
+      `);
+      document.getElementById("closeBenefitModal").addEventListener("click", closeModal);
+      bindDynamicHandlers();
+    });
+  });
+
+  document.querySelectorAll("[data-benefit-todo]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const bid = el.getAttribute("data-benefit-todo");
+      const b = allEvaluatedBenefits.find((x) => x.id === bid);
+      if (!b || !b.suggested_todo) return;
+      const st = b.suggested_todo;
+      await createTodo(st.title, st.due_date || "Soon", st.where || "See benefit", "One-time", [b.category.toUpperCase()]);
+    });
+  });
+
+  // Profile Edit
+  const editProfileBtn = document.getElementById("editProfileBtn");
+  if (editProfileBtn) editProfileBtn.addEventListener("click", openEditProfileModal);
+
+  // Scan Letter
+  const vfCameraBtn = document.getElementById("vfCameraBtn");
+  const takePhotoBtn = document.getElementById("takePhotoBtn");
+  const choosePhotoBtn = document.getElementById("choosePhotoBtn");
+  const cameraInput = document.getElementById("cameraFileInput");
+  const galleryInput = document.getElementById("galleryFileInput");
+
+  if (vfCameraBtn && cameraInput) {
+    vfCameraBtn.addEventListener("click", () => openCameraOrFilePicker(cameraInput));
+  }
+  if (takePhotoBtn && cameraInput) {
+    takePhotoBtn.addEventListener("click", () => openCameraOrFilePicker(cameraInput));
+    cameraInput.addEventListener("change", () => {
+      const f = cameraInput.files && cameraInput.files[0];
+      cameraInput.value = "";
+      if (f) scanUploadedFile(f);
+    });
+  }
+  if (choosePhotoBtn && galleryInput) {
+    choosePhotoBtn.addEventListener("click", () => galleryInput.click());
+    galleryInput.addEventListener("change", () => {
+      const f = galleryInput.files && galleryInput.files[0];
+      galleryInput.value = "";
+      if (f) scanUploadedFile(f);
+    });
+  }
+
+  document.querySelectorAll("[data-sample-letter]").forEach((el) => {
+    el.addEventListener("click", () => scanSampleLetter(el.getAttribute("data-sample-letter")));
+  });
+
+  // Letter Result actions
+  const addLetterTodoBtn = document.getElementById("addLetterTodoBtn");
+  if (addLetterTodoBtn && appState.scannedLetter) {
+    addLetterTodoBtn.addEventListener("click", async () => {
+      const st = appState.scannedLetter.suggested_todo || {};
+      await createTodo(
+        st.title || `${appState.scannedLetter.letter_type}: ${appState.scannedLetter.sender}`,
+        st.due_date || appState.scannedLetter.dated || "Soon",
+        st.where || appState.scannedLetter.sender || "See letter",
+        st.frequency || "One-time",
+        st.tags || []
+      );
+      navigate("todos");
+    });
+  }
+
+  const askLetterBtn = document.getElementById("askLetterBtn");
+  if (askLetterBtn && appState.scannedLetter) {
+    askLetterBtn.addEventListener("click", () => {
+      askAssistant(t("ask_about_letter_query"), appState.scannedLetter);
+    });
+  }
+
+  const openPhotoPreviewModal = () => {
+    const photoSrc = (appState.scannedLetter && appState.scannedLetter.preview_data_url) || appState.scannedPhotoUrl;
+    const previewBody = photoSrc
+      ? `<img class="letter-photo-preview" src="${escapeHtml(photoSrc)}" alt="${escapeHtml(t("photo_of_letter"))}" />`
+      : `<div class="letter-text-preview">${escapeHtml(appState.scannedLetter.preview_text || t("no_preview"))}</div>`;
+    openModal(`
+      <h2 style="margin:0 0 12px;font-size:21px;">${escapeHtml(t("photo_of_letter"))}</h2>
+      ${previewBody}
+      <button class="btn-primary" style="margin-top:14px;" type="button" id="closeLetterPhotoBtn">${escapeHtml(t("close"))}</button>
+    `);
+    document.getElementById("closeLetterPhotoBtn").addEventListener("click", closeModal);
+  };
+
+  const thumbPreviewBtn = document.getElementById("thumbPreviewBtn");
+  if (thumbPreviewBtn && appState.scannedLetter) {
+    thumbPreviewBtn.addEventListener("click", openPhotoPreviewModal);
+  }
+
+  const seeLetterPhotoBtn = document.getElementById("seeLetterPhotoBtn");
+  if (seeLetterPhotoBtn && appState.scannedLetter) {
+    seeLetterPhotoBtn.addEventListener("click", openPhotoPreviewModal);
+  }
+
+  // Hotlines call sheet
+  document.querySelectorAll("[data-call-num]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const name = el.getAttribute("data-call-name");
+      const num = el.getAttribute("data-call-num");
+      const telHref = `tel:${num.replace(/\s+/g, "")}`;
+      openModal(`
+        <h2 style="margin:0 0 6px;font-size:22px;">${escapeHtml(t("call_confirm_prefix", { name }))}</h2>
+        <div style="font-size:30px;font-weight:900;color:var(--green);margin:8px 0 16px;">${escapeHtml(num)}</div>
+        <div class="btn-row-2">
+          <button class="btn-sm-outline" type="button" id="cancelCallModal">${escapeHtml(t("cancel"))}</button>
+          <a class="btn-sm-solid" style="text-decoration:none;text-align:center;" href="${escapeHtml(telHref)}">${escapeHtml(t("call_now"))}</a>
+        </div>
+      `);
+      document.getElementById("cancelCallModal").addEventListener("click", closeModal);
+    });
+  });
+}
+
+// Persistent Bottom Nav & Backdrop Click
+document.querySelectorAll(".bottom-nav .nav-tab").forEach((btn) => {
+  btn.addEventListener("click", () => navigate(btn.getAttribute("data-route")));
+});
+
+document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+  if (e.target.id === "modalBackdrop") closeModal();
+});
+
+registerPwa();
+render();
