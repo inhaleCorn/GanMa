@@ -115,6 +115,22 @@ def test_singpass_login_and_benefits_evaluation(tmp_path: Path) -> None:
     assert logout_res.json()["auth"]["logged_in"] is False
 
 
+def test_singpass_login_uses_writable_vercel_tmp_store(monkeypatch, tmp_path: Path) -> None:
+    import app.storage
+
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("GANMA_STORE_PATH", raising=False)
+    monkeypatch.setattr(app.storage.tempfile, "gettempdir", lambda: str(tmp_path))
+
+    client = TestClient(create_app())
+    response = client.post("/api/auth/singpass", json={"persona_id": "tan"})
+
+    assert response.status_code == 200
+    assert response.json()["auth"]["logged_in"] is True
+    assert response.json()["profile"]["greeting_name"] == "Auntie Mei Ling"
+    assert (tmp_path / "ganma" / "store.json").exists()
+
+
 def test_voice_navigation_and_scam_scan(tmp_path: Path) -> None:
     client = _client(tmp_path)
     nav_res = client.post("/api/ask", json={"question": "Open Scan", "language": "en"})

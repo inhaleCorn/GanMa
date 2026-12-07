@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import tempfile
 import threading
 import uuid
 from datetime import datetime
@@ -15,6 +16,13 @@ from app.benefits import evaluate_benefits
 
 DEFAULT_STORE_PATH = Path(__file__).resolve().parent.parent / "data" / "store.json"
 _LOCK = threading.Lock()
+
+
+def _default_store_path() -> Path:
+    if os.getenv("VERCEL"):
+        return Path(tempfile.gettempdir()) / "ganma" / "store.json"
+    return DEFAULT_STORE_PATH
+
 
 SINGPASS_PERSONAS: dict[str, dict[str, Any]] = {
     "teo": {
@@ -181,7 +189,7 @@ class Store:
 
     def __init__(self, path: Path | str | None = None) -> None:
         env_path = os.getenv("GANMA_STORE_PATH")
-        self.path = Path(path or env_path or DEFAULT_STORE_PATH)
+        self.path = Path(path or env_path or _default_store_path())
         self._ensure_initialized()
 
     def _ensure_initialized(self) -> None:

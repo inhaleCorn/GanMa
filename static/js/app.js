@@ -32,6 +32,7 @@ const I18N = {
     persona_teo_sub: "Age 77 · Pioneer Generation · 2-room flat",
     persona_tan_sub: "Age 68 · Merdeka Generation · 3-room flat",
     syncing_singpass: "Syncing Singpass MyInfo...",
+    singpass_sync_error: "Could not sync Singpass. Please try again.",
     welcome_toast: "Welcome, {name}!",
     greeting_prefix: "Morning",
     home_sub: "Eaten breakfast already? Anything you want to ask, just tell me.",
@@ -242,6 +243,7 @@ const I18N = {
     persona_teo_sub: "77岁 · 建国一代 · 二房式组屋",
     persona_tan_sub: "68岁 · 立国一代 · 三房式组屋",
     syncing_singpass: "正在同步 Singpass MyInfo...",
+    singpass_sync_error: "无法同步 Singpass，请重试。",
     welcome_toast: "欢迎，{name}！",
     greeting_prefix: "早安",
     home_sub: "吃早餐了吗？有什么想问的，尽管跟我说。",
@@ -452,6 +454,7 @@ const I18N = {
     persona_teo_sub: "Umur 77 · Generasi Perintis · Flat 2 bilik",
     persona_tan_sub: "Umur 68 · Generasi Merdeka · Flat 3 bilik",
     syncing_singpass: "Menyelaras Singpass MyInfo...",
+    singpass_sync_error: "Tidak dapat menyegerakkan Singpass. Sila cuba lagi.",
     welcome_toast: "Selamat datang, {name}!",
     greeting_prefix: "Selamat pagi",
     home_sub: "Sudah makan sarapan? Apa-apa nak tanya, cakap sahaja.",
@@ -662,6 +665,7 @@ const I18N = {
     persona_teo_sub: "வயது 77 · முன்னோடி தலைமுறை · 2-அறை வீடு",
     persona_tan_sub: "வயது 68 · மெர்டேக்கா தலைமுறை · 3-அறை வீடு",
     syncing_singpass: "Singpass MyInfo இணைக்கப்படுகிறது...",
+    singpass_sync_error: "Singpass-ஐ ஒத்திசைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
     welcome_toast: "வரவேற்கிறோம், {name}!",
     greeting_prefix: "காலை வணக்கம்",
     home_sub: "காலை உணவு சாப்பிட்டீர்களா? எதைப் பற்றியும் கேளுங்கள்.",
@@ -2748,18 +2752,29 @@ function bindDynamicHandlers() {
         pBtn.addEventListener("click", async () => {
           const personaId = pBtn.getAttribute("data-singpass-persona");
           showToast(t("syncing_singpass"));
-          const res = await fetch("/api/auth/singpass", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ persona_id: personaId }),
-          });
-          if (res.ok) {
+          pBtn.disabled = true;
+          try {
+            const res = await fetch("/api/auth/singpass", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ persona_id: personaId }),
+            });
+            if (!res.ok) {
+              console.error(`Singpass MyInfo sync failed with HTTP ${res.status}.`);
+              showToast(t("singpass_sync_error"));
+              return;
+            }
             appState.data = await res.json();
             if (appState.data.sample_letters) appState.samples = appState.data.sample_letters;
             saveLoginState(true);
             closeModal();
             navigate("home", false);
             showToast(t("welcome_toast", { name: trData(appState.data.profile.greeting_name) }));
+          } catch (error) {
+            console.error("Singpass MyInfo sync request failed.", error);
+            showToast(t("singpass_sync_error"));
+          } finally {
+            pBtn.disabled = false;
           }
         });
       });
