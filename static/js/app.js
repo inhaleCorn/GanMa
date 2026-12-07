@@ -936,10 +936,32 @@ const DATA_TERM_MAP = {
   },
 };
 
+const APP_ROUTES = new Set([
+  "login",
+  "home",
+  "todos",
+  "others",
+  "benefits",
+  "profile",
+  "ask",
+  "scan",
+  "letter-result",
+  "hotlines",
+]);
+
+function getInitialRoute() {
+  const loggedIn = window.__INITIAL_STATE__ && window.__INITIAL_STATE__.auth && window.__INITIAL_STATE__.auth.logged_in;
+  if (!loggedIn) return "login";
+
+  const requestedRoute = window.location.hash.slice(1);
+  if (!APP_ROUTES.has(requestedRoute) || requestedRoute === "login") return "home";
+  return requestedRoute === "letter-result" ? "scan" : requestedRoute;
+}
+
 const appState = {
   data: window.__INITIAL_STATE__,
   samples: window.__SAMPLE_LETTERS__ || [],
-  route: (window.__INITIAL_STATE__ && window.__INITIAL_STATE__.auth && window.__INITIAL_STATE__.auth.logged_in) ? "home" : "login",
+  route: getInitialRoute(),
   history: [],
   benefitTab: "all",
   todoFilter: "all",
@@ -2200,6 +2222,9 @@ function render() {
   }
   document.documentElement.lang = appState.data.language || "en";
   container.innerHTML = html;
+  if (window.location.hash !== `#${appState.route}`) {
+    window.history.replaceState(window.history.state, "", `#${appState.route}`);
+  }
   document.getElementById("appShell").classList.toggle("home-route", appState.route === "home");
   document.getElementById("appShell").classList.toggle("login-route", appState.route === "login");
   updateBottomNav();
