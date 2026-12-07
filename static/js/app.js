@@ -1744,7 +1744,7 @@ function renderBenefits() {
   const spoken = `${t("benefits_spoken_intro", { count: schemeCount })} ${summary.chas_tier || "CHAS"}, ${summary.monthly_payout || ""}, ${summary.annual_payouts || ""}.`;
 
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
     <div class="title-row">
       <h1 class="page-title">${escapeHtml(t("my_benefits"))}</h1>
       <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
@@ -1826,7 +1826,7 @@ function renderProfile() {
   const spoken = `${t("my_profile")}. ${profile.name}, ${trData(profile.tier)}, ${trData(profile.gender)}, ${t("age")} ${profile.age}, ${trData(profile.marital_status)}, ${trData(profile.occupation)}, ${trData(profile.home)}. ${t("my_health")}: ${(profile.health || []).map(trData).join(", ")}.`;
 
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
 
     <div class="profile-header">
       <div class="avatar-circle">${escapeHtml(profile.initials || "TE")}</div>
@@ -1926,7 +1926,8 @@ function renderAsk() {
 
     ${
       res.ranked_benefits && res.ranked_benefits.length
-        ? `<div class="section-heading">${escapeHtml(t("top_benefits_ranked"))}</div>
+        ? `<section class="ranked-benefits-section">
+           <div class="section-heading">${escapeHtml(t("top_benefits_ranked"))}</div>
            ${res.ranked_benefits
              .map(
                (rb, idx) => `
@@ -1938,13 +1939,15 @@ function renderAsk() {
                <div class="card-sub" style="margin-top:4px;">${escapeHtml(rb.amount || "")}</div>
              </div>`
              )
-             .join("")}`
+             .join("")}
+           </section>`
         : ""
     }
 
     ${
       res.contacts && res.contacts.length
-        ? `<div class="section-heading">${escapeHtml(t("useful_contacts"))}</div>
+        ? `<section class="useful-contacts-section">
+           <div class="section-heading">${escapeHtml(t("useful_contacts"))}</div>
            ${res.contacts
              .map(
                (c) => `
@@ -1956,7 +1959,8 @@ function renderAsk() {
                <div class="hotline-num">${escapeHtml(c.number)}</div>
              </button>`
              )
-             .join("")}`
+             .join("")}
+           </section>`
         : ""
     }
 
@@ -1976,7 +1980,7 @@ function renderAsk() {
 
 function renderScan() {
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
     <div class="title-row">
       <h1 class="page-title">${escapeHtml(t("scan_letter"))}</h1>
       <button class="speaker-btn" type="button" data-speak="${escapeHtml(t("scan_letter") + ". " + t("scan_sub"))}" aria-label="${escapeHtml(t("read_to_me"))}">

@@ -2045,6 +2045,17 @@ html, body {
   text-align: left;
 }
 
+.ranked-benefits-section > .card,
+.useful-contacts-section > .contact-mini-card {
+  background: var(--surface-warm-cream);
+  border: 1px solid var(--border-warm-neutral);
+  box-shadow: none;
+}
+
+.useful-contacts-section > .contact-mini-card:hover {
+  background: #f1eee6;
+}
+
 .install-pwa-bar {
   margin-top: 12px;
   background: var(--pink-soft);
