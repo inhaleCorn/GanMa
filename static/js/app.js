@@ -1362,6 +1362,22 @@ function urlBase64ToUint8Array(base64String) {
  * reminders arrive even when the app is closed. Safe to call many times.
  * Returns true when push is ready.
  */
+function pushKeyMatches(sub, publicKey) {
+  try {
+    const current = sub && sub.options && sub.options.applicationServerKey;
+    if (!current) return true; // browser does not tell us; keep it
+    const a = new Uint8Array(current);
+    const b = urlBase64ToUint8Array(publicKey);
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i += 1) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  } catch (_) {
+    return true;
+  }
+}
+
 async function ensurePushSubscription() {
   try {
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return false;
@@ -1372,6 +1388,12 @@ async function ensurePushSubscription() {
     if (!keyData.enabled || !keyData.public_key) return false;
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
+    // If the server's push key changed (new folder, new keys), the old
+    // subscription is rejected with 401/403. Throw it away and subscribe again.
+    if (sub && !pushKeyMatches(sub, keyData.public_key)) {
+      try { await sub.unsubscribe(); } catch (_) {}
+      sub = null;
+    }
     if (!sub) {
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,

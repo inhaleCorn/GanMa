@@ -124,6 +124,16 @@ def send_web_push(subscription: dict[str, Any], payload: dict[str, Any]) -> str:
         status = getattr(getattr(exc, "response", None), "status_code", None)
         if status in (404, 410):
             return "gone"
+        if status in (401, 403):
+            # Subscription was made with a different VAPID key (e.g. the
+            # project folder moved and new keys were generated). It can never
+            # work again; drop it. The browser re-subscribes on next visit.
+            logger.warning(
+                "Web push rejected (%s): this browser subscribed with an old push key. "
+                "Removed it - reload the app in the browser to subscribe again.",
+                status,
+            )
+            return "gone"
         logger.warning("Web push failed (%s): %s", status, exc)
         return "failed"
     except Exception as exc:  # network errors etc.

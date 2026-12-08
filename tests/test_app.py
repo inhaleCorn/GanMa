@@ -1533,3 +1533,21 @@ def test_sample_letter_todo_dates_have_no_english_words() -> None:
             if lang in ("ms", "ta") and ":" in due:
                 # Repeating appointments must stay readable by the date parser
                 assert _parse_due_date(due) is not None, (lang, due)
+
+
+def test_push_with_old_key_is_treated_as_gone(monkeypatch) -> None:
+    import pywebpush
+
+    from app import push
+
+    class FakeResponse:
+        status_code = 401
+        text = ""
+
+    def fake_webpush(**kwargs):
+        raise pywebpush.WebPushException("Push failed: 401 Unauthorized", response=FakeResponse())
+
+    monkeypatch.setattr(push, "get_vapid_keys", lambda: {"private_key": "x", "public_key": "y"})
+    monkeypatch.setattr(pywebpush, "webpush", fake_webpush)
+    sub = {"endpoint": "https://example.invalid/push/1", "keys": {"p256dh": "a", "auth": "b"}}
+    assert push.send_web_push(sub, {"title": "t"}) == "gone"
