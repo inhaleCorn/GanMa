@@ -22,6 +22,9 @@ from app.benefits import evaluate_benefits
 DEFAULT_STORE_PATH = Path(__file__).resolve().parent.parent / "data" / "store.json"
 _LOCK = threading.Lock()
 
+# Internal record (stored like a user) listing which users have push reminders.
+PUSH_REGISTRY_ID = "__push_registry__"
+
 
 def _default_store_path() -> Path:
     if os.getenv("VERCEL"):
@@ -668,7 +671,14 @@ class Store:
         todo_id: str,
         remind_at: str | None = None,
         user_id: str = "default",
+        remind_at_ts: float | None = None,
     ) -> dict[str, Any] | None:
+        """Turn a reminder on/off.
+
+        `remind_at` is the label shown to the senior ("Tomorrow 9:00 AM").
+        `remind_at_ts` (seconds since epoch, UTC) is the exact time the background
+        push should fire (Milestone 3.2). Without it, only the label is saved.
+        """
         with _LOCK:
             data = self.repository.load_user_state(user_id)
             for item in data["todos"]:
@@ -676,11 +686,99 @@ class Store:
                     item["reminded"] = not bool(item.get("reminded", False))
                     if item["reminded"]:
                         item["remind_at"] = remind_at or item.get("remind_at") or "Scheduled"
+                        if remind_at_ts:
+                            item["remind_at_ts"] = float(remind_at_ts)
+                            item["push_sent"] = False
                     else:
                         item.pop("remind_at", None)
+                        item.pop("remind_at_ts", None)
+                        item.pop("push_sent", None)
                     self.repository.save_user_state(user_id, data)
+                    if item["reminded"] and remind_at_ts:
+                        self._register_push_user_unlocked(user_id)
                     return item
             return None
+
+    # ------------------------------------------------------------------
+    # Background Web Push (Milestone 3.2)
+    # ------------------------------------------------------------------
+
+    def _register_push_user_unlocked(self, user_id: str) -> None:
+        """Remember which users have push reminders, so the dispatcher can find them."""
+        registry = self.repository.load_user_state(PUSH_REGISTRY_ID)
+        users = [u for u in registry.get("push_users", []) if isinstance(u, str)]
+        if user_id not in users:
+            users.append(user_id)
+            registry["push_users"] = users
+            self.repository.save_user_state(PUSH_REGISTRY_ID, registry)
+
+    def save_push_subscription(self, subscription: dict[str, Any], user_id: str = "default") -> dict[str, Any]:
+        endpoint = str(subscription.get("endpoint") or "").strip()
+        keys = subscription.get("keys") if isinstance(subscription.get("keys"), dict) else {}
+        p256dh = str(keys.get("p256dh") or "").strip()
+        auth = str(keys.get("auth") or "").strip()
+        if not endpoint.startswith("https://") or not p256dh or not auth:
+            raise ValueError("Invalid push subscription.")
+        clean = {
+            "endpoint": endpoint,
+            "keys": {"p256dh": p256dh, "auth": auth},
+            "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+        with _LOCK:
+            data = self.repository.load_user_state(user_id)
+            subs = [s for s in data.get("push_subscriptions", []) if s.get("endpoint") != endpoint]
+            subs.append(clean)
+            data["push_subscriptions"] = subs[-10:]  # keep the 10 most recent devices
+            self.repository.save_user_state(user_id, data)
+            self._register_push_user_unlocked(user_id)
+        return clean
+
+    def remove_push_subscription(self, endpoint: str, user_id: str = "default") -> bool:
+        with _LOCK:
+            data = self.repository.load_user_state(user_id)
+            subs = data.get("push_subscriptions", [])
+            kept = [s for s in subs if s.get("endpoint") != endpoint]
+            if len(kept) == len(subs):
+                return False
+            data["push_subscriptions"] = kept
+            self.repository.save_user_state(user_id, data)
+            return True
+
+    def claim_due_push_reminders(self, now: float | None = None) -> list[dict[str, Any]]:
+        """Find reminders that are due, mark them as sent, and return what to send.
+
+        Marking happens before sending, so two dispatchers running at once (e.g. the
+        local loop and a cron call) never send the same reminder twice.
+        """
+        now_ts = now if now is not None else datetime.now(timezone.utc).timestamp()
+        due: list[dict[str, Any]] = []
+        with _LOCK:
+            registry = self.repository.load_user_state(PUSH_REGISTRY_ID)
+            for user_id in registry.get("push_users", []):
+                data = self.repository.load_user_state(user_id)
+                subs = list(data.get("push_subscriptions") or [])
+                changed = False
+                for item in data.get("todos", []):
+                    ts = item.get("remind_at_ts")
+                    if (
+                        item.get("reminded")
+                        and not item.get("done")
+                        and not item.get("push_sent")
+                        and isinstance(ts, (int, float))
+                        and ts <= now_ts
+                    ):
+                        item["push_sent"] = True
+                        changed = True
+                        if subs:
+                            due.append({
+                                "user_id": user_id,
+                                "language": data.get("language", "en"),
+                                "todo": copy.deepcopy(item),
+                                "subscriptions": copy.deepcopy(subs),
+                            })
+                if changed:
+                    self.repository.save_user_state(user_id, data)
+        return due
 
     def delete_todo(self, todo_id: str, user_id: str = "default") -> bool:
         with _LOCK:

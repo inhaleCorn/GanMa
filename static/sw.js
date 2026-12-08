@@ -1,6 +1,6 @@
 /* GanMa?! Service Worker — Offline Shell & To-Do Reminder Notifications */
 
-const CACHE_NAME = "ganma-pwa-v10";
+const CACHE_NAME = "ganma-pwa-v11";
 const APP_SHELL = [
   "/",
   "/static/css/styles.css",
@@ -54,6 +54,59 @@ self.addEventListener("fetch", (event) => {
         return networkRes;
       })
       .catch(() => caches.match(req))
+  );
+});
+
+// Background reminders (Milestone 3.2): the server sends a push even when the
+// app/tab is closed, and the service worker shows it as a phone notification.
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (_) {
+    payload = { body: event.data ? event.data.text() : "" };
+  }
+  const title = payload.title || "GanMa?! Reminder";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: payload.body || "You have a reminder.",
+      icon: "/static/icons/icon-192.png",
+      badge: "/static/icons/icon-192.png",
+      tag: payload.tag || "ganma-reminder",
+      renotify: true,
+      requireInteraction: true,
+      data: { route: payload.route || "todos" },
+    })
+  );
+});
+
+// If the browser rotates the push subscription, re-register it with the server.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const oldSub = event.oldSubscription;
+  event.waitUntil(
+    (async () => {
+      const keyRes = await fetch("/api/push/public-key");
+      const keyData = await keyRes.json();
+      if (!keyData.enabled) return;
+      const pad = "=".repeat((4 - (keyData.public_key.length % 4)) % 4);
+      const raw = atob((keyData.public_key + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      const appKey = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+      const newSub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+      if (oldSub) {
+        await fetch("/api/push/unsubscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: oldSub.endpoint }),
+          credentials: "include",
+        });
+      }
+      await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newSub.toJSON()),
+        credentials: "include",
+      });
+    })().catch(() => null)
   );
 });
 

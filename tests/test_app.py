@@ -1243,3 +1243,171 @@ def test_one_time_todo_does_not_repeat(tmp_path: Path) -> None:
     done = client.post(f"/api/todos/{todo_id}/done").json()
     assert done["todo"]["done"] is True
     assert done["next_todo"] is None
+
+
+# ---------------------------------------------------------------------------
+# Milestone 3.2: background Web Push reminders
+# ---------------------------------------------------------------------------
+
+FAKE_SUB = {
+    "endpoint": "https://fcm.googleapis.com/fcm/send/test-device-1",
+    "keys": {"p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "auth": "tBHItJI5svbpez7KI4CCXg"},
+}
+
+
+def _push_env(monkeypatch) -> None:
+    from app.push import generate_vapid_keys
+
+    keys = generate_vapid_keys()
+    monkeypatch.setenv("VAPID_PUBLIC_KEY", keys["public_key"])
+    monkeypatch.setenv("VAPID_PRIVATE_KEY", keys["private_key"])
+    monkeypatch.delenv("CRON_SECRET", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
+
+
+def _fake_sender(monkeypatch, result: str = "sent") -> list:
+    import app.push as push
+
+    calls: list = []
+
+    def fake(subscription, payload):
+        calls.append((subscription, payload))
+        return result
+
+    monkeypatch.setattr(push, "send_web_push", fake)
+    return calls
+
+
+def test_vapid_keys_are_valid_for_signing() -> None:
+    import base64
+
+    from py_vapid import Vapid
+
+    from app.push import generate_vapid_keys
+
+    keys = generate_vapid_keys()
+    public_raw = base64.urlsafe_b64decode(keys["public_key"] + "==")
+    assert len(public_raw) == 65 and public_raw[0] == 4  # uncompressed P-256 point
+    vapid = Vapid.from_string(keys["private_key"])
+    headers = vapid.sign({"sub": "mailto:test@example.com", "aud": "https://fcm.googleapis.com"})
+    assert "Authorization" in headers or "authorization" in headers
+
+
+def test_push_public_key_subscribe_and_unsubscribe(tmp_path: Path, monkeypatch) -> None:
+    _push_env(monkeypatch)
+    client = _client(tmp_path)
+
+    key = client.get("/api/push/public-key").json()
+    assert key["enabled"] is True
+    assert key["public_key"]
+
+    bad = client.post("/api/push/subscribe", json={"endpoint": "not-a-url"})
+    assert bad.status_code == 400
+
+    ok = client.post("/api/push/subscribe", json=FAKE_SUB)
+    assert ok.status_code == 201
+    # Subscribing the same device twice doesn't duplicate it
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+    subs = client.get("/api/state").json().get("push_subscriptions", [])
+    assert [s["endpoint"] for s in subs] == [FAKE_SUB["endpoint"]]
+
+    gone = client.post("/api/push/unsubscribe", json={"endpoint": FAKE_SUB["endpoint"]}).json()
+    assert gone["removed"] is True
+    assert client.get("/api/state").json().get("push_subscriptions", []) == []
+
+
+def test_due_reminder_is_pushed_once_even_when_app_closed(tmp_path: Path, monkeypatch) -> None:
+    import time
+
+    _push_env(monkeypatch)
+    calls = _fake_sender(monkeypatch)
+    client = _client(tmp_path)
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+
+    due_now = client.post("/api/todos", json={"title": "Take medicine", "due_date": "Today", "where": "Home"}).json()["todo"]
+    later = client.post("/api/todos", json={"title": "Dental check", "due_date": "Soon"}).json()["todo"]
+
+    # One reminder is already due (JS sends milliseconds), one is in an hour
+    r1 = client.post(f"/api/todos/{due_now['id']}/remind", json={"remind_at": "Now", "remind_at_ts": (time.time() - 5) * 1000})
+    assert r1.json()["todo"]["remind_at_ts"] > 0
+    client.post(f"/api/todos/{later['id']}/remind", json={"remind_at": "Later", "remind_at_ts": (time.time() + 3600) * 1000})
+
+    first = client.post("/api/push/dispatch").json()
+    assert first == {"due": 1, "sent": 1, "failed": 0, "removed": 0}
+    sub, payload = calls[0]
+    assert sub["endpoint"] == FAKE_SUB["endpoint"]
+    assert "Take medicine" in payload["body"]
+    assert payload["route"] == "todos"
+    assert payload["tag"] == f"todo-{due_now['id']}"
+
+    # Running the scheduler again does NOT send it twice, and the future one waits
+    second = client.post("/api/push/dispatch").json()
+    assert second["due"] == 0
+    assert len(calls) == 1
+
+
+def test_reminder_turned_off_or_done_is_not_pushed(tmp_path: Path, monkeypatch) -> None:
+    import time
+
+    _push_env(monkeypatch)
+    calls = _fake_sender(monkeypatch)
+    client = _client(tmp_path)
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+    past = (time.time() - 5) * 1000
+
+    off = client.post("/api/todos", json={"title": "Turned off"}).json()["todo"]
+    client.post(f"/api/todos/{off['id']}/remind", json={"remind_at": "Now", "remind_at_ts": past})
+    client.post(f"/api/todos/{off['id']}/remind")  # toggle off again
+
+    done = client.post("/api/todos", json={"title": "Already done"}).json()["todo"]
+    client.post(f"/api/todos/{done['id']}/remind", json={"remind_at": "Now", "remind_at_ts": past})
+    client.post(f"/api/todos/{done['id']}/done")
+
+    result = client.post("/api/push/dispatch").json()
+    assert result["sent"] == 0
+    assert calls == []
+
+
+def test_expired_subscription_is_removed(tmp_path: Path, monkeypatch) -> None:
+    import time
+
+    _push_env(monkeypatch)
+    _fake_sender(monkeypatch, result="gone")  # browser unsubscribed -> push service says 410
+    client = _client(tmp_path)
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+    todo = client.post("/api/todos", json={"title": "Collect medicine"}).json()["todo"]
+    client.post(f"/api/todos/{todo['id']}/remind", json={"remind_at": "Now", "remind_at_ts": (time.time() - 5) * 1000})
+
+    result = client.post("/api/push/dispatch").json()
+    assert result["removed"] == 1
+    assert client.get("/api/state").json().get("push_subscriptions", []) == []
+
+
+def test_dispatch_requires_cron_secret_when_set(tmp_path: Path, monkeypatch) -> None:
+    _push_env(monkeypatch)
+    _fake_sender(monkeypatch)
+    monkeypatch.setenv("CRON_SECRET", "s3cret-value")
+    client = _client(tmp_path)
+    assert client.post("/api/push/dispatch").status_code == 401
+    assert client.post("/api/push/dispatch", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    ok = client.get("/api/push/dispatch", headers={"Authorization": "Bearer s3cret-value"})
+    assert ok.status_code == 200
+
+
+def test_push_test_endpoint(tmp_path: Path, monkeypatch) -> None:
+    _push_env(monkeypatch)
+    calls = _fake_sender(monkeypatch)
+    client = _client(tmp_path)
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+    result = client.post("/api/push/test").json()
+    assert result["sent"] == 1 and result["devices"] == 1
+    assert "working" in calls[0][1]["body"]
+
+
+def test_bad_reminder_time_is_ignored(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    todo = client.post("/api/todos", json={"title": "Check"}).json()["todo"]
+    res = client.post(f"/api/todos/{todo['id']}/remind", json={"remind_at": "Tomorrow 9:00 AM", "remind_at_ts": "nonsense"})
+    assert res.status_code == 200
+    assert res.json()["todo"]["reminded"] is True
+    assert "remind_at_ts" not in res.json()["todo"]

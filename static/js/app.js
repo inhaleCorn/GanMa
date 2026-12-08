@@ -1232,6 +1232,7 @@ const appState = {
   speaking: false,
   deferredInstallPrompt: null,
   swReg: null,
+  pushReady: false,
   textSize: "normal",
 };
 
@@ -1275,6 +1276,9 @@ function registerPwa() {
       .register("/sw.js")
       .then((reg) => {
         appState.swReg = reg;
+        if ("Notification" in window && Notification.permission === "granted") {
+          ensurePushSubscription();
+        }
       })
       .catch(() => null);
 
@@ -1303,6 +1307,7 @@ async function sendTodoNotification(todo, delayMs = 0) {
             body,
             icon: "/static/icons/icon-192.png",
             badge: "/static/icons/icon-192.png",
+            tag: `todo-${todo.id || ""}`,
             data: { route: "todos" },
           });
           return;
@@ -1319,6 +1324,82 @@ async function sendTodoNotification(todo, delayMs = 0) {
   } else {
     await fire();
   }
+}
+
+// ---------------------------------------------------------------------------
+// Background Web Push reminders (Milestone 3.2)
+// ---------------------------------------------------------------------------
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+/**
+ * Subscribe this phone/browser to push and register it with the server, so
+ * reminders arrive even when the app is closed. Safe to call many times.
+ * Returns true when push is ready.
+ */
+async function ensurePushSubscription() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return false;
+    if (Notification.permission !== "granted") return false;
+    const keyRes = await fetch("/api/push/public-key");
+    if (!keyRes.ok) return false;
+    const keyData = await keyRes.json();
+    if (!keyData.enabled || !keyData.public_key) return false;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.public_key),
+      });
+    }
+    const res = await fetch("/api/push/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sub.toJSON()),
+    });
+    appState.pushReady = res.ok;
+    return res.ok;
+  } catch (err) {
+    console.warn("Push subscription failed:", err);
+    appState.pushReady = false;
+    return false;
+  }
+}
+
+const MONTHS_SHORT = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+/** Exact reminder time (ms since epoch) for a remind choice, or null if unknown. */
+function computeRemindAtTs(label, delayMs = 0) {
+  if (delayMs > 0) return Date.now() + delayMs;
+  const text = String(label || "");
+  if (/tomorrow/i.test(text)) {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    d.setHours(9, 0, 0, 0);
+    return d.getTime();
+  }
+  // A due date like "15 Jan 2027" or "Friday, 15 January 2027" -> 9:00 AM that day
+  const m = text.match(/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})(?:,\s*(\d{1,2}):(\d{2})\s*(AM|PM))?/i);
+  if (m) {
+    const month = MONTHS_SHORT[m[2].slice(0, 3).toLowerCase()];
+    if (month !== undefined) {
+      let hour = 9;
+      let minute = 0;
+      if (m[4]) {
+        hour = Number(m[4]) % 12 + (m[6].toUpperCase() === "PM" ? 12 : 0);
+        minute = Number(m[5]);
+      }
+      const d = new Date(Number(m[3]), month, Number(m[1]), hour, minute, 0, 0);
+      if (!Number.isNaN(d.getTime())) return d.getTime();
+    }
+  }
+  return null;
 }
 
 function t(key, vars = null) {
@@ -3349,10 +3430,11 @@ function openBenefitRemindModal(b) {
         });
         const added = await addRes.json();
         if (!addRes.ok) throw new Error(added.error || "add failed");
+        await ensurePushSubscription();
         const remRes = await fetch(`/api/todos/${encodeURIComponent(added.todo.id)}/remind`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ remind_at: label }),
+          body: JSON.stringify({ remind_at: label, remind_at_ts: computeRemindAtTs(label, delay) }),
         });
         const reminded = remRes.ok ? await remRes.json() : added;
         appState.data.todos = reminded.todos;
@@ -3581,10 +3663,12 @@ function bindDynamicHandlers() {
         cBtn.addEventListener("click", async () => {
           const label = cBtn.getAttribute("data-remind-choice");
           const delay = Number(cBtn.getAttribute("data-delay") || "0");
+          cBtn.disabled = true;
+          await ensurePushSubscription();
           const res = await fetch(`/api/todos/${encodeURIComponent(id)}/remind`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ remind_at: label }),
+            body: JSON.stringify({ remind_at: label, remind_at_ts: computeRemindAtTs(label, delay) }),
           });
           if (res.ok) {
             const data = await res.json();
@@ -3595,6 +3679,8 @@ function bindDynamicHandlers() {
             if (delay > 0) {
               sendTodoNotification(data.todo, delay);
             }
+          } else {
+            cBtn.disabled = false;
           }
         });
       });
