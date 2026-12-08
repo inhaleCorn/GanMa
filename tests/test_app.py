@@ -633,3 +633,11 @@ def test_benefits_total_follows_profile_changes(tmp_path: Path) -> None:
     pg_mg = next(i for i in merdeka["categories"]["medihealth"] if i["id"] == "pg-mg-package")
     assert pg_mg["kind"] == "card"
     assert merdeka["summary"]["yearly_cash_label"] == "$7,050"
+
+
+def test_benefit_todo_keeps_english_title_when_translated(tmp_path: Path) -> None:
+    from app.benefits import evaluate_benefits
+
+    zh = evaluate_benefits({"age": 77, "tier": "Pioneer", "home": "2-room flat"}, language="zh")
+    cdc = next(i for i in zh["categories"]["govbenefits"] if i["id"] == "cdc-vouchers")
+    assert cdc["suggested_todo"]["en_title"] == "Claim $300 CDC Vouchers via Singpass or CC"

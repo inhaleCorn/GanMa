@@ -250,6 +250,11 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
     ]
 
     all_items = gov_items + medi_items + chas_items
+    for item in all_items:
+        # Keep the English to-do title so the page can tell a reminder was
+        # already added, whichever language the to-do was created in.
+        if isinstance(item.get("suggested_todo"), dict):
+            item["suggested_todo"]["en_title"] = item["suggested_todo"]["title"]
     eligible_items = [item for item in all_items if item.get("eligible")]
     ranked = sorted(eligible_items, key=lambda x: x.get("rank_score", 0), reverse=True)
 
