@@ -1411,3 +1411,125 @@ def test_bad_reminder_time_is_ignored(tmp_path: Path) -> None:
     assert res.status_code == 200
     assert res.json()["todo"]["reminded"] is True
     assert "remind_at_ts" not in res.json()["todo"]
+
+# ---------------------------------------------------------------------------
+# Milestone 5: hotline hours, Silver Support, official links, i18n polish
+# ---------------------------------------------------------------------------
+
+
+def test_hotline_status_in_singapore_time() -> None:
+    from datetime import datetime, timezone
+
+    from app.hotline_hours import SG_TZ, hotline_status
+
+    monday_10am = datetime(2026, 12, 7, 10, 0, tzinfo=SG_TZ)
+    monday_8pm = datetime(2026, 12, 7, 20, 0, tzinfo=SG_TZ)
+    saturday_10am = datetime(2026, 12, 12, 10, 0, tzinfo=SG_TZ)
+    sunday_10am = datetime(2026, 12, 13, 10, 0, tzinfo=SG_TZ)
+
+    # CPF: Mon-Fri 8.30am-5.30pm
+    assert hotline_status("1800 227 1188", monday_10am) == "open"
+    assert hotline_status("1800 227 1188", monday_8pm) == "closed"
+    assert hotline_status("1800 227 1188", saturday_10am) == "closed"
+    # AIC: also Saturday mornings, and weekday evenings until 8.30pm
+    assert hotline_status("1800 650 6060", saturday_10am) == "open"
+    assert hotline_status("1800 650 6060", monday_8pm) == "open"
+    assert hotline_status("1800 650 6060", sunday_10am) == "closed"
+    # ComCare: every day 7am to midnight
+    assert hotline_status("1800 222 0000", sunday_10am) == "open"
+    # 24-hour lines
+    for number in ("995", "999", "1799", "1767"):
+        assert hotline_status(number, sunday_10am) == "always"
+    # Unknown numbers get no badge
+    assert hotline_status("6355 3000", monday_10am) is None
+    # A UTC time is converted to Singapore time first (02:00 UTC = 10:00 SGT)
+    monday_2am_utc = datetime(2026, 12, 7, 2, 0, tzinfo=timezone.utc)
+    assert hotline_status("1800 227 1188", monday_2am_utc) == "open"
+
+
+def test_hotlines_in_state_have_status_and_translated_hours(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    state = client.get("/api/state").json()
+    hotlines = state["hotlines"]
+    cpf = next(h for h in hotlines["my_benefits"] if h["number"] == "1800 227 1188")
+    assert cpf["open_status"] in ("open", "closed")
+    assert "Mon–Fri" in cpf["hours"]
+    assert all(e["open_status"] == "always" for e in hotlines["emergency"])
+
+    res = client.post("/api/language", json={"language": "zh"})
+    assert res.status_code == 200
+    state_zh = client.get("/api/state").json()
+    cpf_zh = next(h for h in state_zh["hotlines"]["my_benefits"] if h["number"] == "1800 227 1188")
+    assert "周一至周五" in cpf_zh["hours"]
+
+
+def test_silver_support_for_hdb_senior() -> None:
+    from datetime import date
+
+    from app.benefits import evaluate_benefits
+
+    result = evaluate_benefits({"age": 77, "home": "2-room flat"}, ref_date=date(2026, 12, 8))
+    silver = next(b for b in result["categories"]["govbenefits"] if b["id"] == "silver-support")
+    assert silver["eligible"] is True
+    assert silver["status_badge"] == "May qualify"
+    assert silver["amount"] == "$540–$1,080 every 3 months"
+    assert silver["link"].startswith("https://www.cpf.gov.sg/")
+    assert any(b["id"] == "silver-support" for b in result["ranked"])
+
+    three_room = evaluate_benefits({"age": 68, "home": "3-room flat"}, ref_date=date(2026, 12, 8))
+    silver3 = next(b for b in three_room["categories"]["govbenefits"] if b["id"] == "silver-support")
+    assert silver3["amount"] == "$430–$860 every 3 months"
+
+
+def test_silver_support_not_for_young_or_private_home() -> None:
+    from datetime import date
+
+    from app.benefits import evaluate_benefits
+
+    for profile in ({"age": 60, "home": "3-room flat"}, {"age": 75, "home": "Private condo"}):
+        result = evaluate_benefits(profile, ref_date=date(2026, 12, 8))
+        silver = next(b for b in result["categories"]["govbenefits"] if b["id"] == "silver-support")
+        assert silver["eligible"] is False
+        assert all(b["id"] != "silver-support" for b in result["ranked"])
+
+
+def test_every_benefit_has_official_link() -> None:
+    from datetime import date
+    from urllib.parse import urlparse
+
+    from app.benefits import evaluate_benefits
+
+    for profile in ({"age": 77, "home": "2-room flat"}, {"age": 68, "home": "3-room flat"}, {"age": 55, "home": "Private condo"}):
+        result = evaluate_benefits(profile, ref_date=date(2026, 12, 8))
+        for items in result["categories"].values():
+            for item in items:
+                host = urlparse(item["link"]).hostname or ""
+                assert item["link"].startswith("https://"), item["id"]
+                assert host.endswith(".gov.sg") or host.endswith("chas.sg"), item["id"]
+
+
+def test_silver_support_translated() -> None:
+    from datetime import date
+
+    from app.benefits import evaluate_benefits
+
+    for lang, title in (("zh", "乐龄补助计划"), ("ms", "Skim Sokongan Perak"), ("ta", "சில்வர் சப்போர்ட் திட்டம்")):
+        result = evaluate_benefits({"age": 77, "home": "2-room flat"}, language=lang, ref_date=date(2026, 12, 8))
+        silver = next(b for b in result["categories"]["govbenefits"] if b["id"] == "silver-support")
+        assert silver["title"] == title
+        assert "every 3 months" not in silver["amount"]
+        assert all(step and "CPF checks" not in step for step in silver["how_to_claim"])
+
+
+def test_sample_letter_todo_dates_have_no_english_words() -> None:
+    from app.i18n import SAMPLE_LETTER_TRANSLATIONS
+    from app.storage import _parse_due_date
+
+    for letter in SAMPLE_LETTER_TRANSLATIONS.values():
+        for lang in ("zh", "ms", "ta"):
+            todo = (letter.get(lang) or {}).get("suggested_todo") or {}
+            due = todo.get("due_date", "")
+            assert " AM" not in due and " PM" not in due and not due.startswith("From"), (lang, due)
+            if lang in ("ms", "ta") and ":" in due:
+                # Repeating appointments must stay readable by the date parser
+                assert _parse_due_date(due) is not None, (lang, due)

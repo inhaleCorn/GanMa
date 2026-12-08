@@ -38,6 +38,7 @@ from app.auth import (
     verify_token,
 )
 from app.benefits import evaluate_benefits
+from app.hotline_hours import annotate_hotlines
 from app.i18n import localize_hotlines, localize_sample_list, normalize_lang
 from app.push import dispatch_due_reminders, get_vapid_keys, push_enabled, reminder_loop, send_test_push
 from app.storage import Store
@@ -87,7 +88,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
     def _localized_state(state: dict[str, Any]) -> dict[str, Any]:
         lang = state.get("language", "en")
         state["evaluated_benefits"] = evaluate_benefits(state.get("profile", {}), language=lang)
-        state["hotlines"] = localize_hotlines(state.get("hotlines", {}), language=lang)
+        state["hotlines"] = annotate_hotlines(localize_hotlines(state.get("hotlines", {}), language=lang), language=lang)
         state["sample_letters"] = localize_sample_list(SAMPLE_LETTERS, language=lang)
         state["todos"] = translate_todos_payload(state.get("todos", []), language=lang)
         state["voice_auto_detect"] = bool(os.getenv("GEMINI_API_KEY", "").strip())

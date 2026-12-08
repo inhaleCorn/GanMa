@@ -37,7 +37,7 @@ const I18N = {
     greeting_prefix: "Morning",
     home_sub: "Eaten breakfast already? Anything you want to ask, just tell me.",
     tap_to_speak: "Tap and talk",
-    lang_hint: "English, 华语, Melayu or dialect — all can",
+    lang_hint: "English, 华语, Melayu, தமிழ் or dialect — all can",
     try_saying_label: "Try saying:",
     voice_hint_examples: "Try saying: \"What benefits can I get?\"",
     chip_rank_benefits: "Rank my benefits",
@@ -82,6 +82,11 @@ const I18N = {
     delete_todo_confirm_sub: "This will remove \"{title}\" from your To-Do List.",
     delete_todo_confirm_btn: "Yes, delete",
     deleted_todo_toast: "Task deleted",
+    hl_open: "Open now",
+    hl_closed: "Closed now",
+    hl_always: "24 hours",
+    official_site: "Open official website",
+    official_site_note: "Official government website",
     next_recurring_toast: "Done! Next one added for {date}",
     delete_todo_error: "Could not delete task",
     say_new_todo: "Say a new to-do",
@@ -290,7 +295,7 @@ const I18N = {
     greeting_prefix: "早安",
     home_sub: "吃早餐了吗？有什么想问的，尽管跟我说。",
     tap_to_speak: "点击说话",
-    lang_hint: "英语、华语、马来语或方言——都可以",
+    lang_hint: "英语、华语、马来语、淡米尔语或方言——都可以",
     try_saying_label: "试着这样说：",
     voice_hint_examples: "试试说：“我能领什么福利？”",
     chip_rank_benefits: "帮我排列福利",
@@ -335,6 +340,11 @@ const I18N = {
     delete_todo_confirm_sub: "这将从您的待办清单中移除“{title}”。",
     delete_todo_confirm_btn: "确定删除",
     deleted_todo_toast: "已删除待办事项",
+    hl_open: "现在开放",
+    hl_closed: "现在关闭",
+    hl_always: "24小时",
+    official_site: "打开官方网站",
+    official_site_note: "政府官方网站",
     next_recurring_toast: "完成！已添加下一次：{date}",
     delete_todo_error: "无法删除该事项",
     say_new_todo: "说出新的待办事项",
@@ -543,7 +553,7 @@ const I18N = {
     greeting_prefix: "Selamat pagi",
     home_sub: "Sudah makan sarapan? Apa-apa nak tanya, cakap sahaja.",
     tap_to_speak: "Tekan dan cakap",
-    lang_hint: "English, 华语, Melayu atau dialek — semua boleh",
+    lang_hint: "English, 华语, Melayu, தமிழ் atau dialek — semua boleh",
     try_saying_label: "Cuba sebut:",
     voice_hint_examples: "Cuba sebut: \"Apakah manfaat yang saya dapat?\"",
     chip_rank_benefits: "Susun manfaat saya",
@@ -588,6 +598,11 @@ const I18N = {
     delete_todo_confirm_sub: "Ini akan membuang \"{title}\" daripada Senarai Tugas anda.",
     delete_todo_confirm_btn: "Ya, padam",
     deleted_todo_toast: "Tugas dipadamkan",
+    hl_open: "Dibuka sekarang",
+    hl_closed: "Ditutup sekarang",
+    hl_always: "24 jam",
+    official_site: "Buka laman web rasmi",
+    official_site_note: "Laman web rasmi kerajaan",
     next_recurring_toast: "Selesai! Yang seterusnya ditambah untuk {date}",
     delete_todo_error: "Tidak dapat memadamkan tugas",
     say_new_todo: "Sebut tugas baharu",
@@ -796,7 +811,7 @@ const I18N = {
     greeting_prefix: "காலை வணக்கம்",
     home_sub: "காலை உணவு சாப்பிட்டீர்களா? எதைப் பற்றியும் கேளுங்கள்.",
     tap_to_speak: "தட்டிப் பேசுங்கள்",
-    lang_hint: "English, 华语, Melayu அல்லது தமிழ் — எல்லாம் பேசலாம்",
+    lang_hint: "English, 华语, Melayu, தமிழ் அல்லது வட்டார மொழி — எல்லாம் பேசலாம்",
     try_saying_label: "இப்படிச் சொல்லிப் பாருங்கள்:",
     voice_hint_examples: "\"எனக்கு என்ன சலுகைகள் கிடைக்கும்?\" என்று கேளுங்கள்",
     chip_rank_benefits: "என் சலுகைகளை வரிசைப்படுத்து",
@@ -841,6 +856,11 @@ const I18N = {
     delete_todo_confirm_sub: "இது \"{title}\" என்பதை உங்கள் செய்ய வேண்டிய பட்டியலில் இருந்து நீக்கும்.",
     delete_todo_confirm_btn: "ஆம், நீக்கு",
     deleted_todo_toast: "பணி நீக்கப்பட்டது",
+    hl_open: "இப்போது திறந்துள்ளது",
+    hl_closed: "இப்போது மூடப்பட்டுள்ளது",
+    hl_always: "24 மணி நேரமும்",
+    official_site: "அதிகாரப்பூர்வ இணையதளத்தைத் திற",
+    official_site_note: "அரசாங்க அதிகாரப்பூர்வ இணையதளம்",
     next_recurring_toast: "முடிந்தது! அடுத்தது {date} க்கு சேர்க்கப்பட்டது",
     delete_todo_error: "பணியை நீக்க முடியவில்லை",
     say_new_todo: "புதிய பணியைச் சொல்லுங்கள்",
@@ -2181,6 +2201,7 @@ function renderBenefits() {
                </div>
                <div class="benefit-amount">${escapeHtml(b.amount || "")}</div>
                <div class="card-sub">${escapeHtml(b.date_label || "")} ${escapeHtml(b.date_value || "")}${b.auto_note ? ` · ${escapeHtml(b.auto_note)}` : ""}</div>
+               ${(b.how_to_claim && b.how_to_claim.length) || b.link ? `<button class="btn-sm-outline" style="margin-top:10px;" type="button" data-claim-benefit="${escapeHtml(b.id)}">${escapeHtml(t("how_to_claim"))} ›</button>` : ""}
              </div>`
                    )
                    .join("")
@@ -2524,6 +2545,24 @@ function renderLetterResult() {
   `;
 }
 
+function hotlineStatusBadge(entry) {
+  const status = entry && entry.open_status;
+  if (!status) return "";
+  const styles = {
+    always: "background:#E6F4EA;color:#1E6B34;",
+    open: "background:#E6F4EA;color:#1E6B34;",
+    closed: "background:#F1F1F1;color:#5B5B5B;",
+  };
+  const labels = { always: t("hl_always"), open: t("hl_open"), closed: t("hl_closed") };
+  const dot = status === "closed" ? "○" : "●";
+  return `<span class="hotline-status hotline-status-${escapeHtml(status)}" style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:0.8125rem;font-weight:800;${styles[status] || ""}">${dot} ${escapeHtml(labels[status] || "")}</span>`;
+}
+
+function hotlineHoursLine(entry) {
+  if (!entry || !entry.hours) return "";
+  return `<div class="card-sub" style="font-size:0.8125rem;">${escapeHtml(entry.hours)}</div>`;
+}
+
 function renderHotlines() {
   const h = appState.data.hotlines;
   const spoken = t("hotlines_spoken");
@@ -2545,6 +2584,7 @@ function renderHotlines() {
         <button class="emergency-card" type="button" data-call-name="${escapeHtml(e.name)}" data-call-num="${escapeHtml(e.number)}">
           <div class="emergency-num">${escapeHtml(e.number)}</div>
           <div class="emergency-label">${escapeHtml(e.name)}</div>
+          ${hotlineStatusBadge(e)}
         </button>`
         )
         .join("")}
@@ -2554,6 +2594,7 @@ function renderHotlines() {
       <div>
         <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(h.non_emergency.name)}</div>
         <div class="card-sub">${escapeHtml(h.non_emergency.description)}</div>
+        ${hotlineStatusBadge(h.non_emergency)}
       </div>
       <div style="font-size:1.375rem;font-weight:900;color:var(--pink);">${escapeHtml(h.non_emergency.number)}</div>
     </button>
@@ -2562,7 +2603,8 @@ function renderHotlines() {
     <div class="card">
       <div style="font-weight:800;font-size:1.125rem;">${escapeHtml(h.care_for_seniors.name)}</div>
       <p style="margin:6px 0;font-size:0.9375rem;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.description)}</p>
-      <p style="margin:0 0 12px;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.hours)}</p>
+      <p style="margin:0 0 6px;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.hours || "")}</p>
+      <div style="margin:0 0 12px;">${hotlineStatusBadge(h.care_for_seniors)}</div>
       <button class="btn-primary" style="font-size:1.1875rem;" type="button" data-call-name="${escapeHtml(h.care_for_seniors.name)}" data-call-num="${escapeHtml(h.care_for_seniors.number)}">
         📞 <span>${escapeHtml(h.care_for_seniors.number)}</span>
       </button>
@@ -2576,6 +2618,8 @@ function renderHotlines() {
         <div>
           <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(b.name)}</div>
           <div class="card-sub">${escapeHtml(b.description)}</div>
+          ${hotlineHoursLine(b)}
+          ${hotlineStatusBadge(b)}
         </div>
         <div class="hotline-num">${escapeHtml(b.number)}</div>
       </button>`
@@ -2590,6 +2634,8 @@ function renderHotlines() {
         <div>
           <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(b.name)}</div>
           <div class="card-sub">${escapeHtml(b.description)}</div>
+          ${hotlineHoursLine(b)}
+          ${hotlineStatusBadge(b)}
         </div>
         <div class="hotline-num">${escapeHtml(b.number)}</div>
       </button>`
@@ -3365,6 +3411,22 @@ function openEditProfileModal() {
   });
 }
 
+function officialLinkHtml(link) {
+  let url;
+  try {
+    url = new URL(String(link || ""));
+  } catch (_) {
+    return "";
+  }
+  const host = url.hostname.toLowerCase();
+  const trusted = url.protocol === "https:" && (host.endsWith(".gov.sg") || host === "chas.sg" || host.endsWith(".chas.sg"));
+  if (!trusted) return "";
+  const shownHost = host.replace(/^www\./, "");
+  return `
+    <a class="btn-sm-outline official-link" style="display:block;text-align:center;text-decoration:none;margin-bottom:6px;" href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(t("official_site"))}</a>
+    <p class="card-sub" style="text-align:center;margin:0 0 12px;font-size:0.8125rem;">✅ ${escapeHtml(t("official_site_note"))} · ${escapeHtml(shownHost)}</p>`;
+}
+
 function openBenefitHowToModal(b) {
   const steps = b.how_to_claim || [];
   const spoken = `${b.title}. ${b.amount || ""}. ${steps.join(" ")}`;
@@ -3380,6 +3442,7 @@ function openBenefitHowToModal(b) {
     <div class="step-list" style="margin-bottom:16px;">
       ${steps.map((st, i) => `<div class="step-item"><span class="step-num">${i + 1}</span><div>${escapeHtml(st)}</div></div>`).join("")}
     </div>
+    ${officialLinkHtml(b.link)}
     <div class="btn-row-2" style="margin-bottom:10px;">
       ${canRemind ? `<button class="btn-sm-outline" type="button" id="benefitHowRemind">${escapeHtml(t("remind_me"))}</button>` : ""}
       ${b.hotline ? `<a class="btn-sm-outline" style="text-align:center;text-decoration:none;" href="tel:${escapeHtml(b.hotline.replace(/\s+/g, ""))}">${escapeHtml(t("call_prefix", { num: b.hotline }))}</a>` : ""}
@@ -3462,6 +3525,7 @@ function openBenefitCardModal(b) {
     </div>
     <p class="card-sub" style="margin:12px 0 4px;">${escapeHtml(b.amount || "")}</p>
     <p class="card-sub" style="margin-bottom:14px;">${escapeHtml(t("card_show_note"))}</p>
+    ${officialLinkHtml(b.link)}
     <button class="btn-primary" type="button" id="closeBenefitCard">${escapeHtml(t("got_it"))}</button>
   `, "benefitCardTitle");
   document.getElementById("closeBenefitCard").addEventListener("click", closeModal);
