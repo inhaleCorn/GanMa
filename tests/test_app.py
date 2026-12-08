@@ -599,3 +599,37 @@ def test_auto_detect_zh_ms_ta_from_english_ui_and_audio_auto(tmp_path: Path, mon
     assert "data-voice-lang" not in js_text
     assert "startCloudRecording" in js_text
     assert 'formData.append("language", "auto")' in js_text
+
+
+def test_benefits_grouped_by_kind_with_yearly_cash_total(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    data = client.get("/api/benefits").json()
+    summary = data["summary"]
+
+    kinds = {item["id"]: item["kind"] for item in data["ranked"]}
+    assert kinds["cdc-vouchers"] == "action"
+    assert kinds["healthier-sg"] == "action"
+    assert kinds["chas-card"] == "card"
+    assert kinds["cpf-life"] == "auto"
+    assert kinds["gst-voucher"] == "auto"
+    assert set(kinds.values()) <= {"action", "card", "auto"}
+    assert summary["action_count"] == sum(1 for k in kinds.values() if k == "action")
+
+    # Uncle Teo: CPF LIFE $500 x 12 + CDC $300 + GSTV $450 + Seniors' Bonus $300
+    assert summary["yearly_cash"] == 7050
+    assert summary["yearly_cash_label"] == "$7,050"
+    assert [p["id"] for p in summary["cash_parts"]] == ["cpf-life", "cdc-vouchers", "gst-voucher", "ap-seniors-bonus"]
+    assert sum(p["value"] for p in summary["cash_parts"]) == summary["yearly_cash"]
+
+
+def test_benefits_total_follows_profile_changes(tmp_path: Path) -> None:
+    from app.benefits import evaluate_benefits
+
+    younger = evaluate_benefits({"age": 50, "home": "Condo"})
+    assert younger["summary"]["yearly_cash"] == 300 + 250
+    assert all(p["id"] != "cpf-life" for p in younger["summary"]["cash_parts"])
+
+    merdeka = evaluate_benefits({"age": 70, "tier": "Merdeka", "home": "4-room HDB"}, language="zh")
+    pg_mg = next(i for i in merdeka["categories"]["medihealth"] if i["id"] == "pg-mg-package")
+    assert pg_mg["kind"] == "card"
+    assert merdeka["summary"]["yearly_cash_label"] == "$7,050"
