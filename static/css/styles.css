@@ -204,6 +204,15 @@ html, body {
   flex-wrap: wrap;
 }
 
+.brand-bar:not(.login-brand-bar) {
+  position: sticky;
+  top: -16px;
+  z-index: 5;
+  background: var(--bg-cream);
+  margin: -16px -22px 18px;
+  padding: 16px 22px 8px;
+}
+
 .brand-logo {
   display: flex;
   align-items: center;
@@ -237,8 +246,9 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
+  flex-shrink: 0;
   min-width: 0;
 }
 
@@ -408,12 +418,17 @@ html, body {
 }
 
 .sub-header {
+  position: sticky;
+  top: -16px;
+  z-index: 5;
+  background: var(--bg-cream);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
+  margin: -16px -18px 12px;
+  padding: 16px 18px 8px;
 }
 
 .sub-header-actions {

@@ -15,11 +15,34 @@ def _client(tmp_path: Path) -> TestClient:
 
 
 def test_index_renders(tmp_path: Path) -> None:
+    import json
+    from html.parser import HTMLParser
+
+    class BootstrapParser(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.attrs: dict[str, str] = {}
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            for k, v in attrs:
+                if k in ("data-initial-state", "data-sample-letters") and v is not None:
+                    self.attrs[k] = v
+
     client = _client(tmp_path)
     res = client.get("/")
     assert res.status_code == 200
     assert "GanMa" in res.text
     assert "Teo En Ming" in res.text
+    assert "data-initial-state=" in res.text
+    assert "data-sample-letters=" in res.text
+    assert "window.__INITIAL_STATE__" not in res.text
+
+    parser = BootstrapParser()
+    parser.feed(res.text)
+    initial_state = json.loads(parser.attrs["data-initial-state"])
+    sample_letters = json.loads(parser.attrs["data-sample-letters"])
+    assert initial_state["profile"]["greeting_name"] == "Uncle Teo"
+    assert len(sample_letters) == 4
 
 
 def test_state_and_language_switch(tmp_path: Path) -> None:
@@ -641,3 +664,508 @@ def test_benefit_todo_keeps_english_title_when_translated(tmp_path: Path) -> Non
     zh = evaluate_benefits({"age": 77, "tier": "Pioneer", "home": "2-room flat"}, language="zh")
     cdc = next(i for i in zh["categories"]["govbenefits"] if i["id"] == "cdc-vouchers")
     assert cdc["suggested_todo"]["en_title"] == "Claim $300 CDC Vouchers via Singpass or CC"
+
+
+def test_main_handles_empty_host_and_port_env(monkeypatch) -> None:
+    import main
+
+    called: dict[str, object] = {}
+
+    def fake_run(app_str: str, *, host: str, port: int, reload: bool) -> None:
+        called.update({"app": app_str, "host": host, "port": port, "reload": reload})
+
+    monkeypatch.setenv("HOST", "")
+    monkeypatch.setenv("PORT", "")
+    monkeypatch.setattr(main.uvicorn, "run", fake_run)
+    main.main()
+    assert called == {"app": "main:app", "host": "127.0.0.1", "port": 8000, "reload": False}
+
+
+def test_sticky_headers_and_senior_friendly_voice_notice(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    html_text = client.get("/").text
+    css_text = client.get("/static/css/styles.css").text
+    js_text = client.get("/static/js/app.js").text
+
+    assert 'id="topUtilityBar"' not in html_text
+    assert "position: sticky;" in css_text
+    assert "renderBrandBar" in js_text
+    assert "renderSubHeader" in js_text
+    assert "Google Gemini" not in js_text
+    assert "Avoid private details" not in js_text
+
+
+def test_chinese_explicit_date_clinic_todo_and_language_switch_translation(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    app.assistant._TODO_TRANSLATION_CACHE.clear()
+    client = _client(tmp_path)
+    client.post("/api/language", json={"language": "zh"})
+
+    utterance = "我在2027年1月17日有一个南阳得名理工诊所的牙科检查，你能把它 里吗"
+    ask_res = client.post("/api/ask", json={"question": utterance, "language": "zh"})
+    assert ask_res.status_code == 200
+    body = ask_res.json()
+    assert body["action"]["type"] == "add_todo"
+    created = body["todo"]
+    assert created["title"] == "牙科检查"
+    assert created["due_date"] == "17 Jan 2027"
+    assert created["where"] == "南阳得名理工诊所"
+    assert created["frequency"] == "One-time"
+    assert created["tags"] == ["Dental"]
+
+    # Switching back to English, Malay, or Tamil translates known fields AND venue offline even without Gemini
+    en_offline = client.post("/api/language", json={"language": "en"})
+    assert en_offline.status_code == 200
+    offline_todos = en_offline.json()["todos"]
+    matched_offline = next(t for t in offline_todos if t["id"] == created["id"])
+    assert matched_offline["title"] == "Dental check-up"
+    assert matched_offline["where"] == "Nanyang Deming Polytechnic Clinic"
+    assert matched_offline["due_date"] == "17 Jan 2027"
+    assert matched_offline["frequency"] == "One-time"
+    assert matched_offline["tags"] == ["Dental"]
+
+    ms_offline = client.post("/api/language", json={"language": "ms"})
+    assert ms_offline.status_code == 200
+    matched_ms = next(t for t in ms_offline.json()["todos"] if t["id"] == created["id"])
+    assert matched_ms["title"] == "Pemeriksaan pergigian"
+    assert matched_ms["where"] == "Klinik Nanyang Deming Politeknik"
+
+    ta_offline = client.post("/api/language", json={"language": "ta"})
+    assert ta_offline.status_code == 200
+    matched_ta = next(t for t in ta_offline.json()["todos"] if t["id"] == created["id"])
+    assert matched_ta["title"] == "பல் பரிசோதனை"
+    assert matched_ta["where"] == "நன்யாங் தெமிங் பாலிடெக்னிக் கிளினிக்"
+
+    # With Gemini available, custom clinic/location names also translate cleanly into English
+    app.assistant._TODO_TRANSLATION_CACHE.clear()
+
+    class FakeModels:
+        def generate_content(self, *, model: str, contents: str):
+            return SimpleNamespace(
+                text=json.dumps(
+                    [{"id": created["id"], "where": "Nanyang Polytechnic Clinic"}],
+                    ensure_ascii=False,
+                )
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FakeModels()))
+    en_ai = client.post("/api/language", json={"language": "en"})
+    assert en_ai.status_code == 200
+    matched_ai = next(t for t in en_ai.json()["todos"] if t["id"] == created["id"])
+    assert matched_ai["title"] == "Dental check-up"
+    assert matched_ai["where"] == "Nanyang Polytechnic Clinic"
+
+    # Switching back to Chinese preserves the original Chinese wording
+    zh_back = client.post("/api/language", json={"language": "zh"})
+    assert zh_back.status_code == 200
+    matched_zh = next(t for t in zh_back.json()["todos"] if t["id"] == created["id"])
+    assert matched_zh["title"] == "牙科检查"
+    assert matched_zh["where"] == "南阳得名理工诊所"
+    assert matched_zh["frequency"] == "一次性"
+    assert matched_zh["tags"] == ["牙科"]
+
+
+def test_conversational_phrasing_intent_and_gemini_nlu(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from datetime import date
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    client = _client(tmp_path)
+
+    # 1. Offline conversational phrasing with fillers, month-first date, 2.30pm, and "from <hospital>"
+    blood_res = client.post(
+        "/api/ask",
+        json={
+            "question": "Oh, by the way I need to get a blood test from Tan Tock Seng Hospital on March 5th 2027 at 2.30pm",
+            "language": "en",
+        },
+    )
+    assert blood_res.status_code == 200
+    assert blood_res.json()["action"]["type"] == "add_todo"
+    blood_todo = blood_res.json()["todo"]
+    assert blood_todo["title"] == "Get a blood test"
+    assert blood_todo["where"] == "Tan Tock Seng Hospital"
+    assert blood_todo["due_date"] == "5 Mar 2027, 2:30 PM"
+    assert blood_todo["tags"] == ["Health"]
+
+    # 2. Indirect recurring bill reminder with "via <channel>"
+    bill_res = client.post(
+        "/api/ask",
+        json={"question": "Don't forget to pay my water bill via AXS every month", "language": "en"},
+    )
+    assert bill_res.status_code == 200
+    assert bill_res.json()["action"]["type"] == "add_todo"
+    bill_todo = bill_res.json()["todo"]
+    assert bill_todo["title"] == "Pay my water bill"
+    assert bill_todo["where"] == "AXS"
+    assert bill_todo["frequency"] == "Monthly"
+    assert bill_todo["tags"] == ["Bill"]
+
+    # 3. Conversational Chinese with filler, Chinese numerals, hospital, and trailing request
+    zh_conv = app.assistant._extract_todo_fields(
+        "对了，下个月五号我要去陈笃生医院抽血，顺便记一下",
+        language="zh",
+        ref_date=date(2026, 12, 8),
+    )
+    assert zh_conv["title"] == "抽血"
+    assert zh_conv["where"] == "陈笃生医院"
+    assert zh_conv["due_date"] == "5 Jan 2027"
+    assert zh_conv["tags"] == ["Health"]
+
+    # 4. Genuine questions about existing appointments MUST stay Q&A (not create a todo)
+    for question in ("When is my dental appointment?", "我的牙科检查是什么时候？"):
+        qa_res = client.post("/api/ask", json={"question": question})
+        assert qa_res.status_code == 200
+        assert qa_res.json().get("action") is None
+
+    # 5. When Gemini is configured, answer_question delegates conversational parsing to Gemini FIRST
+    class FakeModels:
+        def generate_content(self, *, model: str, contents: str):
+            return SimpleNamespace(
+                text=json.dumps(
+                    {
+                        "heading": "Added your eye screening, Uncle Teo",
+                        "items": [{"lead": "Saved", "text": "Eye scan at SNEC on 14 Feb 2027."}],
+                        "spoken_summary": "I've added your eye scan at SNEC for 14 Feb 2027.",
+                        "action": {
+                            "type": "add_todo",
+                            "route": "todos",
+                            "todo": {
+                                "title": "Eye scan",
+                                "due_date": "2027-02-14",
+                                "where": "SNEC",
+                                "frequency": "One-time",
+                                "tags": ["Health"],
+                            },
+                        },
+                    }
+                )
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FakeModels()))
+    gemini_res = client.post(
+        "/api/ask",
+        json={"question": "Actually my daughter wants me to have my eyes checked at SNEC on Valentine's Day 2027"},
+    )
+    assert gemini_res.status_code == 200
+    assert gemini_res.json()["source"] == "gemini"
+    assert gemini_res.json()["action"]["type"] == "add_todo"
+    assert gemini_res.json()["todo"]["title"] == "Eye scan"
+    assert gemini_res.json()["todo"]["due_date"] == "14 Feb 2027"
+    assert gemini_res.json()["todo"]["where"] == "SNEC"
+
+
+def test_dialects_universal_task_adaptation_and_switch_translation(tmp_path: Path, monkeypatch) -> None:
+    from datetime import datetime, timedelta
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    app.assistant._TODO_TRANSLATION_CACHE.clear()
+    client = _client(tmp_path)
+    expected_tomorrow = (datetime.now().date() + timedelta(days=1)).strftime("%d %b %Y").lstrip("0")
+
+    # 1. Cantonese & Hokkien dialect inputs adapt offline into clean structured To-Dos
+    client.post("/api/language", json={"language": "zh"})
+    cantonese_res = client.post(
+        "/api/ask",
+        json={"question": "幫我記低聽日朝早九點半去大巴窯綜合診療所睇牙醫", "language": "zh"},
+    )
+    assert cantonese_res.status_code == 200
+    assert cantonese_res.json()["action"]["type"] == "add_todo"
+    c_todo = cantonese_res.json()["todo"]
+    assert c_todo["title"] == "看牙医"
+    assert c_todo["where"] == "大巴窑综合诊疗所"
+    assert c_todo["due_date"] == f"{expected_tomorrow}, 9:30 AM"
+
+    # Non-medical daily Chinese prompt also adds and translates across en/ms/ta/zh
+    walk_res = client.post(
+        "/api/ask",
+        json={"question": "明天去公园散步，顺便记一下", "language": "zh"},
+    )
+    assert walk_res.status_code == 200
+    assert walk_res.json()["action"]["type"] == "add_todo"
+    w_todo = walk_res.json()["todo"]
+    assert w_todo["title"] == "公园散步"
+    assert w_todo["due_date"] == expected_tomorrow
+
+    # Romanized Hokkien/Singlish phrase adapts offline too
+    hokkien_parsed = app.assistant.parse_todo_text("mia zai jiah ioh at Nanyang Polyclinic", language="en")
+    assert hokkien_parsed["title"] == "Take medicine" or "medicine" in hokkien_parsed["title"].lower()
+    assert hokkien_parsed["where"] == "Nanyang Polyclinic"
+
+    # Switching across English, Malay, Tamil, and back to Chinese translates BOTH tasks cleanly
+    en_todos = client.post("/api/language", json={"language": "en"}).json()["todos"]
+    assert next(t for t in en_todos if t["id"] == c_todo["id"])["title"] == "Dental appointment"
+    assert next(t for t in en_todos if t["id"] == c_todo["id"])["where"] == "Toa Payoh Polyclinic"
+    assert next(t for t in en_todos if t["id"] == w_todo["id"])["title"] == "Walk in the park"
+
+    ms_todos = client.post("/api/language", json={"language": "ms"}).json()["todos"]
+    assert next(t for t in ms_todos if t["id"] == w_todo["id"])["title"] == "Berjalan di taman"
+
+    ta_todos = client.post("/api/language", json={"language": "ta"}).json()["todos"]
+    assert next(t for t in ta_todos if t["id"] == w_todo["id"])["title"] == "பூங்காவில் நடைபயிற்சி"
+
+    zh_todos = client.post("/api/language", json={"language": "zh"}).json()["todos"]
+    assert next(t for t in zh_todos if t["id"] == c_todo["id"])["title"] == "看牙医"
+
+    # Offline arbitrary Chinese activity & seeded check-up titles also translate across all 4 languages
+    for sample_title in ("编织活动", "陪孙子喝咖啡"):
+        add_r = client.post(
+            "/api/todos",
+            json={"title": sample_title, "due_date": "15 Dec 2026", "where": "社区中心", "language": "zh"},
+        )
+        assert add_r.status_code == 201
+        tid = add_r.json()["todo"]["id"]
+
+        en_list = client.post("/api/language", json={"language": "en"}).json()["todos"]
+        ms_list = client.post("/api/language", json={"language": "ms"}).json()["todos"]
+        ta_list = client.post("/api/language", json={"language": "ta"}).json()["todos"]
+
+        en_item = next(t for t in en_list if t["id"] == tid)
+        ms_item = next(t for t in ms_list if t["id"] == tid)
+        ta_item = next(t for t in ta_list if t["id"] == tid)
+
+        # Zero untranslated CJK characters remain in task name or venue when switched to en/ms/ta
+        import re as _re
+        for loc in (en_item, ms_item, ta_item):
+            assert not _re.search(r"[\u4e00-\u9fff]", loc["title"]), f"CJK left in title: {loc['title']}"
+            assert not _re.search(r"[\u4e00-\u9fff]", loc["where"]), f"CJK left in where: {loc['where']}"
+
+        assert en_item["where"] == "Community Centre"
+        if sample_title == "编织活动":
+            assert en_item["title"] == "Knitting activity"
+            assert ms_item["title"] == "Aktiviti mengait"
+            assert ta_item["title"] == "பின்னல் செயல்பாடு"
+
+        # Seeded/fasting check-up phrase translates into Chinese cleanly too
+        assert app.assistant.tr_todo_text("Fasting blood test & 3 highs check-up", "zh") == "空腹抽血与“三高”体检"
+
+    # 2. transcribe_audio prompt explicitly covers Cantonese, Hokkien, Teochew, Hakka dialects
+    seen_prompts: list[str] = []
+
+    class FakeModels:
+        def generate_content(self, *, model: str, contents: list[object]):
+            seen_prompts.append(str(contents[0]))
+            return SimpleNamespace(text="明天早上九点半去大巴窑综合诊疗所看医生")
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FakeModels()))
+    tr_res = client.post(
+        "/api/transcribe-voice",
+        files={"audio": ("hokkien.webm", b"audio bytes", "audio/webm")},
+        data={"language": "auto"},
+    )
+    assert tr_res.status_code == 200
+    assert "Cantonese" in seen_prompts[0]
+    assert "Hokkien" in seen_prompts[0]
+    assert "Teochew" in seen_prompts[0]
+    assert "Hakka" in seen_prompts[0]
+
+
+def test_unclear_or_nonsense_prompt_asks_to_repeat(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    client = _client(tmp_path)
+
+    for unclear_input in (
+        "",
+        "   ",
+        "...",
+        "uh hmm",
+        "asdfghjkl",
+        "purple elephant microwave toaster",
+        "this makes no sense",
+        "check the purple shoe",
+        "what do you call that thing",
+    ):
+        res = client.post("/api/ask", json={"question": unclear_input, "language": "en"})
+        assert res.status_code == 200
+        body = res.json()
+        assert body.get("needs_repeat") is True
+        assert body.get("action") is None
+        assert body.get("ranked_benefits") == []
+        assert "repeat" in body["heading"].lower()
+        assert "repeat" in body["spoken_summary"].lower()
+
+    # Localized repeat requests across zh, ms, ta
+    zh_rep = client.post("/api/ask", json={"question": "嗯嗯啊", "language": "zh"}).json()
+    assert zh_rep.get("needs_repeat") is True
+    assert "再说一次" in zh_rep["heading"]
+
+    zh_weather_chat = client.post("/api/ask", json={"question": "今天天气看起来怎么样", "language": "zh"}).json()
+    assert zh_weather_chat.get("needs_repeat") is True
+    assert zh_weather_chat.get("action") is None
+
+    ms_rep = client.post("/api/ask", json={"question": "blah blah", "language": "ms"}).json()
+    assert ms_rep.get("needs_repeat") is True
+    assert "ulang" in ms_rep["heading"].lower()
+
+    ta_rep = client.post("/api/ask", json={"question": "???", "language": "ta"}).json()
+    assert ta_rep.get("needs_repeat") is True
+    assert "மீண்டும்" in ta_rep["heading"]
+
+    # Smart-parse todo also rejects noise cleanly instead of adding gibberish as a task
+    bad_todo = client.post("/api/todos", json={"title": "asdfghjkl", "smart_parse": True, "language": "en"})
+    assert bad_todo.status_code == 400
+    assert "repeat" in bad_todo.json()["error"].lower()
+
+    # Gemini returning needs_repeat=true preserves repeat card without unrelated benefits
+    class FakeModels:
+        def generate_content(self, *, model: str, contents: str):
+            return SimpleNamespace(
+                text=json.dumps(
+                    {
+                        "heading": "Sorry, could you repeat that, Uncle Teo?",
+                        "items": [{"lead": "Unclear message", "text": "Please say that again slowly."}],
+                        "spoken_summary": "Sorry Uncle Teo, could you repeat that?",
+                        "needs_repeat": True,
+                        "action": None,
+                    }
+                )
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FakeModels()))
+    g_rep = client.post("/api/ask", json={"question": "flibble wibble zorp"})
+    assert g_rep.status_code == 200
+    assert g_rep.json().get("needs_repeat") is True
+    assert g_rep.json().get("ranked_benefits") == []
+    assert "repeat" in g_rep.json()["heading"].lower()
+
+
+def test_milestone_1_client_server_auth_sync_and_error_handling(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    js_text = client.get("/static/js/app.js").text
+    assert "serverLoggedIn === false" in js_text
+    assert "saveLoginState(false)" in js_text
+    assert "logout_error_toast" in js_text
+    assert "profile_update_error" in js_text
+
+    gitignore_text = (Path(__file__).resolve().parent.parent / ".gitignore").read_text(encoding="utf-8")
+    assert "data/store.json" in gitignore_text
+
+
+def test_milestone_1_dynamic_profile_benefits_and_offline_assistant(tmp_path: Path) -> None:
+    from datetime import date
+
+    from app.benefits import evaluate_benefits
+
+    client = _client(tmp_path)
+
+    # Sign in as Auntie Mei Ling (age 68, Merdeka Generation, 3-room flat, Ang Mo Kio Polyclinic)
+    login_res = client.post("/api/auth/singpass", json={"persona_id": "tan"})
+    assert login_res.status_code == 200
+    assert login_res.json()["profile"]["preferred_clinic"] == "Ang Mo Kio Polyclinic"
+
+    qa_ben = client.post("/api/ask", json={"question": "What benefits can I get?", "language": "en"})
+    assert qa_ben.status_code == 200
+    ben_body = qa_ben.json()
+    joined_ben = " ".join(f"{it['lead']} {it['text']}" for it in ben_body["items"])
+    assert "Merdeka Generation" in joined_ben
+    assert "Pioneer" not in joined_ben
+
+    qa_doc = client.post("/api/ask", json={"question": "When is my doctor appointment?", "language": "en"})
+    assert qa_doc.status_code == 200
+    doc_text = " ".join(f"{it['lead']} {it['text']}" for it in qa_doc.json()["items"])
+    assert "Merdeka Generation" in doc_text
+    assert "Pioneer Generation" not in doc_text
+
+    # Update profile to younger senior in private/5-room flat (< 65 yrs -> no $500/mo payout yet, GST $250)
+    upd = client.put(
+        "/api/profile",
+        json={
+            "age": 60,
+            "tier": "Majulah",
+            "home": "5-room flat",
+            "preferred_clinic": "Jurong Polyclinic",
+        },
+    )
+    assert upd.status_code == 200
+    young_ben = client.post("/api/ask", json={"question": "What benefits can I get?", "language": "en"}).json()
+    young_text = " ".join(f"{it['lead']} {it['text']}" for it in young_ben["items"])
+    assert "CHAS Green / Orange" in young_text
+    assert "Available from age 65" in young_text
+    assert "$500" not in young_text
+    assert "$250" in young_text
+
+    # Future reference date + custom clinic parameterizes Healthier SG & annual payout dates dynamically
+    future_eval = evaluate_benefits(
+        {"age": 60, "tier": "Majulah", "home": "5-room flat", "preferred_clinic": "Jurong Polyclinic"},
+        ref_date=date(2028, 3, 1),
+    )
+    healthier = next(c for c in future_eval["categories"]["medihealth"] if c["id"] == "healthier-sg")
+    assert healthier["suggested_todo"]["where"] == "Jurong Polyclinic"
+    assert "2028" in healthier["suggested_todo"]["due_date"]
+    chas_card = future_eval["categories"]["chas"][0]
+    assert chas_card["date_value"] == "31 Dec 2029"
+
+
+def test_milestone_1_repository_isolation_and_singpass_oidc(monkeypatch, tmp_path: Path) -> None:
+    import app.auth
+
+    db_file = tmp_path / "ganma_multi.db"
+    db_url = f"sqlite:///{db_file.as_posix()}"
+
+    monkeypatch.setenv("SINGPASS_CLIENT_ID", "ganma-test-client")
+    monkeypatch.setenv("SINGPASS_REDIRECT_URI", "https://ganma.example.com/api/auth/singpass/callback")
+    monkeypatch.setenv("SINGPASS_ISSUER", "https://stg-id.singpass.gov.sg")
+    monkeypatch.setenv("SINGPASS_DEMO_MODE", "true")
+
+    app_instance = create_app(database_url=db_url)
+    client_a = TestClient(app_instance)
+    client_b = TestClient(app_instance)
+
+    # Auth config endpoint reflects configured OIDC + demo mode
+    cfg = client_a.get("/api/auth/config").json()
+    assert cfg == {"demo_mode": True, "oidc_configured": True}
+
+    # Start OIDC PKCE login for Client A
+    start_res = client_a.get("/api/auth/singpass/login?format=json")
+    assert start_res.status_code == 200
+    auth_url = start_res.json()["authorize_url"]
+    state_val = start_res.json()["state"]
+    assert "code_challenge=" in auth_url
+    assert "code_challenge_method=S256" in auth_url
+
+    def fake_complete_login(self, code: str, code_verifier: str):
+        assert code == "auth-code-123"
+        assert len(code_verifier) >= 20
+        return app.auth.normalize_myinfo_claims(
+            {
+                "sub": "u-pioneer-888",
+                "uinfin": "S1948888Z",
+                "name": "LIM AH KOW",
+                "dob": "1948-04-12",
+                "sex": "M",
+                "housingtype": "3-room flat",
+            }
+        )
+
+    monkeypatch.setattr(app.auth.SingpassOIDCClient, "complete_login", fake_complete_login)
+    cb_res = client_a.get(f"/api/auth/singpass/callback?code=auth-code-123&state={state_val}&format=json")
+    assert cb_res.status_code == 200
+    cb_data = cb_res.json()
+    assert cb_data["auth"]["logged_in"] is True
+    assert cb_data["auth"]["method"] == "singpass_oidc"
+    assert cb_data["auth"]["nric_masked"] == "SXXXX888Z"
+    assert cb_data["profile"]["tier"] == "Pioneer Generation"
+
+    # Multi-user isolation: Client A adds a todo; Client B's persistent state in SQLite stays isolated
+    client_a.post("/api/todos", json={"title": "Private OIDC User Task"})
+    a_titles = [t["title"] for t in client_a.get("/api/state").json()["todos"]]
+    b_titles = [t["title"] for t in client_b.get("/api/state").json()["todos"]]
+    assert "Private OIDC User Task" in a_titles
+    assert "Private OIDC User Task" not in b_titles
+
+    # Disabling SINGPASS_DEMO_MODE locks out demo login endpoint
+    monkeypatch.setenv("SINGPASS_DEMO_MODE", "false")
+    blocked = client_b.post("/api/auth/singpass", json={"persona_id": "teo"})
+    assert blocked.status_code == 403

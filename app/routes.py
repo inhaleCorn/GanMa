@@ -10,7 +10,7 @@ from typing import Any
 
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse
+from starlette.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
@@ -23,6 +23,16 @@ from app.assistant import (
     parse_todo_text,
     transcribe_audio,
     translate_letter_payload,
+    translate_todos_payload,
+)
+from app.auth import (
+    OIDC_TX_COOKIE_NAME,
+    SESSION_COOKIE_NAME,
+    SingpassOIDCClient,
+    get_auth_config,
+    is_demo_mode,
+    sign_token,
+    verify_token,
 )
 from app.benefits import evaluate_benefits
 from app.i18n import localize_hotlines, localize_sample_list, normalize_lang
@@ -46,20 +56,29 @@ SUPPORTED_AUDIO_MIME_TYPES = {
 }
 
 
-def create_app(store_path: Path | str | None = None) -> Starlette:
+def create_app(store_path: Path | str | None = None, database_url: str | None = None) -> Starlette:
     """Create and configure the Starlette ASGI app."""
-    store = Store(path=store_path)
+    store = Store(path=store_path, database_url=database_url)
+
+    def _current_user_id(request: Request) -> str:
+        session_claims = verify_token(request.cookies.get(SESSION_COOKIE_NAME))
+        if session_claims and isinstance(session_claims.get("uid"), str) and session_claims["uid"].strip():
+            return session_claims["uid"].strip()
+        return "default"
 
     def _localized_state(state: dict[str, Any]) -> dict[str, Any]:
         lang = state.get("language", "en")
         state["evaluated_benefits"] = evaluate_benefits(state.get("profile", {}), language=lang)
         state["hotlines"] = localize_hotlines(state.get("hotlines", {}), language=lang)
         state["sample_letters"] = localize_sample_list(SAMPLE_LETTERS, language=lang)
+        state["todos"] = translate_todos_payload(state.get("todos", []), language=lang)
         state["voice_auto_detect"] = bool(os.getenv("GEMINI_API_KEY", "").strip())
+        state["auth_config"] = get_auth_config()
         return state
 
     async def index(request: Request):
-        state = _localized_state(store.get_state())
+        user_id = _current_user_id(request)
+        state = _localized_state(store.get_state(user_id=user_id))
         return templates.TemplateResponse(
             request,
             "index.html",
@@ -77,27 +96,88 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
         )
 
     async def get_state(request: Request) -> JSONResponse:
-        return JSONResponse(_localized_state(store.get_state()))
+        return JSONResponse(_localized_state(store.get_state(user_id=_current_user_id(request))))
+
+    async def auth_config(request: Request) -> JSONResponse:
+        return JSONResponse(get_auth_config())
+
+    async def singpass_oidc_login(request: Request):
+        oidc = SingpassOIDCClient()
+        if not oidc.config.is_configured:
+            return JSONResponse(
+                {"error": "Singpass OIDC is not configured on this server.", "demo_mode": is_demo_mode()},
+                status_code=501,
+            )
+        state_val = os.urandom(16).hex()
+        nonce_val = os.urandom(16).hex()
+        verifier, challenge = oidc.generate_pkce_pair()
+        authorize_url = oidc.build_authorize_url(state_val, nonce_val, challenge)
+        tx_token = sign_token({"state": state_val, "nonce": nonce_val, "verifier": verifier}, max_age_seconds=600)
+        if request.query_params.get("format") == "json":
+            resp: JSONResponse | RedirectResponse = JSONResponse({"authorize_url": authorize_url, "state": state_val})
+        else:
+            resp = RedirectResponse(url=authorize_url, status_code=302)
+        resp.set_cookie(OIDC_TX_COOKIE_NAME, tx_token, httponly=True, samesite="lax", max_age=600, path="/")
+        return resp
+
+    async def singpass_oidc_callback(request: Request):
+        err = request.query_params.get("error")
+        if err:
+            return JSONResponse({"error": f"Singpass authentication error: {err}"}, status_code=400)
+        code = (request.query_params.get("code") or "").strip()
+        state_param = (request.query_params.get("state") or "").strip()
+        tx_claims = verify_token(request.cookies.get(OIDC_TX_COOKIE_NAME))
+        if not code or not state_param or not tx_claims or tx_claims.get("state") != state_param:
+            return JSONResponse({"error": "Invalid or expired Singpass login state."}, status_code=400)
+
+        oidc = SingpassOIDCClient()
+        if not oidc.config.is_configured:
+            return JSONResponse({"error": "Singpass OIDC is not configured."}, status_code=501)
+        try:
+            user_id, profile_data, nric_masked = oidc.complete_login(code, str(tx_claims.get("verifier") or ""))
+        except Exception:
+            logger.exception("Singpass OIDC token/MyInfo exchange failed.")
+            return JSONResponse({"error": "Could not verify Singpass identity."}, status_code=502)
+
+        localized = _localized_state(
+            store.singpass_oidc_login(profile_data=profile_data, nric_masked=nric_masked, user_id=user_id)
+        )
+        session_token = sign_token({"uid": user_id})
+        if request.query_params.get("format") == "json":
+            resp: JSONResponse | RedirectResponse = JSONResponse(localized)
+        else:
+            resp = RedirectResponse(url="/#home", status_code=302)
+        resp.delete_cookie(OIDC_TX_COOKIE_NAME, path="/")
+        resp.set_cookie(SESSION_COOKIE_NAME, session_token, httponly=True, samesite="lax", max_age=86400 * 7, path="/")
+        return resp
 
     async def singpass_login(request: Request) -> JSONResponse:
+        if not is_demo_mode():
+            return JSONResponse({"error": "Demo persona login is disabled; use Singpass OIDC login."}, status_code=403)
         body = await _read_json(request)
         persona_id = str(body.get("persona_id", "teo"))
-        state = _localized_state(store.singpass_login(persona_id=persona_id))
-        return JSONResponse(state)
+        user_id = _current_user_id(request)
+        state = _localized_state(store.singpass_login(persona_id=persona_id, user_id=user_id))
+        resp = JSONResponse(state)
+        resp.set_cookie(SESSION_COOKIE_NAME, sign_token({"uid": user_id}), httponly=True, samesite="lax", max_age=86400 * 7, path="/")
+        return resp
 
     async def singpass_logout(request: Request) -> JSONResponse:
-        state = _localized_state(store.logout())
-        return JSONResponse(state)
+        user_id = _current_user_id(request)
+        state = _localized_state(store.logout(user_id=user_id))
+        resp = JSONResponse(state)
+        resp.delete_cookie(SESSION_COOKIE_NAME, path="/")
+        return resp
 
     async def get_benefits(request: Request) -> JSONResponse:
-        state = store.get_state()
+        state = store.get_state(user_id=_current_user_id(request))
         lang = request.query_params.get("language") or state.get("language", "en")
         return JSONResponse(evaluate_benefits(state.get("profile", {}), language=lang))
 
     async def set_language(request: Request) -> JSONResponse:
         body = await _read_json(request)
         lang = str(body.get("language", "en"))
-        data = store.set_language(lang)
+        data = store.set_language(lang, user_id=_current_user_id(request))
         localized = _localized_state(data)
         return JSONResponse(
             {
@@ -105,13 +185,15 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
                 "evaluated_benefits": localized["evaluated_benefits"],
                 "hotlines": localized["hotlines"],
                 "sample_letters": localized["sample_letters"],
+                "todos": localized["todos"],
             }
         )
 
     async def update_profile(request: Request) -> JSONResponse:
         body = await _read_json(request)
-        updated = store.update_profile(body)
-        lang = store.get_state().get("language", "en")
+        user_id = _current_user_id(request)
+        updated = store.update_profile(body, user_id=user_id)
+        lang = store.get_state(user_id=user_id).get("language", "en")
         return JSONResponse({"profile": updated, "evaluated_benefits": evaluate_benefits(updated, language=lang)})
 
     async def add_todo(request: Request) -> JSONResponse:
@@ -122,8 +204,12 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
         frequency = str(body.get("frequency", "One-time"))
         tags = body.get("tags") if isinstance(body.get("tags"), list) else []
 
+        user_id = _current_user_id(request)
         if body.get("smart_parse") and raw_title.strip():
-            lang = str(body.get("language") or store.get_state().get("language", "en"))
+            lang = str(body.get("language") or store.get_state(user_id=user_id).get("language", "en"))
+            from app.assistant import _is_unclear_prompt
+            if _is_unclear_prompt(raw_title):
+                return JSONResponse({"error": "Sorry, can you repeat that? I didn't catch what task to add."}, status_code=400)
             parsed = parse_todo_text(raw_title, language=lang)
             raw_title = parsed["title"]
             if not body.get("due_customized") and parsed["due_date"] not in {"Soon", "近期", "Tidak lama lagi", "விரைவில்"}:
@@ -142,36 +228,45 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
                 where=where,
                 frequency=frequency,
                 tags=tags,
+                user_id=user_id,
             )
         except ValueError as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
-        return JSONResponse({"todo": item, "todos": store.get_state()["todos"]}, status_code=201)
+        state = store.get_state(user_id=user_id)
+        return JSONResponse({"todo": item, "todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))}, status_code=201)
 
     async def toggle_todo_done(request: Request) -> JSONResponse:
+        user_id = _current_user_id(request)
         todo_id = request.path_params["todo_id"]
-        item = store.toggle_todo_done(todo_id)
+        item = store.toggle_todo_done(todo_id, user_id=user_id)
         if item is None:
             return JSONResponse({"error": "To-do not found"}, status_code=404)
-        return JSONResponse({"todo": item, "todos": store.get_state()["todos"]})
+        state = store.get_state(user_id=user_id)
+        return JSONResponse({"todo": item, "todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))})
 
     async def toggle_todo_remind(request: Request) -> JSONResponse:
+        user_id = _current_user_id(request)
         todo_id = request.path_params["todo_id"]
         body = await _read_json(request)
         remind_at = body.get("remind_at") if isinstance(body.get("remind_at"), str) else None
-        item = store.toggle_todo_remind(todo_id, remind_at=remind_at)
+        item = store.toggle_todo_remind(todo_id, remind_at=remind_at, user_id=user_id)
         if item is None:
             return JSONResponse({"error": "To-do not found"}, status_code=404)
-        return JSONResponse({"todo": item, "todos": store.get_state()["todos"]})
+        state = store.get_state(user_id=user_id)
+        return JSONResponse({"todo": item, "todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))})
 
     async def delete_todo(request: Request) -> JSONResponse:
+        user_id = _current_user_id(request)
         todo_id = request.path_params["todo_id"]
-        if not store.delete_todo(todo_id):
+        if not store.delete_todo(todo_id, user_id=user_id):
             return JSONResponse({"error": "To-do not found"}, status_code=404)
-        return JSONResponse({"todos": store.get_state()["todos"]})
+        state = store.get_state(user_id=user_id)
+        return JSONResponse({"todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))})
 
     async def ask(request: Request) -> JSONResponse:
         body = await _read_json(request)
-        state = store.get_state()
+        user_id = _current_user_id(request)
+        state = store.get_state(user_id=user_id)
         question = str(body.get("question", "")).strip()
         language = str(body.get("language") or state.get("language", "en"))
         letter_context = body.get("letter_context") if isinstance(body.get("letter_context"), dict) else None
@@ -194,10 +289,12 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
                     where=str(todo_spec.get("where") or "To confirm"),
                     frequency=str(todo_spec.get("frequency") or "One-time"),
                     tags=todo_spec.get("tags") if isinstance(todo_spec.get("tags"), list) else [],
+                    user_id=user_id,
                 )
                 action["todo"] = item
                 result["todo"] = item
-                result["todos"] = store.get_state()["todos"]
+                latest = store.get_state(user_id=user_id)
+                result["todos"] = translate_todos_payload(latest["todos"], language=latest.get("language", "en"))
         return JSONResponse(result)
 
     async def transcribe_voice(request: Request) -> JSONResponse:
@@ -286,7 +383,10 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
         Route("/", index, methods=["GET"]),
         Route("/sw.js", service_worker, methods=["GET"]),
         Route("/api/state", get_state, methods=["GET"]),
+        Route("/api/auth/config", auth_config, methods=["GET"]),
         Route("/api/auth/singpass", singpass_login, methods=["POST"]),
+        Route("/api/auth/singpass/login", singpass_oidc_login, methods=["GET"]),
+        Route("/api/auth/singpass/callback", singpass_oidc_callback, methods=["GET"]),
         Route("/api/auth/logout", singpass_logout, methods=["POST"]),
         Route("/api/benefits", get_benefits, methods=["GET"]),
         Route("/api/language", set_language, methods=["POST"]),

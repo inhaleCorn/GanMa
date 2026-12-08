@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#d83879" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="GanMa?!" />
-  <title>GanMa?! — Singapore Senior AI Co-Pilot</title>
+  <title>GanMa?!</title>
   <link rel="manifest" href="/static/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg" />
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
@@ -21,7 +22,12 @@
     <img class="floral-decoration backdrop-floral backdrop-floral-left" src="/static/assets/florals/peranakan-floral-left.png" alt="" aria-hidden="true" />
     <img class="floral-decoration backdrop-floral backdrop-floral-right" src="/static/assets/florals/peranakan-floral-right.png" alt="" aria-hidden="true" />
 
-    <div class="phone-shell" id="appShell">
+    <div
+      class="phone-shell"
+      id="appShell"
+      data-initial-state="{{ initial_state }}"
+      data-sample-letters="{{ sample_letters }}"
+    >
       <main class="screen-scroll" id="screenScroll">
         <!-- Screens are rendered dynamically by app.js for crisp transitions -->
         <div id="screenContainer"></div>
@@ -69,7 +75,7 @@
       </nav>
 
       <!-- Modal / Bottom Sheet Overlay -->
-      <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+      <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="modal-sheet" id="modalContent"></div>
       </div>
 
@@ -78,10 +84,6 @@
     </div>
   </div>
 
-  <script>
-    window.__INITIAL_STATE__ = {{ initial_state | safe }};
-    window.__SAMPLE_LETTERS__ = {{ sample_letters | safe }};
-  </script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

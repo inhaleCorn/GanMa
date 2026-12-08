@@ -164,6 +164,7 @@ const I18N = {
     profile_benefits_total: "About {amount} cash this year",
     switch_sign_out: "Switch account / Sign out of Singpass",
     signed_out_toast: "Signed out of Singpass",
+    logout_error_toast: "Could not sign out right now. Please try again.",
     edit_profile_title: "Update my details",
     field_full_name: "Full Name",
     field_call_you: "What should GanMa call you?",
@@ -177,11 +178,13 @@ const I18N = {
     field_health: "Health conditions (comma separated)",
     save: "Save",
     profile_updated_toast: "Profile updated!",
+    profile_update_error: "Could not update profile. Please try again.",
     you_asked: "You asked",
     top_benefits_ranked: "Top Benefits Ranked for You",
     useful_contacts: "Useful Contacts (Tap to Call)",
     eligible_short: "Eligible",
     ask_another: "Ask another question",
+    ask_repeat_btn: "Repeat what I said",
     type_placeholder: "Or type your question...",
     thinking_toast: "GanMa is thinking...",
     could_not_reach: "Could not reach GanMa right now.",
@@ -194,7 +197,7 @@ const I18N = {
     voice_ask_placeholder: "e.g. What benefits can I get?",
     voice_record_audio: "Record voice",
     voice_stop_audio: "Stop and transcribe",
-    voice_record_notice: "Optional: record up to 30 seconds. Audio is sent to Google Gemini when you tap Stop (or at 30 seconds). Avoid private details.",
+    voice_record_notice: "Tap the mic or Stop when you have finished speaking.",
     voice_recording: "Recording. Tap stop when you have finished speaking.",
     voice_transcribing: "Transcribing your recording...",
     voice_transcript_ready: "Transcript added below. Please check it before sending.",
@@ -206,7 +209,7 @@ const I18N = {
     voice_tomorrow: "Tomorrow",
     voice_add_todo: "Add To-Do",
     voice_ask_ganma: "Ask GanMa",
-    voice_no_speech: "Didn't catch that. Tap the pink mic to try again, tap Record voice, or type below.",
+    voice_no_speech: "Can you repeat that? I didn't catch what you said. Tap the pink mic to try again or type below.",
     voice_mic_error: "Safari couldn't start live dictation. Tap Record voice below to allow microphone access, or use your keyboard mic.",
     voice_unsupported: "Voice playback is not supported in this browser.",
     scan_sub: "Lay the letter flat. Hold your phone above it.",
@@ -413,6 +416,7 @@ const I18N = {
     profile_benefits_total: "今年约 {amount} 现金",
     switch_sign_out: "切换账户 / 退出 Singpass",
     signed_out_toast: "已退出 Singpass",
+    logout_error_toast: "暂时无法退出登录，请重试。",
     edit_profile_title: "更新我的资料",
     field_full_name: "姓名",
     field_call_you: "希望 GanMa 怎么称呼您？",
@@ -426,11 +430,13 @@ const I18N = {
     field_health: "健康状况（用逗号分隔）",
     save: "保存",
     profile_updated_toast: "资料已更新！",
+    profile_update_error: "无法更新个人资料，请重试。",
     you_asked: "您问了",
     top_benefits_ranked: "为您优先推荐的福利",
     useful_contacts: "常用求助电话（点击拨打）",
     eligible_short: "符合资格",
     ask_another: "再问一个问题",
+    ask_repeat_btn: "再说一次",
     type_placeholder: "或者输入您的问题...",
     thinking_toast: "GanMa 正在思考...",
     could_not_reach: "暂时无法连接 GanMa。",
@@ -443,7 +449,7 @@ const I18N = {
     voice_ask_placeholder: "例如：我可以领取哪些福利？",
     voice_record_audio: "录制语音",
     voice_stop_audio: "停止并转录",
-    voice_record_notice: "可选：最多录音30秒。点按停止时（或达到30秒时），录音会发送给 Google Gemini 转录。请勿录制私人资料。",
+    voice_record_notice: "说完后请点击麦克风或停止按钮。",
     voice_recording: "正在录音。说完后请点按停止。",
     voice_transcribing: "正在转录录音……",
     voice_transcript_ready: "转录内容已填入下方。发送前请先检查。",
@@ -455,7 +461,7 @@ const I18N = {
     voice_tomorrow: "明天",
     voice_add_todo: "加入待办",
     voice_ask_ganma: "问问 GanMa",
-    voice_no_speech: "刚才没听清楚。请点击上方粉色麦克风重试、点击“录制语音”，或在下方打字。",
+    voice_no_speech: "刚才没听清楚，您可以再说一次吗？请点击粉色麦克风重试，或在下方打字。",
     voice_mic_error: "Safari 无法启动即时听写。请点击下方“录制语音”以允许麦克风权限，或使用键盘麦克风。",
     voice_unsupported: "当前浏览器不支持语音朗读。",
     scan_sub: "把信件放平，把手机拿在上方。",
@@ -662,6 +668,7 @@ const I18N = {
     profile_benefits_total: "Kira-kira {amount} tunai tahun ini",
     switch_sign_out: "Tukar akaun / Log keluar Singpass",
     signed_out_toast: "Log keluar dari Singpass",
+    logout_error_toast: "Tidak dapat log keluar sekarang. Sila cuba lagi.",
     edit_profile_title: "Kemas kini butiran saya",
     field_full_name: "Nama Penuh",
     field_call_you: "Apakah nama panggilan anda?",
@@ -675,11 +682,13 @@ const I18N = {
     field_health: "Keadaan kesihatan (asingkan dengan koma)",
     save: "Simpan",
     profile_updated_toast: "Profil dikemas kini!",
+    profile_update_error: "Tidak dapat mengemas kini profil. Sila cuba lagi.",
     you_asked: "Anda bertanya",
     top_benefits_ranked: "Manfaat Terbaik Untuk Anda",
     useful_contacts: "Nombor Berguna (Tekan untuk Telefon)",
     eligible_short: "Layak",
     ask_another: "Tanya soalan lain",
+    ask_repeat_btn: "Ulang semula",
     type_placeholder: "Atau taip soalan anda...",
     thinking_toast: "GanMa sedang berfikir...",
     could_not_reach: "Tidak dapat menghubungi GanMa buat masa ini.",
@@ -692,7 +701,7 @@ const I18N = {
     voice_ask_placeholder: "cth. Apakah manfaat yang boleh saya dapat?",
     voice_record_audio: "Rakam suara",
     voice_stop_audio: "Henti dan transkripsikan",
-    voice_record_notice: "Pilihan: rakam sehingga 30 saat. Audio dihantar kepada Google Gemini apabila anda menekan Henti (atau selepas 30 saat). Elakkan maklumat peribadi.",
+    voice_record_notice: "Tekan mikrofon atau Henti selepas selesai bercakap.",
     voice_recording: "Sedang merakam. Tekan henti selepas selesai bercakap.",
     voice_transcribing: "Sedang mentranskripsikan rakaman...",
     voice_transcript_ready: "Transkrip telah dimasukkan di bawah. Semak sebelum menghantar.",
@@ -704,7 +713,7 @@ const I18N = {
     voice_tomorrow: "Esok",
     voice_add_todo: "Tambah Tugas",
     voice_ask_ganma: "Tanya GanMa",
-    voice_no_speech: "Tidak jelas tadi. Tekan mikrofon merah jambu untuk cuba lagi, tekan Rakam suara, atau taip di bawah.",
+    voice_no_speech: "Boleh ulang semula? Saya kurang jelas tadi. Tekan mikrofon merah jambu untuk cuba lagi atau taip di bawah.",
     voice_mic_error: "Safari tidak dapat memulakan imlak terus. Tekan Rakam suara di bawah untuk benarkan akses mikrofon, atau guna mikrofon papan kekunci.",
     voice_unsupported: "Main balik suara tidak disokong dalam pelayar ini.",
     scan_sub: "Letakkan surat rata. Pegang telefon di atasnya.",
@@ -911,6 +920,7 @@ const I18N = {
     profile_benefits_total: "இந்த ஆண்டு சுமார் {amount} ரொக்கம்",
     switch_sign_out: "கணக்கு மாற்று / Singpass வெளியேறு",
     signed_out_toast: "Singpass-லிருந்து வெளியேறியது",
+    logout_error_toast: "இப்போது வெளியேற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
     edit_profile_title: "விவரங்களை மாற்று",
     field_full_name: "முழு பெயர்",
     field_call_you: "GanMa உங்களை எப்படி அழைக்க வேண்டும்?",
@@ -924,11 +934,13 @@ const I18N = {
     field_health: "உடல்நல நிலைகள் (காமாவால் பிரிக்கவும்)",
     save: "சேமி",
     profile_updated_toast: "சுயவிவரம் புதுப்பிக்கப்பட்டது!",
+    profile_update_error: "சுயவிவரத்தைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
     you_asked: "நீங்கள் கேட்டது",
     top_benefits_ranked: "உங்களுக்கான சிறந்த சலுகைகள்",
     useful_contacts: "பயனுள்ள எண்கள் (அழைக்க தட்டவும்)",
     eligible_short: "தகுதி உள்ளது",
     ask_another: "மற்றொரு கேள்வி கேள்",
+    ask_repeat_btn: "மீண்டும் சொல்லவும்",
     type_placeholder: "அல்லது உங்கள் கேள்வியை தட்டச்சு செய்க...",
     thinking_toast: "GanMa சிந்திக்கிறது...",
     could_not_reach: "தற்போது GanMa-ஐத் தொடர்பு கொள்ள முடியவில்லை.",
@@ -941,7 +953,7 @@ const I18N = {
     voice_ask_placeholder: "எ.கா. எனக்கு என்ன சலுகைகள் கிடைக்கும்?",
     voice_record_audio: "குரலைப் பதிவு செய்",
     voice_stop_audio: "நிறுத்தி உரையாக மாற்று",
-    voice_record_notice: "விருப்பம்: 30 விநாடிகள் வரை பதிவு செய்யலாம். நிறுத்தும்போது (அல்லது 30 விநாடிகளில்) ஒலி Google Gemini-க்கு அனுப்பப்படும். தனிப்பட்ட விவரங்களைத் தவிர்க்கவும்.",
+    voice_record_notice: "பேசி முடித்ததும் மைக் அல்லது நிறுத்து என்பதைத் தட்டவும்.",
     voice_recording: "பதிவு செய்கிறது. பேசி முடித்ததும் நிறுத்தவும்.",
     voice_transcribing: "பதிவை உரையாக மாற்றுகிறது...",
     voice_transcript_ready: "மாற்றிய உரை கீழே சேர்க்கப்பட்டது. அனுப்பும் முன் சரிபார்க்கவும்.",
@@ -953,7 +965,7 @@ const I18N = {
     voice_tomorrow: "நாளை",
     voice_add_todo: "பட்டியலில் சேர்",
     voice_ask_ganma: "GanMa-விடம் கேள்",
-    voice_no_speech: "சரியாகக் கேட்கவில்லை. மீண்டும் முயற்சிக்க இளஞ்சிவப்பு மைக்கைத் தட்டவும், குரலைப் பதிவு செய் என்பதைத் தட்டவும், அல்லது கீழே தட்டச்சு செய்யவும்.",
+    voice_no_speech: "மீண்டும் சொல்ல முடியுமா? சரியாகக் கேட்கவில்லை. இளஞ்சிவப்பு மைக்கைத் தட்டி மீண்டும் பேசவும் அல்லது கீழே தட்டச்சு செய்யவும்.",
     voice_mic_error: "Safari-யில் நேரடி குரல் உள்ளீட்டைத் தொடங்க முடியவில்லை. மைக் அனுமதிக்கு கீழே உள்ள 'குரலைப் பதிவு செய்' என்பதைத் தட்டவும் அல்லது விசைப்பலகை மைக்கைப் பயன்படுத்தவும்.",
     voice_unsupported: "இந்த உலாவியில் குரல் வாசிப்பு ஆதரிக்கப்படவில்லை.",
     scan_sub: "கடிதத்தை தட்டையாக வைத்து மேலே போனைப் பிடியுங்கள்.",
@@ -1027,6 +1039,8 @@ const DATA_TERM_MAP = {
     "Health": "健康",
     "Check-up": "体检",
     "Bill": "账单",
+    "Dental check-up": "牙科检查",
+    "Dental appointment": "看牙医",
     "Dental clinic": "牙科诊所",
     "Nanyang Polyclinic": "南洋综合诊疗所",
     "Toa Payoh Polyclinic": "大巴窑综合诊疗所",
@@ -1069,6 +1083,8 @@ const DATA_TERM_MAP = {
     "Health": "Kesihatan",
     "Check-up": "Pemeriksaan",
     "Bill": "Bil",
+    "Dental check-up": "Pemeriksaan pergigian",
+    "Dental appointment": "Temujanji doktor gigi",
     "Dental clinic": "Klinik pergigian",
     "Nanyang Polyclinic": "Poliklinik Nanyang",
     "Toa Payoh Polyclinic": "Poliklinik Toa Payoh",
@@ -1164,18 +1180,43 @@ function saveLoginState(isLoggedIn) {
   }
 }
 
-function getInitialRoute() {
-  if (!hasCompletedLogin()) return "login";
+function getInitialRoute(initialData = null) {
+  const serverLoggedIn =
+    initialData && initialData.auth && typeof initialData.auth.logged_in === "boolean"
+      ? initialData.auth.logged_in
+      : null;
+
+  if (serverLoggedIn === false) {
+    saveLoginState(false);
+    return "login";
+  }
+  if (serverLoggedIn === true) {
+    saveLoginState(true);
+  } else if (!hasCompletedLogin()) {
+    return "login";
+  }
 
   const requestedRoute = window.location.hash.slice(1);
   if (!APP_ROUTES.has(requestedRoute) || requestedRoute === "login") return "home";
   return requestedRoute === "letter-result" ? "scan" : requestedRoute;
 }
 
+function readBootstrapJson(datasetKey, fallback) {
+  try {
+    const shell = document.getElementById("appShell");
+    const raw = shell && shell.dataset ? shell.dataset[datasetKey] : "";
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (error) {
+    console.error(`Unable to parse bootstrap ${datasetKey}.`, error);
+    return fallback;
+  }
+}
+
+const initialBootstrapData = window.__INITIAL_STATE__ || readBootstrapJson("initialState", {});
 const appState = {
-  data: window.__INITIAL_STATE__,
-  samples: window.__SAMPLE_LETTERS__ || [],
-  route: getInitialRoute(),
+  data: initialBootstrapData,
+  samples: window.__SAMPLE_LETTERS__ || readBootstrapJson("sampleLetters", []),
+  route: getInitialRoute(initialBootstrapData),
   history: [],
   benefitsAutoOpen: false,
   benefitTab: "all",
@@ -1287,10 +1328,22 @@ function t(key, vars = null) {
   return text;
 }
 
+const REVERSE_DATA_TERM_MAP = Object.create(null);
+for (const table of Object.values(DATA_TERM_MAP)) {
+  for (const [enKey, localizedVal] of Object.entries(table)) {
+    if (localizedVal && !(localizedVal in REVERSE_DATA_TERM_MAP)) {
+      REVERSE_DATA_TERM_MAP[localizedVal] = enKey;
+    }
+  }
+}
+
 function trData(val) {
   const lang = appState.data.language || "en";
   const str = String(val ?? "");
-  if (lang === "en" || !str) return str;
+  if (!str) return str;
+  if (lang === "en") {
+    return REVERSE_DATA_TERM_MAP[str] || str;
+  }
   return (DATA_TERM_MAP[lang] && DATA_TERM_MAP[lang][str]) || str;
 }
 
@@ -1600,9 +1653,9 @@ function renderSubHeader({ backRoute = null, navRoute = null, labelKey = "back",
     <div class="sub-header">
       ${backBtn}
       <div class="sub-header-actions">
+        ${showHome ? homePillHtml() : ""}
         ${renderLangSelect(true)}
         ${textSizeSettingsButtonHtml()}
-        ${showHome ? homePillHtml() : ""}
       </div>
     </div>`;
 }
@@ -1623,7 +1676,7 @@ function renderBrandBar(centeredLogo = false) {
     <div class="brand-bar">
       ${brandLogoHtml()}
       <div class="top-controls">
-        ${renderLangSelect(false)}
+        ${renderLangSelect(true)}
         ${textSizeSettingsButtonHtml()}
       </div>
     </div>
@@ -2135,13 +2188,7 @@ function renderAsk() {
   };
 
   return `
-    <div class="sub-header">
-      <button class="back-link" type="button" data-nav="home">‹ ${escapeHtml(t("home"))}</button>
-      <div class="sub-header-actions">
-        ${renderLangSelect(true)}
-        ${textSizeSettingsButtonHtml()}
-      </div>
-    </div>
+    ${renderSubHeader({ navRoute: "home", labelKey: "home", showHome: false })}
 
     <div class="user-chat-row">
       <div class="user-chat-bubble">${escapeHtml(res.question)}</div>
@@ -2216,7 +2263,7 @@ function renderAsk() {
 
     <button class="btn-primary" style="margin-top:10px;" type="button" id="askAnotherVoiceBtn">
       ${micIconSvg(22)}
-      <span>${escapeHtml(t("ask_another"))}</span>
+      <span>${escapeHtml(res.needs_repeat ? t("ask_repeat_btn") : t("ask_another"))}</span>
     </button>
 
     <form class="type-bar" id="askTextForm">
@@ -2520,9 +2567,11 @@ function openModal(html, labelledBy = null, describedBy = null) {
   const content = document.getElementById("modalContent");
   content.innerHTML = html;
   if (labelledBy) {
+    backdrop.removeAttribute("aria-label");
     backdrop.setAttribute("aria-labelledby", labelledBy);
   } else {
     backdrop.removeAttribute("aria-labelledby");
+    backdrop.setAttribute("aria-label", "Dialog");
   }
   if (describedBy) {
     backdrop.setAttribute("aria-describedby", describedBy);
@@ -2533,10 +2582,12 @@ function openModal(html, labelledBy = null, describedBy = null) {
 }
 
 function closeModal() {
-  document.getElementById("modalBackdrop").classList.add("hidden");
+  const backdrop = document.getElementById("modalBackdrop");
+  backdrop.classList.add("hidden");
   document.getElementById("modalContent").innerHTML = "";
-  document.getElementById("modalBackdrop").removeAttribute("aria-labelledby");
-  document.getElementById("modalBackdrop").removeAttribute("aria-describedby");
+  backdrop.removeAttribute("aria-labelledby");
+  backdrop.removeAttribute("aria-describedby");
+  backdrop.setAttribute("aria-label", "Dialog");
   if (textSizeSettingsTrigger) {
     textSizeSettingsTrigger = null;
     const trigger = document.getElementById("textSizeSettingsBtn");
@@ -2588,6 +2639,9 @@ async function askAssistant(question, letterContext = null, options = {}) {
       navigate(data.action.route);
       return;
     }
+    if (data.needs_repeat && data.spoken_summary && !options.silent) {
+      speakText(data.spoken_summary, data.detected_language || appState.data.language || "en");
+    }
     if (letterContext) data.letter_context = letterContext;
     appState.askResult = data;
     if (!options.keepRoute) {
@@ -2616,6 +2670,7 @@ async function applyLanguageChange(language) {
       if (payload.evaluated_benefits) appState.data.evaluated_benefits = payload.evaluated_benefits;
       if (payload.hotlines) appState.data.hotlines = payload.hotlines;
       if (payload.sample_letters) appState.samples = payload.sample_letters;
+      if (payload.todos) appState.data.todos = payload.todos;
     }
 
     if (appState.scannedLetter) {
@@ -2725,12 +2780,18 @@ function openVoiceModal(mode = "ask") {
       const where = (whereEl && whereEl.value.trim()) || "To confirm";
       const dueCustomized = due !== defaultTodoDue;
       const whereCustomized = where !== defaultTodoWhere;
-      closeModal();
-      await createTodo(cleanText, due, where, "One-time", [], {
+      const created = await createTodo(cleanText, due, where, "One-time", [], {
         smartParse: true,
         dueCustomized,
         whereCustomized,
       });
+      if (created && created.ok) {
+        closeModal();
+      } else {
+        const repeatMsg = (created && created.error) || t("voice_no_speech");
+        setVoiceStatus(repeatMsg);
+        speakText(repeatMsg);
+      }
     } else {
       closeModal();
       await askAssistant(cleanText);
@@ -2793,6 +2854,7 @@ function openVoiceModal(mode = "ask") {
         }
         if (response.status === 422) {
           setVoiceStatus(t("voice_no_speech"));
+          speakText(t("voice_no_speech"));
           return;
         }
         setVoiceStatus(
@@ -2912,7 +2974,10 @@ function openVoiceModal(mode = "ask") {
     await submitTranscript(text);
   });
 
-  recordVoiceBtn.addEventListener("click", () => startCloudRecording({ autoSubmit: true }));
+  recordVoiceBtn.addEventListener("click", () => {
+    stopSpeech();
+    startCloudRecording({ autoSubmit: true });
+  });
 
   const startSpeechRecognition = (overrideLang = null) => {
     if (!SpeechRec) return;
@@ -2948,6 +3013,7 @@ function openVoiceModal(mode = "ask") {
         }
         if (event.error === "no-speech") {
           setVoiceStatus(t("voice_no_speech"));
+          speakText(t("voice_no_speech"));
           return;
         }
         recognitionFailed = true;
@@ -2962,6 +3028,7 @@ function openVoiceModal(mode = "ask") {
         }
         if (!recognitionFailed) {
           setVoiceStatus(t("voice_no_speech"));
+          speakText(t("voice_no_speech"));
         }
       };
       recognition.start();
@@ -2974,6 +3041,7 @@ function openVoiceModal(mode = "ask") {
 
   if (voiceMicBtn) {
     voiceMicBtn.addEventListener("click", () => {
+      stopSpeech();
       if (mediaRecorder && mediaRecorder.state === "recording") {
         stopCloudRecording(true);
       } else if (useAutoDetectMic || !SpeechRec || recognitionFailed) {
@@ -3010,11 +3078,14 @@ async function createTodo(title, due_date = "Soon", where = "To confirm", freque
       appState.data.todos = data.todos;
       showToast(t("todo_added_toast"));
       if (appState.route === "todos") render();
+      return { ok: true, todo: data.todo };
     } else {
       showToast(data.error || t("todo_add_error"));
+      return { ok: false, error: data.error || t("todo_add_error") };
     }
   } catch (_) {
     showToast(t("todo_network_error"));
+    return { ok: false, error: t("todo_network_error") };
   }
 }
 
@@ -3178,12 +3249,20 @@ function openEditProfileModal() {
       home: fd.get("home"),
       health: String(fd.get("health") || "").split(",").map((s) => s.trim()).filter(Boolean),
     };
-    const res = await fetch("/api/profile", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
+    const submitBtn = document.querySelector('#editProfileForm button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        console.error(`Profile update failed with HTTP ${res.status}:`, errBody.error || "");
+        showToast(errBody.error || t("profile_update_error"));
+        return;
+      }
       const data = await res.json();
       appState.data.profile = data.profile;
       if (data.evaluated_benefits) {
@@ -3192,6 +3271,11 @@ function openEditProfileModal() {
       closeModal();
       render();
       showToast(t("profile_updated_toast"));
+    } catch (error) {
+      console.error("Profile update request failed.", error);
+      showToast(t("profile_update_error"));
+    } finally {
+      if (submitBtn && submitBtn.isConnected) submitBtn.disabled = false;
     }
   });
 }
@@ -3350,11 +3434,21 @@ function bindDynamicHandlers() {
   const openSingpassBtn = document.getElementById("openSingpassBtn");
   if (openSingpassBtn) {
     openSingpassBtn.addEventListener("click", () => {
+      const authCfg = appState.data.auth_config || {};
+      if (authCfg.oidc_configured && authCfg.demo_mode === false) {
+        window.location.href = "/api/auth/singpass/login";
+        return;
+      }
       openModal(`
         <div style="text-align:center;">
           <div style="display:inline-block;background:#cf0b24;color:#fff;font-weight:900;padding:4px 14px;border-radius:10px;font-size:0.9375rem;margin-bottom:10px;">singpass MyInfo</div>
           <h2 style="margin:0 0 6px;font-size:1.375rem;">${escapeHtml(t("singpass_modal_title"))}</h2>
           <p class="card-sub" style="margin-bottom:14px;">${escapeHtml(t("singpass_modal_sub"))}</p>
+          ${
+            authCfg.oidc_configured
+              ? `<button class="btn-singpass" style="margin-bottom:12px;" type="button" id="realSingpassOidcBtn"><span class="singpass-badge">singpass</span><span>Singpass / MyInfo Login</span></button>`
+              : ""
+          }
           <button class="persona-card" type="button" data-singpass-persona="teo">
             <div class="avatar-circle" style="width:48px;height:48px;font-size:1.125rem;">TE</div>
             <div>
@@ -3372,6 +3466,12 @@ function bindDynamicHandlers() {
           <button class="btn-sm-outline" style="width:100%;margin-top:6px;" type="button" id="cancelSingpassModal">${escapeHtml(t("cancel"))}</button>
         </div>
       `);
+      const oidcBtn = document.getElementById("realSingpassOidcBtn");
+      if (oidcBtn) {
+        oidcBtn.addEventListener("click", () => {
+          window.location.href = "/api/auth/singpass/login";
+        });
+      }
       document.getElementById("cancelSingpassModal").addEventListener("click", closeModal);
       document.querySelectorAll("[data-singpass-persona]").forEach((pBtn) => {
         pBtn.addEventListener("click", async () => {
@@ -3409,13 +3509,25 @@ function bindDynamicHandlers() {
   const singpassLogoutBtn = document.getElementById("singpassLogoutBtn");
   if (singpassLogoutBtn) {
     singpassLogoutBtn.addEventListener("click", async () => {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
-      if (res.ok) {
+      singpassLogoutBtn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/logout", { method: "POST" });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          console.error(`Singpass logout failed with HTTP ${res.status}:`, errBody.error || "");
+          showToast(errBody.error || t("logout_error_toast"));
+          return;
+        }
         appState.data = await res.json();
         appState.history = [];
         saveLoginState(false);
         navigate("login", false);
         showToast(t("signed_out_toast"));
+      } catch (error) {
+        console.error("Singpass logout request failed.", error);
+        showToast(t("logout_error_toast"));
+      } finally {
+        if (singpassLogoutBtn.isConnected) singpassLogoutBtn.disabled = false;
       }
     });
   }

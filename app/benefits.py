@@ -2,13 +2,46 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta
+import os
 from typing import Any
 
 from app.i18n import localize_benefits
 
 
-def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str, Any]:
+def _next_annual_date(month: int, day: int, ref: date) -> str:
+    candidate = date(ref.year, month, day)
+    if candidate < ref:
+        candidate = date(ref.year + 1, month, day)
+    return candidate.strftime("%d %b %Y").lstrip("0")
+
+
+def _next_month_year(month: int, ref: date) -> str:
+    year = ref.year if ref.month <= month else ref.year + 1
+    return date(year, month, 1).strftime("%b %Y")
+
+
+def evaluate_benefits(
+    profile: dict[str, Any],
+    language: str = "en",
+    ref_date: date | None = None,
+) -> dict[str, Any]:
     """Compute eligible Singapore schemes across GovBenefits, MediHealth, and CHAS."""
+    today = ref_date or datetime.now().date()
+    next_year = today.year + 1
+    preferred_clinic = (
+        str(
+            profile.get("preferred_clinic")
+            or profile.get("clinic")
+            or os.getenv("GANMA_DEFAULT_CLINIC", "Toa Payoh Polyclinic")
+        ).strip()
+        or "Toa Payoh Polyclinic"
+    )
+    next_checkup_due = (
+        str(profile.get("next_checkup_date") or "").strip()
+        or (today + timedelta(days=38)).strftime("%d %b %Y").lstrip("0")
+    )
+
     age = _safe_int(profile.get("age"), 70)
     tier_raw = str(profile.get("tier", "")).lower()
     home_raw = str(profile.get("home", "")).lower()
@@ -51,7 +84,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
             "status_badge": "Eligible Now",
             "amount": chas_subsidy,
             "date_label": "Valid until",
-            "date_value": "31 Dec 2027",
+            "date_value": f"31 Dec {next_year}",
             "rank_score": 96,
             "hotline": "1800 275 2427",
             "how_to_claim": [
@@ -104,7 +137,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
             "status_badge": "Auto-Paid" if age >= 65 else "Starts at 65",
             "amount": "$500 / month" if age >= 65 else "Available from age 65",
             "date_label": "Next payout",
-            "date_value": "1 Jan 2027" if age >= 65 else f"Age 65 ({max(0, 65 - age)} yrs)",
+            "date_value": _next_annual_date(1, 1, today) if age >= 65 else f"Age 65 ({max(0, 65 - age)} yrs)",
             "rank_score": 99 if age >= 65 else 40,
             "hotline": "1800 227 1188",
             "auto_note": "Paid into your bank account automatically",
@@ -123,7 +156,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
             "status_badge": "Eligible Now",
             "amount": "$300",
             "date_label": "Claim from",
-            "date_value": "3 Jan 2027",
+            "date_value": _next_annual_date(1, 3, today),
             "rank_score": 94,
             "hotline": "6225 5322",
             "how_to_claim": [
@@ -133,7 +166,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
             ],
             "suggested_todo": {
                 "title": "Claim $300 CDC Vouchers via Singpass or CC",
-                "due_date": "3 Jan 2027",
+                "due_date": _next_annual_date(1, 3, today),
                 "where": "go.gov.sg/cdcv or Community Club",
             },
         },
@@ -147,7 +180,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
             "status_badge": "Auto-Paid",
             "amount": gst_amount,
             "date_label": "Paid on",
-            "date_value": "1 Aug 2027",
+            "date_value": _next_annual_date(8, 1, today),
             "rank_score": 91,
             "hotline": "1800 2222 888",
             "auto_note": "Paid into your bank account automatically",
@@ -166,7 +199,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
             "status_badge": "Auto-Paid" if age >= 55 else "Age 55+",
             "amount": ap_senior_bonus if age >= 55 else "From age 55",
             "date_label": "Paid in",
-            "date_value": "Feb 2027" if age >= 55 else "When 55",
+            "date_value": _next_month_year(2, today) if age >= 55 else "When 55",
             "rank_score": 86 if age >= 55 else 30,
             "hotline": "1800 2222 888",
             "auto_note": "Credited automatically via PayNow-NRIC",
@@ -224,8 +257,8 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
             ],
             "suggested_todo": {
                 "title": "Healthier SG 6-month chronic check-up",
-                "due_date": "15 Jan 2027",
-                "where": "Toa Payoh Polyclinic",
+                "due_date": next_checkup_due,
+                "where": preferred_clinic,
             },
         },
         {

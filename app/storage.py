@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 import copy
 import json
 import os
+import sqlite3
 import tempfile
 import threading
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +41,7 @@ SINGPASS_PERSONAS: dict[str, dict[str, Any]] = {
         "marital_status": "Single",
         "occupation": "Retired",
         "home": "2-room flat",
+        "preferred_clinic": "Toa Payoh Polyclinic",
         "health": ["High cholesterol", "High blood pressure", "Diabetes"],
     },
     "tan": {
@@ -49,6 +55,7 @@ SINGPASS_PERSONAS: dict[str, dict[str, Any]] = {
         "marital_status": "Married",
         "occupation": "Retired",
         "home": "3-room flat",
+        "preferred_clinic": "Ang Mo Kio Polyclinic",
         "health": ["High blood pressure"],
     },
 }
@@ -184,47 +191,313 @@ SEED_DATA: dict[str, Any] = {
 }
 
 
-class Store:
-    """Thread-safe JSON store for GanMa user data."""
+def _seed_state_copy() -> dict[str, Any]:
+    data = copy.deepcopy(SEED_DATA)
+    if "auth" not in data:
+        data["auth"] = copy.deepcopy(SEED_DATA["auth"])
+    return data
 
-    def __init__(self, path: Path | str | None = None) -> None:
-        env_path = os.getenv("GANMA_STORE_PATH")
-        self.path = Path(path or env_path or _default_store_path())
-        self._ensure_initialized()
 
-    def _ensure_initialized(self) -> None:
+def _normalize_loaded_state(raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        return _seed_state_copy()
+    data = dict(raw)
+    if "auth" not in data or not isinstance(data["auth"], dict):
+        data["auth"] = copy.deepcopy(SEED_DATA["auth"])
+    if "profile" not in data or not isinstance(data["profile"], dict):
+        data["profile"] = copy.deepcopy(SEED_DATA["profile"])
+    if "todos" not in data or not isinstance(data["todos"], list):
+        data["todos"] = copy.deepcopy(SEED_DATA["todos"])
+    if "benefits" not in data or not isinstance(data["benefits"], dict):
+        data["benefits"] = copy.deepcopy(SEED_DATA["benefits"])
+    if "hotlines" not in data or not isinstance(data["hotlines"], dict):
+        data["hotlines"] = copy.deepcopy(SEED_DATA["hotlines"])
+    if "language" not in data:
+        data["language"] = "en"
+    return data
+
+
+class BaseStoreRepository(ABC):
+    """Persistence contract for single- and multi-user GanMa state backends."""
+
+    @abstractmethod
+    def load_user_state(self, user_id: str = "default") -> dict[str, Any]:
+        """Return a mutable state dict for the given user (seeding on first access)."""
+
+    @abstractmethod
+    def save_user_state(self, user_id: str, data: dict[str, Any]) -> None:
+        """Persist the full state dict for the given user."""
+
+
+class JsonFileRepository(BaseStoreRepository):
+    """Thread-safe JSON file repository preserving top-level SEED_DATA for 'default' user and '_users' partitions for others."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
         with _LOCK:
             if not self.path.exists():
                 self.path.parent.mkdir(parents=True, exist_ok=True)
-                self._write_unlocked(copy.deepcopy(SEED_DATA))
+                self._write_file_unlocked(_seed_state_copy())
 
-    def _read_unlocked(self) -> dict[str, Any]:
+    def _read_file_unlocked(self) -> dict[str, Any]:
         if not self.path.exists():
-            data = copy.deepcopy(SEED_DATA)
-            self._write_unlocked(data)
+            data = _seed_state_copy()
+            self._write_file_unlocked(data)
             return data
         with self.path.open("r", encoding="utf-8") as fh:
-            data = json.load(fh)
-        if "auth" not in data:
-            data["auth"] = copy.deepcopy(SEED_DATA["auth"])
-        return data
+            return json.load(fh)
 
-    def _write_unlocked(self, data: dict[str, Any]) -> None:
+    def _write_file_unlocked(self, root_data: dict[str, Any]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("w", encoding="utf-8") as fh:
-            json.dump(data, fh, indent=2, ensure_ascii=False)
+            json.dump(root_data, fh, indent=2, ensure_ascii=False)
 
-    def get_state(self) -> dict[str, Any]:
+    def load_user_state(self, user_id: str = "default") -> dict[str, Any]:
+        uid = user_id or "default"
+        root = self._read_file_unlocked()
+        if uid == "default":
+            state = _normalize_loaded_state({k: v for k, v in root.items() if k != "_users"})
+            return state
+        users_map = root.get("_users") if isinstance(root.get("_users"), dict) else {}
+        if uid not in users_map:
+            fresh = _seed_state_copy()
+            users_map[uid] = fresh
+            root["_users"] = users_map
+            self._write_file_unlocked(root)
+            return fresh
+        return _normalize_loaded_state(users_map[uid])
+
+    def save_user_state(self, user_id: str, data: dict[str, Any]) -> None:
+        uid = user_id or "default"
+        clean = _normalize_loaded_state(data)
+        root = self._read_file_unlocked()
+        if uid == "default":
+            users_map = root.get("_users")
+            updated = dict(clean)
+            if isinstance(users_map, dict):
+                updated["_users"] = users_map
+            self._write_file_unlocked(updated)
+            return
+        users_map = root.get("_users") if isinstance(root.get("_users"), dict) else {}
+        users_map[uid] = clean
+        root["_users"] = users_map
+        self._write_file_unlocked(root)
+
+
+class SqliteRepository(BaseStoreRepository):
+    """Per-user durable SQLite repository using Python's built-in sqlite3 module."""
+
+    def __init__(self, db_path: Path) -> None:
+        self.db_path = db_path
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._connect() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS ganma_user_states (
+                    user_id TEXT PRIMARY KEY,
+                    state_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.commit()
+
+    def _connect(self) -> sqlite3.Connection:
+        return sqlite3.connect(str(self.db_path), check_same_thread=False)
+
+    def load_user_state(self, user_id: str = "default") -> dict[str, Any]:
+        uid = user_id or "default"
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT state_json FROM ganma_user_states WHERE user_id = ?",
+                (uid,),
+            ).fetchone()
+            if row:
+                return _normalize_loaded_state(json.loads(row[0]))
+            fresh = _seed_state_copy()
+            conn.execute(
+                "INSERT INTO ganma_user_states (user_id, state_json, updated_at) VALUES (?, ?, ?)",
+                (uid, json.dumps(fresh, ensure_ascii=False), datetime.now(timezone.utc).isoformat()),
+            )
+            conn.commit()
+            return fresh
+
+    def save_user_state(self, user_id: str, data: dict[str, Any]) -> None:
+        uid = user_id or "default"
+        clean = _normalize_loaded_state(data)
+        payload = json.dumps(clean, ensure_ascii=False)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO ganma_user_states (user_id, state_json, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET state_json = excluded.state_json, updated_at = excluded.updated_at
+                """,
+                (uid, payload, now_iso),
+            )
+            conn.commit()
+
+
+class RestKVRepository(BaseStoreRepository):
+    """Vercel KV / Upstash Redis REST API repository (zero extra pip dependencies)."""
+
+    def __init__(self, rest_url: str, rest_token: str, prefix: str = "ganma:user:") -> None:
+        self.rest_url = rest_url.rstrip("/")
+        self.rest_token = rest_token
+        self.prefix = prefix
+
+    def _request(self, method: str, path: str, body: bytes | None = None) -> dict[str, Any]:
+        req = urllib.request.Request(
+            f"{self.rest_url}/{path.lstrip('/')}",
+            data=body,
+            method=method,
+            headers={
+                "Authorization": f"Bearer {self.rest_token}",
+                "Content-Type": "application/json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def load_user_state(self, user_id: str = "default") -> dict[str, Any]:
+        uid = urllib.parse.quote(user_id or "default", safe="")
+        res = self._request("GET", f"get/{self.prefix}{uid}")
+        raw = res.get("result")
+        if raw:
+            parsed = json.loads(raw) if isinstance(raw, str) else raw
+            return _normalize_loaded_state(parsed)
+        fresh = _seed_state_copy()
+        self.save_user_state(user_id or "default", fresh)
+        return fresh
+
+    def save_user_state(self, user_id: str, data: dict[str, Any]) -> None:
+        uid = urllib.parse.quote(user_id or "default", safe="")
+        clean = _normalize_loaded_state(data)
+        encoded = json.dumps(clean, ensure_ascii=False).encode("utf-8")
+        self._request("POST", f"set/{self.prefix}{uid}", body=encoded)
+
+
+class PostgresRepository(BaseStoreRepository):
+    """PostgreSQL JSONB repository for DATABASE_URL / POSTGRES_URL (requires psycopg)."""
+
+    def __init__(self, dsn: str) -> None:
+        self.dsn = dsn
+        self._initialized = False
+
+    def _connect(self):
+        try:
+            import psycopg  # type: ignore[import-not-found]
+
+            return psycopg.connect(self.dsn)
+        except ImportError as exc:
+            raise RuntimeError("PostgreSQL persistence requires the 'psycopg' package installed.") from exc
+
+    def _ensure_table(self, conn: Any) -> None:
+        if self._initialized:
+            return
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS ganma_user_states (
+                    user_id TEXT PRIMARY KEY,
+                    state_json JSONB NOT NULL,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+        conn.commit()
+        self._initialized = True
+
+    def load_user_state(self, user_id: str = "default") -> dict[str, Any]:
+        uid = user_id or "default"
+        with self._connect() as conn:
+            self._ensure_table(conn)
+            with conn.cursor() as cur:
+                cur.execute("SELECT state_json FROM ganma_user_states WHERE user_id = %s", (uid,))
+                row = cur.fetchone()
+                if row:
+                    val = json.loads(row[0]) if isinstance(row[0], str) else row[0]
+                    return _normalize_loaded_state(val)
+                fresh = _seed_state_copy()
+                cur.execute(
+                    "INSERT INTO ganma_user_states (user_id, state_json) VALUES (%s, %s::jsonb)",
+                    (uid, json.dumps(fresh, ensure_ascii=False)),
+                )
+            conn.commit()
+            return fresh
+
+    def save_user_state(self, user_id: str, data: dict[str, Any]) -> None:
+        uid = user_id or "default"
+        clean = _normalize_loaded_state(data)
+        with self._connect() as conn:
+            self._ensure_table(conn)
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO ganma_user_states (user_id, state_json, updated_at)
+                    VALUES (%s, %s::jsonb, NOW())
+                    ON CONFLICT (user_id) DO UPDATE SET state_json = EXCLUDED.state_json, updated_at = NOW()
+                    """,
+                    (uid, json.dumps(clean, ensure_ascii=False)),
+                )
+            conn.commit()
+
+
+def create_repository(
+    store_path: Path | str | None = None,
+    database_url: str | None = None,
+) -> BaseStoreRepository:
+    """Select an explicit file, SQLite, REST KV, or Postgres persistence backend."""
+    if store_path is not None:
+        return JsonFileRepository(Path(store_path))
+
+    env_path = (os.getenv("GANMA_STORE_PATH") or "").strip()
+    if env_path:
+        return JsonFileRepository(Path(env_path))
+
+    kv_url = (os.getenv("KV_REST_API_URL") or "").strip()
+    kv_token = (os.getenv("KV_REST_API_TOKEN") or "").strip()
+    if kv_url and kv_token:
+        return RestKVRepository(kv_url, kv_token)
+
+    dsn = (database_url or os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip()
+    if dsn:
+        if dsn.startswith("sqlite:///"):
+            return SqliteRepository(Path(dsn.removeprefix("sqlite:///")))
+        if dsn.startswith(("postgres://", "postgresql://")):
+            return PostgresRepository(dsn)
+
+    db_path = (os.getenv("GANMA_DB_PATH") or "").strip()
+    if db_path:
+        return SqliteRepository(Path(db_path))
+
+    return JsonFileRepository(_default_store_path())
+
+
+class Store:
+    """Thread-safe multi-user state facade backed by a pluggable StoreRepository."""
+
+    def __init__(
+        self,
+        path: Path | str | None = None,
+        repository: BaseStoreRepository | None = None,
+        database_url: str | None = None,
+    ) -> None:
+        self.repository = repository or create_repository(store_path=path, database_url=database_url)
+        self.path = self.repository.path if isinstance(self.repository, JsonFileRepository) else None
+
+    def get_state(self, user_id: str = "default") -> dict[str, Any]:
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
             data["evaluated_benefits"] = evaluate_benefits(data.get("profile", {}))
             return data
 
-    def singpass_login(self, persona_id: str = "teo") -> dict[str, Any]:
+    def singpass_login(self, persona_id: str = "teo", user_id: str = "default") -> dict[str, Any]:
         persona = SINGPASS_PERSONAS.get(persona_id, SINGPASS_PERSONAS["teo"])
         now_str = datetime.now().strftime("%d %b %Y, %I:%M %p").lstrip("0")
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
             profile_copy = copy.deepcopy(persona)
             nric = profile_copy.pop("nric_masked", "SXXXX771A")
             data["profile"] = profile_copy
@@ -235,35 +508,67 @@ class Store:
                 "nric_masked": nric,
                 "last_login": now_str,
             }
-            self._write_unlocked(data)
+            self.repository.save_user_state(user_id, data)
             data["evaluated_benefits"] = evaluate_benefits(data["profile"])
             return data
 
-    def logout(self) -> dict[str, Any]:
+    def singpass_oidc_login(
+        self,
+        profile_data: dict[str, Any],
+        nric_masked: str = "",
+        user_id: str = "default",
+        sub: str = "",
+    ) -> dict[str, Any]:
+        """Sign in using verified Singpass OIDC / MyInfo claims and persist per-user state."""
+        now_str = datetime.now().strftime("%d %b %Y, %I:%M %p").lstrip("0")
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
+            existing_profile = data.get("profile", {})
+            merged = {**copy.deepcopy(SEED_DATA["profile"]), **existing_profile, **copy.deepcopy(profile_data)}
+            parts = str(merged.get("name") or "").split()
+            if parts:
+                merged["initials"] = "".join(p[0].upper() for p in parts[:2])
+            data["profile"] = merged
+            data["auth"] = {
+                "logged_in": True,
+                "method": "singpass_oidc",
+                "persona_id": user_id,
+                "sub": sub or user_id,
+                "nric_masked": nric_masked or str(data.get("auth", {}).get("nric_masked") or "SXXXX000A"),
+                "last_login": now_str,
+            }
+            self.repository.save_user_state(user_id, data)
+            data["evaluated_benefits"] = evaluate_benefits(data["profile"])
+            return data
+
+    def logout(self, user_id: str = "default") -> dict[str, Any]:
+        with _LOCK:
+            data = self.repository.load_user_state(user_id)
             data["auth"] = {
                 **data.get("auth", {}),
                 "logged_in": False,
             }
-            self._write_unlocked(data)
+            self.repository.save_user_state(user_id, data)
             data["evaluated_benefits"] = evaluate_benefits(data.get("profile", {}))
             return data
 
-    def set_language(self, language: str) -> dict[str, Any]:
+    def set_language(self, language: str, user_id: str = "default") -> dict[str, Any]:
         allowed = {"en", "zh", "ms", "ta"}
         lang = language if language in allowed else "en"
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
             data["language"] = lang
-            self._write_unlocked(data)
+            self.repository.save_user_state(user_id, data)
             return data
 
-    def update_profile(self, updates: dict[str, Any]) -> dict[str, Any]:
+    def update_profile(self, updates: dict[str, Any], user_id: str = "default") -> dict[str, Any]:
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
             profile = data["profile"]
-            for field in ("name", "greeting_name", "gender", "marital_status", "occupation", "home", "tier"):
+            for field in (
+                "name", "greeting_name", "gender", "marital_status",
+                "occupation", "home", "tier", "preferred_clinic", "clinic", "next_checkup_date",
+            ):
                 if field in updates and isinstance(updates[field], str) and updates[field].strip():
                     profile[field] = updates[field].strip()
             if "age" in updates:
@@ -279,7 +584,7 @@ class Store:
             parts = profile.get("name", "").split()
             if parts:
                 profile["initials"] = "".join(p[0].upper() for p in parts[:2])
-            self._write_unlocked(data)
+            self.repository.save_user_state(user_id, data)
             return profile
 
     def add_todo(
@@ -289,6 +594,7 @@ class Store:
         where: str = "To confirm",
         frequency: str = "One-time",
         tags: list[str] | None = None,
+        user_id: str = "default",
     ) -> dict[str, Any]:
         clean_title = title.strip()
         if not clean_title:
@@ -304,15 +610,15 @@ class Store:
             "done": False,
         }
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
             data["todos"].insert(0, new_item)
-            self._write_unlocked(data)
+            self.repository.save_user_state(user_id, data)
             return new_item
 
-    def toggle_todo_done(self, todo_id: str) -> dict[str, Any] | None:
+    def toggle_todo_done(self, todo_id: str, user_id: str = "default") -> dict[str, Any] | None:
         today = datetime.now().strftime("%d %b %Y").lstrip("0")
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
             for item in data["todos"]:
                 if item["id"] == todo_id:
                     item["done"] = not bool(item.get("done", False))
@@ -320,13 +626,18 @@ class Store:
                         item["last_done"] = today
                     else:
                         item.setdefault("due_date", "Soon")
-                    self._write_unlocked(data)
+                    self.repository.save_user_state(user_id, data)
                     return item
             return None
 
-    def toggle_todo_remind(self, todo_id: str, remind_at: str | None = None) -> dict[str, Any] | None:
+    def toggle_todo_remind(
+        self,
+        todo_id: str,
+        remind_at: str | None = None,
+        user_id: str = "default",
+    ) -> dict[str, Any] | None:
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
             for item in data["todos"]:
                 if item["id"] == todo_id:
                     item["reminded"] = not bool(item.get("reminded", False))
@@ -334,16 +645,16 @@ class Store:
                         item["remind_at"] = remind_at or item.get("remind_at") or "Scheduled"
                     else:
                         item.pop("remind_at", None)
-                    self._write_unlocked(data)
+                    self.repository.save_user_state(user_id, data)
                     return item
             return None
 
-    def delete_todo(self, todo_id: str) -> bool:
+    def delete_todo(self, todo_id: str, user_id: str = "default") -> bool:
         with _LOCK:
-            data = self._read_unlocked()
+            data = self.repository.load_user_state(user_id)
             before = len(data["todos"])
             data["todos"] = [item for item in data["todos"] if item["id"] != todo_id]
             if len(data["todos"]) == before:
                 return False
-            self._write_unlocked(data)
+            self.repository.save_user_state(user_id, data)
             return True

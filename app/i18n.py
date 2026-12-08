@@ -386,6 +386,13 @@ def tr_phrase(text: str, language: str) -> str:
     table = PHRASE_MAP.get(lang, {})
     if text in table:
         return table[text]
+    # Handle dynamic "Feb YYYY" date value
+    m_feb = re.match(r"^Feb (\d{4})$", text)
+    if m_feb:
+        yr = m_feb.group(1)
+        if lang == "zh":
+            return f"{yr}年2月"
+        return text
     # Handle dynamic "Age 65 (N yrs)" string
     m = re.match(r"^Age 65 \((\d+) yrs\)$", text)
     if m:
@@ -861,3 +868,559 @@ def localize_sample_list(samples: dict[str, dict[str, Any]], language: str) -> l
             }
         )
     return result
+
+
+# Bidirectional term translations for user/voice-created and seeded To-Do items.
+TODO_TERM_GROUPS: list[dict[str, str]] = [
+    {"en": "One-time", "zh": "一次性", "ms": "Sekali sahaja", "ta": "ஒரு முறை"},
+    {"en": "Daily", "zh": "每天", "ms": "Setiap hari", "ta": "தினமும்"},
+    {"en": "Weekly", "zh": "每周", "ms": "Setiap minggu", "ta": "வாரந்தோறும்"},
+    {"en": "Every 2 weeks", "zh": "每两周", "ms": "Setiap 2 minggu", "ta": "2 வாரத்திற்கு ஒருமுறை"},
+    {"en": "Monthly", "zh": "每月", "ms": "Setiap bulan", "ta": "மாதந்தோறும்"},
+    {"en": "Every 3 months", "zh": "每3个月", "ms": "Setiap 3 bulan", "ta": "3 மாதங்களுக்கு ஒருமுறை"},
+    {"en": "Every 6 months", "zh": "每6个月", "ms": "Setiap 6 bulan", "ta": "6 மாதங்களுக்கு ஒருமுறை"},
+    {"en": "Every year", "zh": "每年", "ms": "Setiap tahun", "ta": "ஆண்டுதோறும்"},
+    {"en": "Dental", "zh": "牙科", "ms": "Pergigian", "ta": "பல் மருத்துவம்"},
+    {"en": "Health", "zh": "健康", "ms": "Kesihatan", "ta": "உடல்நலம்"},
+    {"en": "Check-up", "zh": "体检", "ms": "Pemeriksaan", "ta": "பரிசோதனை"},
+    {"en": "Bill", "zh": "账单", "ms": "Bil", "ta": "கட்டணம்"},
+    {"en": "Letter", "zh": "信件", "ms": "Surat", "ta": "கடிதம்"},
+    {"en": "Soon", "zh": "近期", "ms": "Tidak lama lagi", "ta": "விரைவில்"},
+    {"en": "Recently", "zh": "最近", "ms": "Baru-baru ini", "ta": "சமீபத்தில்"},
+    {"en": "Today", "zh": "今天", "ms": "Hari ini", "ta": "இன்று"},
+    {"en": "Tomorrow", "zh": "明天", "ms": "Esok", "ta": "நாளை"},
+    {"en": "This week", "zh": "本周", "ms": "Minggu ini", "ta": "இந்த வாரம்"},
+    {"en": "Scheduled", "zh": "已安排", "ms": "Dijadualkan", "ta": "திட்டமிடப்பட்டது"},
+    {"en": "To confirm", "zh": "待确认", "ms": "Untuk disahkan", "ta": "உறுதிப்படுத்த வேண்டும்"},
+    {"en": "Dental clinic", "zh": "牙科诊所", "ms": "Klinik pergigian", "ta": "பல் மருத்துவமனை"},
+    {"en": "Polyclinic", "zh": "综合诊疗所", "ms": "Poliklinik", "ta": "பாலிகிளினிக்"},
+    {"en": "Clinic", "zh": "诊所", "ms": "Klinik", "ta": "கிளினிக்"},
+    {"en": "Hospital", "zh": "医院", "ms": "Hospital", "ta": "மருத்துவமனை"},
+    {"en": "Nanyang Polyclinic", "zh": "南洋综合诊疗所", "ms": "Poliklinik Nanyang", "ta": "நன்யாங் பாலிகிளினிக்"},
+    {"en": "Toa Payoh Polyclinic", "zh": "大巴窑综合诊疗所", "ms": "Poliklinik Toa Payoh", "ta": "தோ பாயோ பாலிகிளினிக்"},
+    {"en": "Dental check-up", "zh": "牙科检查", "ms": "Pemeriksaan pergigian", "ta": "பல் பரிசோதனை"},
+    {"en": "Dental appointment", "zh": "看牙医", "ms": "Temujanji doktor gigi", "ta": "பல் மருத்துவ சந்திப்பு"},
+    {"en": "Medical appointment", "zh": "看医生", "ms": "Temujanji doktor", "ta": "மருத்துவ சந்திப்பு"},
+    {"en": "Follow-up visit", "zh": "复诊", "ms": "Temujanji susulan", "ta": "பின்தொடர் சந்திப்பு"},
+    {"en": "Health check-up", "zh": "健康检查", "ms": "Pemeriksaan kesihatan", "ta": "உடல்நலப் பரிசோதனை"},
+    {"en": "Health check-up for 3 highs", "zh": "“三高”健康检查", "ms": "Pemeriksaan kesihatan 3 serangkai", "ta": "3 உயர் நிலை பரிசோதனை"},
+    {"en": "Daily check-up", "zh": "每日体检", "ms": "Pemeriksaan harian", "ta": "தினசரி பரிசோதனை"},
+    {"en": "Eye check-up", "zh": "眼科检查", "ms": "Pemeriksaan mata", "ta": "கண் பரிசோதனை"},
+    {"en": "Eye doctor appointment", "zh": "看眼科医生", "ms": "Temujanji doktor mata", "ta": "கண் மருத்துவர் சந்திப்பு"},
+    {"en": "Eye scan", "zh": "眼部扫描", "ms": "Imbasan mata", "ta": "கண் பரிசோதனை"},
+    {"en": "Blood test", "zh": "抽血检验", "ms": "Ujian darah", "ta": "இரத்த பரிசோதனை"},
+    {"en": "Get a blood test", "zh": "抽血", "ms": "Ambil ujian darah", "ta": "இரத்த பரிசோதனை செய்"},
+    {"en": "X-ray check", "zh": "X光检查", "ms": "Pemeriksaan X-ray", "ta": "எக்ஸ்-ரே பரிசோதனை"},
+    {"en": "Blood pressure check", "zh": "量血压", "ms": "Periksa tekanan darah", "ta": "இரத்த அழுத்தப் பரிசோதனை"},
+    {"en": "Flu vaccination", "zh": "打流感疫苗", "ms": "Suntikan vaksin selesema", "ta": "காய்ச்சல் தடுப்பூசி"},
+    {"en": "Vaccination", "zh": "打疫苗", "ms": "Vaksinasi", "ta": "தடுப்பூசி"},
+    {"en": "Dental scaling", "zh": "洗牙", "ms": "Penskaleran gigi", "ta": "பல் சுத்தம் செய்தல்"},
+    {"en": "TCM consultation", "zh": "看中医", "ms": "Rawatan TCM", "ta": "சீன மருத்துவ ஆலோசனை"},
+    {"en": "Physiotherapy", "zh": "物理治疗", "ms": "Fisioterapi", "ta": "பிசியோதெரபி"},
+    {"en": "Kidney dialysis", "zh": "洗肾", "ms": "Dialisis buah pinggang", "ta": "சிறுநீரக டயாலிசிஸ்"},
+    {"en": "Collect medicine", "zh": "拿药", "ms": "Ambil ubat", "ta": "மருந்து வாங்கு"},
+    {"en": "Take medicine", "zh": "吃药", "ms": "Makan ubat", "ta": "மருந்து சாப்பிடு"},
+    {"en": "Take blood pressure medicine", "zh": "吃血压药", "ms": "Makan ubat darah tinggi", "ta": "இரத்த அழுத்த மருந்து சாப்பிடு"},
+    {"en": "Pay utility bill", "zh": "缴交水电费账单", "ms": "Bayar bil utiliti", "ta": "பயன்பாட்டுக் கட்டணம் செலுத்து"},
+    {"en": "Pay water bill", "zh": "交水费", "ms": "Bayar bil air", "ta": "தண்ணீர் கட்டணம் செலுத்து"},
+    {"en": "Pay electricity bill", "zh": "交电费", "ms": "Bayar bil elektrik", "ta": "மின்சார கட்டணம் செலுத்து"},
+    {"en": "Pay phone bill", "zh": "交电话费", "ms": "Bayar bil telefon", "ta": "தொலைபேசி கட்டணம் செலுத்து"},
+    {"en": "Buy groceries", "zh": "买菜", "ms": "Beli barang dapur", "ta": "மளிகை வாங்கு"},
+    {"en": "Go to wet market", "zh": "去巴刹", "ms": "Pergi ke pasar", "ta": "சந்தைக்குப் போ"},
+    {"en": "Walk in the park", "zh": "去公园散步", "ms": "Berjalan di taman", "ta": "பூங்காவில் நடைபயிற்சி"},
+    {"en": "Morning exercise", "zh": "早操锻炼", "ms": "Senaman pagi", "ta": "காலை உடற்பயிற்சி"},
+    {"en": "Haircut", "zh": "理发", "ms": "Gunting rambut", "ta": "முடி வெட்டு"},
+    {"en": "Visit bank", "zh": "去银行", "ms": "Pergi ke bank", "ta": "வங்கிக்குச் செல்"},
+    {"en": "Renew NRIC", "zh": "更新身份证", "ms": "Perbaharui NRIC", "ta": "NRIC புதுப்பிக்கவும்"},
+    {"en": "Fasting blood test & 3 highs check-up", "zh": "空腹抽血与“三高”体检", "ms": "Ujian darah puasa & pemeriksaan 3 serangkai", "ta": "உண்ணாவிரத இரத்த பரிசோதனை & 3 உயர் நிலை பரிசோதனை"},
+    {"en": "Knitting activity", "zh": "编织活动", "ms": "Aktiviti mengait", "ta": "பின்னல் செயல்பாடு"},
+    {"en": "Line dancing", "zh": "排舞", "ms": "Tarian barisan", "ta": "வரி நடனம்"},
+    {"en": "Dancing class", "zh": "跳舞班", "ms": "Kelas menari", "ta": "நடன வகுப்பு"},
+    {"en": "Singing class", "zh": "唱歌班", "ms": "Kelas menyanyi", "ta": "பாட்டு வகுப்பு"},
+    {"en": "Karaoke session", "zh": "卡拉OK", "ms": "Sesi karaoke", "ta": "கரோக்கி"},
+    {"en": "Tai Chi exercise", "zh": "太极拳", "ms": "Senaman Tai Chi", "ta": "தை சி உடற்பயிற்சி"},
+    {"en": "Qigong exercise", "zh": "气功", "ms": "Senaman Qigong", "ta": "சிகோங் உடற்பயிற்சி"},
+    {"en": "Calligraphy class", "zh": "书法班", "ms": "Kelas kaligrafi", "ta": "கையெழுத்து கலை வகுப்பு"},
+    {"en": "Painting class", "zh": "画画班", "ms": "Kelas melukis", "ta": "ஓவிய வகுப்பு"},
+    {"en": "Cooking class", "zh": "烹饪班", "ms": "Kelas memasak", "ta": "சமையல் வகுப்பு"},
+    {"en": "Baking class", "zh": "烘焙班", "ms": "Kelas membuat roti", "ta": "பேக்கிங் வகுப்பு"},
+    {"en": "Gardening", "zh": "园艺", "ms": "Berkebun", "ta": "தோட்டக்கலை"},
+    {"en": "Swimming", "zh": "游泳", "ms": "Berenang", "ta": "நீச்சல்"},
+    {"en": "Yoga class", "zh": "瑜伽班", "ms": "Kelas yoga", "ta": "யோகா வகுப்பு"},
+    {"en": "Board games", "zh": "下棋", "ms": "Permainan papan", "ta": "பலகை விளையாட்டு"},
+    {"en": "Mahjong", "zh": "打麻将", "ms": "Mahjong", "ta": "மாஜோங்"},
+    {"en": "Community gathering", "zh": "社区聚会", "ms": "Perjumpaan komuniti", "ta": "சமூக கூட்டம்"},
+    {"en": "Senior outing", "zh": "乐龄郊游", "ms": "Lawatan warga emas", "ta": "மூத்தோர் உலா"},
+    {"en": "Health talk", "zh": "健康讲座", "ms": "Ceramah kesihatan", "ta": "உடல்நல சொற்பொழிவு"},
+    {"en": "Volunteering", "zh": "做义工", "ms": "Kerja sukarela", "ta": "தன்னார்வ பணி"},
+    {"en": "Spectacles fitting", "zh": "配眼镜", "ms": "Tempah cermin mata", "ta": "கண்ணாடி அளவெடுத்தல்"},
+    {"en": "Physiotherapy session", "zh": "物理治疗复健", "ms": "Sesi fisioterapi", "ta": "பிசியோதெரபி அமர்வு"},
+    {"en": "Dermatology check-up", "zh": "皮肤科检查", "ms": "Pemeriksaan kulit", "ta": "தோல் பரிசோதனை"},
+    {"en": "Orthopaedic check-up", "zh": "骨科检查", "ms": "Pemeriksaan ortopedik", "ta": "எலும்பு பரிசோதனை"},
+    {"en": "Heart check-up", "zh": "心脏科检查", "ms": "Pemeriksaan jantung", "ta": "இதய பரிசோதனை"},
+    {"en": "Acupuncture", "zh": "针灸", "ms": "Akupunktur", "ta": "குத்தூசி மருத்துவம்"},
+    {"en": "Morning walk", "zh": "早起散步", "ms": "Berjalan pagi", "ta": "காலை நடைபயிற்சி"},
+    {"en": "Buy fruit", "zh": "买水果", "ms": "Beli buah", "ta": "பழம் வாங்கு"},
+    {"en": "Renew passport", "zh": "更新护照", "ms": "Perbaharui pasport", "ta": "பாஸ்போர்ட் புதுப்பிக்கவும்"},
+]
+
+_TODO_REVERSE_LOOKUP: dict[str, dict[str, str]] = {}
+for _grp in TODO_TERM_GROUPS:
+    for _val in _grp.values():
+        _TODO_REVERSE_LOOKUP[_val.strip().lower()] = _grp
+_TODO_REVERSE_LOOKUP["每6个月一次"] = _TODO_REVERSE_LOOKUP["every 6 months"]
+_TODO_REVERSE_LOOKUP["缴交水电费"] = _TODO_REVERSE_LOOKUP["pay utility bill"]
+_TODO_REVERSE_LOOKUP["交水电费"] = _TODO_REVERSE_LOOKUP["pay utility bill"]
+_TODO_REVERSE_LOOKUP["体检"] = {"en": "Health check-up", "zh": "体检", "ms": "Pemeriksaan kesihatan", "ta": "உடல்நலப் பரிசோதனை"}
+_TODO_REVERSE_LOOKUP["验血"] = {"en": "Blood test", "zh": "验血", "ms": "Ujian darah", "ta": "இரத்த பரிசோதனை"}
+_TODO_REVERSE_LOOKUP["抽血"] = {"en": "Blood test", "zh": "抽血", "ms": "Ujian darah", "ta": "இரத்த பரிசோதனை"}
+_TODO_REVERSE_LOOKUP["打针"] = {"en": "Injection / Jab", "zh": "打针", "ms": "Suntikan", "ta": "ஊசி"}
+_TODO_REVERSE_LOOKUP["剪头发"] = _TODO_REVERSE_LOOKUP["haircut"]
+_TODO_REVERSE_LOOKUP["公园散步"] = _TODO_REVERSE_LOOKUP["walk in the park"]
+_TODO_REVERSE_LOOKUP["取药"] = _TODO_REVERSE_LOOKUP["collect medicine"]
+_TODO_REVERSE_LOOKUP["复诊"] = _TODO_REVERSE_LOOKUP["follow-up visit"]
+_TODO_REVERSE_LOOKUP["看病"] = {"en": "See doctor", "zh": "看病", "ms": "Jumpa doktor", "ta": "மருத்துவரைப் பார்"}
+_TODO_REVERSE_LOOKUP["喝茶"] = {"en": "Tea / Breakfast", "zh": "喝茶", "ms": "Minum teh", "ta": "தேநீர் அருந்து"}
+_TODO_REVERSE_LOOKUP["pay my water bill"] = _TODO_REVERSE_LOOKUP["pay water bill"]
+_TODO_REVERSE_LOOKUP["bayar bil air"] = _TODO_REVERSE_LOOKUP["pay water bill"]
+
+
+_TASK_ACTION_TOKENS: list[dict[str, str]] = [
+    {"en": "check-up", "zh": "检查", "ms": "pemeriksaan", "ta": "பரிசோதனை"},
+    {"en": "appointment", "zh": "预约", "ms": "temujanji", "ta": "சந்திப்பு"},
+    {"en": "see doctor", "zh": "看医生", "ms": "jumpa doktor", "ta": "மருத்துவரைப் பார்"},
+    {"en": "see dentist", "zh": "看牙医", "ms": "jumpa doktor gigi", "ta": "பல் மருத்துவரைப் பார்"},
+    {"en": "collect", "zh": "拿", "ms": "ambil", "ta": "வாங்கு"},
+    {"en": "pick up", "zh": "取", "ms": "ambil", "ta": "எடு"},
+    {"en": "take", "zh": "吃", "ms": "makan", "ta": "சாப்பிடு"},
+    {"en": "pay", "zh": "交", "ms": "bayar", "ta": "செலுத்து"},
+    {"en": "buy", "zh": "买", "ms": "beli", "ta": "வாங்கு"},
+    {"en": "visit", "zh": "去", "ms": "lawat", "ta": "செல்"},
+    {"en": "walk", "zh": "散步", "ms": "berjalan", "ta": "நடைபயிற்சி"},
+    {"en": "exercise", "zh": "锻炼", "ms": "bersenam", "ta": "உடற்பயிற்சி"},
+    {"en": "vaccination", "zh": "打疫苗", "ms": "vaksinasi", "ta": "தடுப்பூசி"},
+    {"en": "medicine", "zh": "药", "ms": "ubat", "ta": "மருந்து"},
+    {"en": "pills", "zh": "药丸", "ms": "pil ubat", "ta": "மாத்திரை"},
+    {"en": "blood pressure", "zh": "血压", "ms": "tekanan darah", "ta": "இரத்த அழுத்தம்"},
+    {"en": "blood sugar", "zh": "血糖", "ms": "gula darah", "ta": "இரத்த சர்க்கரை"},
+    {"en": "cholesterol", "zh": "胆固醇", "ms": "kolesterol", "ta": "கொலஸ்ட்ரால்"},
+    {"en": "blood test", "zh": "抽血", "ms": "ujian darah", "ta": "இரத்த பரிசோதனை"},
+    {"en": "eye", "zh": "眼科", "ms": "mata", "ta": "கண்"},
+    {"en": "dental", "zh": "牙科", "ms": "pergigian", "ta": "பல்"},
+    {"en": "heart", "zh": "心脏", "ms": "jantung", "ta": "இதயம்"},
+    {"en": "water bill", "zh": "水费", "ms": "bil air", "ta": "தண்ணீர் கட்டணம்"},
+    {"en": "electricity bill", "zh": "电费", "ms": "bil elektrik", "ta": "மின்சார கட்டணம்"},
+    {"en": "utility bill", "zh": "水电费", "ms": "bil utiliti", "ta": "பயன்பாட்டுக் கட்டணம்"},
+    {"en": "groceries", "zh": "菜", "ms": "barang dapur", "ta": "மளிகை"},
+    {"en": "park", "zh": "公园", "ms": "taman", "ta": "பூங்கா"},
+    {"en": "market", "zh": "巴刹", "ms": "pasar", "ta": "சந்தை"},
+    {"en": "bank", "zh": "银行", "ms": "bank", "ta": "வங்கி"},
+    {"en": "family dinner", "zh": "家庭聚餐", "ms": "makan malam keluarga", "ta": "குடும்ப இரவு உணவு"},
+    {"en": "knitting", "zh": "编织", "ms": "mengait", "ta": "பின்னல்"},
+    {"en": "cooking", "zh": "烹饪", "ms": "memasak", "ta": "சமையல்"},
+    {"en": "baking", "zh": "烘焙", "ms": "membuat roti", "ta": "பேக்கிங்"},
+    {"en": "singing", "zh": "唱歌", "ms": "menyanyi", "ta": "பாட்டு"},
+    {"en": "dancing", "zh": "跳舞", "ms": "menari", "ta": "நடனம்"},
+    {"en": "calligraphy", "zh": "书法", "ms": "kaligrafi", "ta": "கையெழுத்து"},
+    {"en": "painting", "zh": "画画", "ms": "melukis", "ta": "ஓவியம்"},
+    {"en": "gardening", "zh": "园艺", "ms": "berkebun", "ta": "தோட்டக்கலை"},
+    {"en": "tai chi", "zh": "太极", "ms": "tai chi", "ta": "தை சி"},
+    {"en": "yoga", "zh": "瑜伽", "ms": "yoga", "ta": "யோகா"},
+    {"en": "swimming", "zh": "游泳", "ms": "berenang", "ta": "நீச்சல்"},
+    {"en": "volunteering", "zh": "义工", "ms": "sukarela", "ta": "தன்னார்வ"},
+    {"en": "community", "zh": "社区", "ms": "komuniti", "ta": "சமூக"},
+    {"en": "activity", "zh": "活动", "ms": "aktiviti", "ta": "செயல்பாடு"},
+    {"en": "class", "zh": "班", "ms": "kelas", "ta": "வகுப்பு"},
+    {"en": "lesson", "zh": "课", "ms": "pelajaran", "ta": "பாடம்"},
+    {"en": "club", "zh": "俱乐部", "ms": "kelab", "ta": "மன்றம்"},
+    {"en": "group", "zh": "小组", "ms": "kumpulan", "ta": "குழு"},
+    {"en": "session", "zh": "会", "ms": "sesi", "ta": "அமர்வு"},
+    {"en": "gathering", "zh": "聚会", "ms": "perjumpaan", "ta": "கூட்டம்"},
+    {"en": "talk", "zh": "讲座", "ms": "ceramah", "ta": "சொற்பொழிவு"},
+    {"en": "outing", "zh": "郊游", "ms": "lawatan", "ta": "உலா"},
+    {"en": "tea", "zh": "茶", "ms": "teh", "ta": "தேநீர்"},
+    {"en": "coffee", "zh": "咖啡", "ms": "kopi", "ta": "காபி"},
+    {"en": "fruit", "zh": "水果", "ms": "buah", "ta": "பழம்"},
+    {"en": "dermatology", "zh": "皮肤科", "ms": "kulit", "ta": "தோல்"},
+    {"en": "orthopaedic", "zh": "骨科", "ms": "ortopedik", "ta": "எலும்பு"},
+    {"en": "massage", "zh": "按摩", "ms": "urut", "ta": "மசாஜ்"},
+    {"en": "spectacles", "zh": "眼镜", "ms": "cermin mata", "ta": "கண்ணாடி"},
+    {"en": "grandchild", "zh": "孙子", "ms": "cucu", "ta": "பேரன்"},
+    {"en": "friend", "zh": "朋友", "ms": "kawan", "ta": "நண்பர்"},
+    {"en": "family", "zh": "家人", "ms": "keluarga", "ta": "குடும்பம்"},
+    {"en": "with", "zh": "陪", "ms": "bersama", "ta": "உடன்"},
+    {"en": "drink", "zh": "喝", "ms": "minum", "ta": "குடி"},
+    {"en": "watch", "zh": "看", "ms": "tonton", "ta": "பார்"},
+    {"en": "attend", "zh": "参加", "ms": "sertai", "ta": "கலந்துகொள்"},
+    {"en": "learn", "zh": "学", "ms": "belajar", "ta": "கற்றுக்கொள்"},
+]
+
+
+def tr_todo_text(text: str, language: str) -> str:
+    """Translate known todo titles, locations, due placeholders, frequencies, or tags across en/zh/ms/ta."""
+    clean = (text or "").strip()
+    if not clean:
+        return clean
+    lang = normalize_lang(language)
+    grp = _TODO_REVERSE_LOOKUP.get(clean.lower())
+    if grp:
+        return grp.get(lang, clean)
+    phrase_hit = PHRASE_MAP.get(lang, {}).get(clean)
+    if phrase_hit:
+        return phrase_hit
+    if lang == "en":
+        for src_table in PHRASE_MAP.values():
+            for en_key, localized_val in src_table.items():
+                if localized_val.strip().lower() == clean.lower():
+                    return en_key
+    # Handle comma-separated due prefixes like "Tomorrow, 3:00 PM" -> "<localized>, 3:00 PM"
+    if ", " in clean:
+        head, tail = clean.split(", ", 1)
+        tr_head = _TODO_REVERSE_LOOKUP.get(head.strip().lower())
+        if tr_head:
+            return f"{tr_head.get(lang, head)}, {tail}"
+    return clean
+
+
+def tr_task_title_offline(title: str, language: str) -> str:
+    """Compositional offline fallback translator for arbitrary task titles across en/zh/ms/ta."""
+    clean = (title or "").strip()
+    if not clean:
+        return clean
+    lang = normalize_lang(language)
+    grp_hit = _TODO_REVERSE_LOOKUP.get(clean.lower())
+    if grp_hit:
+        return grp_hit.get(lang, clean)
+    exact = tr_todo_text(clean, lang)
+    if exact != clean:
+        return exact
+
+    # Check if multi-token composition applies (only replace whole matched phrase segments)
+    working = clean
+    replacements: list[str] = []
+    has_cjk = bool(re.search(r"[\u4e00-\u9fff]", working))
+    sorted_toks = sorted(_TASK_ACTION_TOKENS, key=lambda g: len(g["zh"] if has_cjk else g["en"]), reverse=True)
+
+    if has_cjk:
+        if lang == "zh":
+            return clean
+        all_zh_tokens = sorted(
+            [*_TASK_ACTION_TOKENS, *_PLACE_TOKEN_GROUPS],
+            key=lambda g: len(g["zh"]),
+            reverse=True,
+        )
+        i = 0
+        while i < len(working):
+            if working[i].isspace() or working[i] in ("的", "了", "和", "与", "跟"):
+                if working[i] in ("和", "与"):
+                    replacements.append("&")
+                i += 1
+                continue
+            hit = False
+            for grp in all_zh_tokens:
+                src = grp["zh"]
+                if working.startswith(src, i):
+                    replacements.append(grp.get(lang, grp["en"]))
+                    i += len(src)
+                    hit = True
+                    break
+            if hit:
+                continue
+            ch = working[i]
+            if "\u4e00" <= ch <= "\u9fff":
+                latin = _ZH_CHAR_LATIN.get(ch, "")
+                if latin:
+                    replacements.append(_latin_word_to_ta(latin) if lang == "ta" else latin.lower())
+                i += 1
+            else:
+                j = i
+                while j < len(working) and not ("\u4e00" <= working[j] <= "\u9fff") and not working[j].isspace():
+                    j += 1
+                replacements.append(working[i:j])
+                i = j
+        # Head-initial reorder for Malay nouns like "mengait aktiviti" -> "Aktiviti mengait"
+        if lang == "ms" and len(replacements) >= 2 and replacements[-1].lower() in {
+            "aktiviti", "kelas", "sesi", "pemeriksaan", "temujanji", "bil", "ubat", "kelab", "kumpulan", "ceramah", "perjumpaan",
+        }:
+            replacements = [replacements[-1], *replacements[:-1]]
+        out = " ".join(r for r in replacements if r).strip()
+        if out:
+            return out[0].upper() + out[1:] if out[0].isascii() else out
+        return clean
+
+    # Non-CJK title: scan multi-word tokens from other languages only (never re-parse already-target phrases)
+    src_langs = [code for code in ("en", "ms") if code != lang]
+    lower = working.lower()
+    matched_tokens: list[str] = []
+    pos = 0
+    covered = 0
+    while pos < len(lower):
+        hit = False
+        for grp in sorted_toks:
+            for src_lang in src_langs:
+                src = grp[src_lang].lower()
+                if lower.startswith(src, pos):
+                    end_pos = pos + len(src)
+                    if (pos == 0 or not lower[pos - 1].isalnum()) and (end_pos == len(lower) or not lower[end_pos].isalnum()):
+                        matched_tokens.append(grp.get(lang, grp["en"]))
+                        covered += len(src.replace(" ", ""))
+                        pos = end_pos
+                        hit = True
+                        break
+            if hit:
+                break
+        if not hit:
+            pos += 1
+    non_ws_len = len(re.sub(r"[\s.,?!-]+", "", working))
+    if matched_tokens and non_ws_len and covered >= non_ws_len * 0.6:
+        sep = "" if lang == "zh" else " "
+        out = sep.join(matched_tokens).strip()
+        return out[0].upper() + out[1:] if out and out[0].isascii() else out
+    return clean
+
+
+# Offline multi-language venue/facility translation tables for en/zh/ms/ta fallback.
+_ZH_VENUE_SUFFIXES: list[tuple[str, dict[str, str]]] = [
+    ("综合诊疗所", {"en": "Polyclinic", "ms": "Poliklinik", "ta": "பாலிகிளினிக்", "zh": "综合诊疗所"}),
+    ("牙科诊所", {"en": "Dental Clinic", "ms": "Klinik Pergigian", "ta": "பல் கிளினிக்", "zh": "牙科诊所"}),
+    ("眼科诊所", {"en": "Eye Clinic", "ms": "Klinik Mata", "ta": "கண் கிளினிக்", "zh": "眼科诊所"}),
+    ("中医诊所", {"en": "TCM Clinic", "ms": "Klinik TCM", "ta": "சீன மருத்துவ கிளினிக்", "zh": "中医诊所"}),
+    ("家庭诊所", {"en": "Family Clinic", "ms": "Klinik Keluarga", "ta": "குடும்ப கிளினிக்", "zh": "家庭诊所"}),
+    ("诊疗所", {"en": "Clinic", "ms": "Klinik", "ta": "கிளினிக்", "zh": "诊疗所"}),
+    ("诊所", {"en": "Clinic", "ms": "Klinik", "ta": "கிளினிக்", "zh": "诊所"}),
+    ("综合医院", {"en": "General Hospital", "ms": "Hospital Besar", "ta": "பொது மருத்துவமனை", "zh": "综合医院"}),
+    ("医院", {"en": "Hospital", "ms": "Hospital", "ta": "மருத்துவமனை", "zh": "医院"}),
+    ("药房", {"en": "Pharmacy", "ms": "Farmasi", "ta": "மருந்தகம்", "zh": "药房"}),
+    ("民众俱乐部", {"en": "Community Club", "ms": "Kelab Masyarakat", "ta": "சமூக மன்றம்", "zh": "民众俱乐部"}),
+    ("联络所", {"en": "Community Club", "ms": "Kelab Masyarakat", "ta": "சமூக மன்றம்", "zh": "联络所"}),
+    ("乐龄护理中心", {"en": "Senior Care Centre", "ms": "Pusat Jagaan Warga Emas", "ta": "மூத்தோர் பராமரிப்பு மையம்", "zh": "乐龄护理中心"}),
+    ("乐龄中心", {"en": "Senior Centre", "ms": "Pusat Warga Emas", "ta": "மூத்தோர் மையம்", "zh": "乐龄中心"}),
+    ("中心", {"en": "Centre", "ms": "Pusat", "ta": "மையம்", "zh": "中心"}),
+]
+
+_PLACE_TOKEN_GROUPS: list[dict[str, str]] = [
+    {"zh": "南洋理工", "en": "Nanyang Polytechnic", "ms": "Politeknik Nanyang", "ta": "நன்யாங் பாலிடெக்னிக்"},
+    {"zh": "南阳理工", "en": "Nanyang Polytechnic", "ms": "Politeknik Nanyang", "ta": "நன்யாங் பாலிடெக்னிக்"},
+    {"zh": "理工学院", "en": "Polytechnic", "ms": "Politeknik", "ta": "பாலிடெக்னிக்"},
+    {"zh": "理工", "en": "Polytechnic", "ms": "Politeknik", "ta": "பாலிடெக்னிக்"},
+    {"zh": "南洋", "en": "Nanyang", "ms": "Nanyang", "ta": "நன்யாங்"},
+    {"zh": "南阳", "en": "Nanyang", "ms": "Nanyang", "ta": "நன்யாங்"},
+    {"zh": "得名", "en": "Deming", "ms": "Deming", "ta": "தெமிங்"},
+    {"zh": "德明", "en": "Dunman", "ms": "Dunman", "ta": "டன்மன்"},
+    {"zh": "大巴窑", "en": "Toa Payoh", "ms": "Toa Payoh", "ta": "தோ பாயோ"},
+    {"zh": "宏茂桥", "en": "Ang Mo Kio", "ms": "Ang Mo Kio", "ta": "அங் மோ கியோ"},
+    {"zh": "淡滨尼", "en": "Tampines", "ms": "Tampines", "ta": "தம்பனிஸ்"},
+    {"zh": "武吉巴督", "en": "Bukit Batok", "ms": "Bukit Batok", "ta": "புக்கிட் பாத்தோக்"},
+    {"zh": "武吉班让", "en": "Bukit Panjang", "ms": "Bukit Panjang", "ta": "புக்கிட் பாஞ்சாங்"},
+    {"zh": "武吉知马", "en": "Bukit Timah", "ms": "Bukit Timah", "ta": "புக்கிட் திமா"},
+    {"zh": "马林百列", "en": "Marine Parade", "ms": "Marine Parade", "ta": "மரீன் பரேட்"},
+    {"zh": "蔡厝港", "en": "Choa Chu Kang", "ms": "Choa Chu Kang", "ta": "சுவா சூ காங்"},
+    {"zh": "裕廊东", "en": "Jurong East", "ms": "Jurong East", "ta": "ஜூரோங் கிழக்கு"},
+    {"zh": "裕廊西", "en": "Jurong West", "ms": "Jurong West", "ta": "ஜூரோங் மேற்கு"},
+    {"zh": "裕廊", "en": "Jurong", "ms": "Jurong", "ta": "ஜூரோங்"},
+    {"zh": "金文泰", "en": "Clementi", "ms": "Clementi", "ta": "கிளமென்டி"},
+    {"zh": "女皇镇", "en": "Queenstown", "ms": "Queenstown", "ta": "குவீன்ஸ்டவுன்"},
+    {"zh": "巴西立", "en": "Pasir Ris", "ms": "Pasir Ris", "ta": "பாசிர் ரிஸ்"},
+    {"zh": "牛车水", "en": "Chinatown", "ms": "Chinatown", "ta": "சைனாடவுன்"},
+    {"zh": "陈笃生", "en": "Tan Tock Seng", "ms": "Tan Tock Seng", "ta": "டான் டொக் செங்"},
+    {"zh": "邱德拔", "en": "Khoo Teck Puat", "ms": "Khoo Teck Puat", "ta": "கூ டெக் புவாட்"},
+    {"zh": "黄廷方", "en": "Ng Teng Fong", "ms": "Ng Teng Fong", "ta": "எங் டெங் போங்"},
+    {"zh": "亚历山大", "en": "Alexandra", "ms": "Alexandra", "ta": "அலெக்ஸாண்ட்ரா"},
+    {"zh": "勿洛", "en": "Bedok", "ms": "Bedok", "ta": "பிடோக்"},
+    {"zh": "兀兰", "en": "Woodlands", "ms": "Woodlands", "ta": "உட்லண்ட்ஸ்"},
+    {"zh": "义顺", "en": "Yishun", "ms": "Yishun", "ta": "யிஷுன்"},
+    {"zh": "后港", "en": "Hougang", "ms": "Hougang", "ta": "ஹவ்காங்"},
+    {"zh": "榜鹅", "en": "Punggol", "ms": "Punggol", "ta": "பொங்கோல்"},
+    {"zh": "盛港", "en": "Sengkang", "ms": "Sengkang", "ta": "செங்காங்"},
+    {"zh": "碧山", "en": "Bishan", "ms": "Bishan", "ta": "பிஷான்"},
+    {"zh": "芽笼", "en": "Geylang", "ms": "Geylang", "ta": "கேலாங்"},
+    {"zh": "红山", "en": "Bukit Merah", "ms": "Bukit Merah", "ta": "புக்கிட் மேரா"},
+    {"zh": "加冷", "en": "Kallang", "ms": "Kallang", "ta": "காலாங்"},
+    {"zh": "欧南", "en": "Outram", "ms": "Outram", "ta": "ஊட்ரம்"},
+    {"zh": "海皇", "en": "HarbourFront", "ms": "HarbourFront", "ta": "ஹார்பர்ஃபிரண்ட்"},
+    {"zh": "先驱", "en": "Pioneer", "ms": "Pioneer", "ta": "பயனியர்"},
+    {"zh": "竹脚", "en": "KK", "ms": "KK", "ta": "கேகே"},
+    {"zh": "国大", "en": "NUH", "ms": "NUH", "ta": "என்.யு.எச்"},
+    {"zh": "樟宜", "en": "Changi", "ms": "Changi", "ta": "சாங்கி"},
+    {"zh": "新加坡", "en": "Singapore", "ms": "Singapura", "ta": "சிங்கப்பூர்"},
+    {"zh": "中央", "en": "Central", "ms": "Pusat", "ta": "மத்திய"},
+    {"zh": "社区", "en": "Community", "ms": "Komuniti", "ta": "சமூக"},
+    {"zh": "家庭", "en": "Family", "ms": "Keluarga", "ta": "குடும்ப"},
+    {"zh": "牙科", "en": "Dental", "ms": "Pergigian", "ta": "பல்"},
+    {"zh": "康健", "en": "Health", "ms": "Kesihatan", "ta": "ஆரோக்கிய"},
+    {"zh": "仁爱", "en": "Ren Ai", "ms": "Ren Ai", "ta": "ரென் ஐ"},
+]
+
+_ZH_CHAR_LATIN: dict[str, str] = {
+    "新": "Xin", "华": "Hua", "永": "Yong", "康": "Kang", "健": "Jian", "安": "An", "民": "Min",
+    "福": "Fu", "乐": "Le", "仁": "Ren", "爱": "Ai", "信": "Xin", "和": "He", "平": "Ping",
+    "瑞": "Rui", "德": "De", "明": "Ming", "光": "Guang", "东": "Dong", "西": "Xi", "南": "Nan",
+    "北": "Bei", "中": "Zhong", "天": "Tian", "大": "Da", "小": "Xiao", "宝": "Bao", "春": "Chun",
+    "金": "Jin", "银": "Yin", "海": "Hai", "山": "Shan", "林": "Lin", "陈": "Tan", "李": "Lee",
+    "张": "Teo", "王": "Ong", "黄": "Ng", "吴": "Goh", "蔡": "Chua", "杨": "Yeo", "刘": "Low",
+    "周": "Chew", "许": "Koh", "郑": "Tay", "谢": "Chia", "郭": "Quek", "曾": "Chan", "医": "Yi",
+    "生": "Sheng", "友": "You", "善": "Shan", "好": "Hao", "美": "Mei", "佳": "Jia", "顺": "Shun",
+    "兴": "Heng", "隆": "Long", "发": "Huat", "富": "Fu", "贵": "Gui", "荣": "Rong", "昌": "Chang",
+    "泰": "Tai", "丰": "Feng", "盛": "Sheng", "成": "Seng", "诚": "Cheng", "正": "Zheng", "清": "Qing",
+    "春": "Chun", "阳": "Yang", "得": "De", "名": "Ming", "理": "Li", "工": "Gong", "学": "Xue",
+    "院": "Yuan", "区": "Qu", "街": "Street", "路": "Road", "坊": "Square", "园": "Park", "港": "Port",
+    "编": "Bian", "织": "Zhi", "唱": "Chang", "歌": "Ge", "跳": "Tiao", "舞": "Wu", "画": "Hua",
+    "书": "Shu", "法": "Fa", "太": "Tai", "极": "Ji", "拳": "Quan", "泳": "Yong", "跑": "Pao",
+    "步": "Bu", "煮": "Zhu", "菜": "Cai", "茶": "Cha", "水": "Shui", "果": "Guo", "电": "Dian",
+    "脑": "Nao", "课": "Ke", "班": "Ban", "活": "Huo", "动": "Dong", "会": "Hui", "节": "Jie",
+    "庆": "Qing", "演": "Yan", "讲": "Jiang", "座": "Zuo", "陪": "Pei", "孙": "Sun", "子": "Zi",
+    "女": "Nv", "儿": "Er", "朋": "Peng", "家": "Jia", "花": "Hua", "洗": "Xi", "牙": "Ya",
+    "眼": "Yan", "镜": "Jing", "皮": "Pi", "肤": "Fu", "骨": "Gu", "心": "Xin", "脏": "Zang",
+    "肺": "Fei", "肾": "Shen", "胃": "Wei", "血": "Xue", "压": "Ya", "糖": "Tang", "药": "Yao",
+    "针": "Zhen", "灸": "Jiu", "按": "An", "摩": "Mo", "买": "Mai", "交": "Jiao", "领": "Ling",
+    "取": "Qu", "拿": "Na", "送": "Song", "接": "Jie", "看": "Kan", "听": "Ting", "打": "Da",
+    "做": "Zuo", "学": "Xue", "练": "Lian", "习": "Xi", "散": "San", "聚": "Ju", "餐": "Can", "饭": "Fan",
+}
+
+_LATIN_TO_TA: dict[str, str] = {
+    "Nanyang": "நன்யாங்",
+    "Deming": "தெமிங்",
+    "Polytechnic": "பாலிடெக்னிக்",
+    "Politeknik": "பாலிடெக்னிக்",
+    "Polyclinic": "பாலிகிளினிக்",
+    "Dental": "பல்",
+    "Clinic": "கிளினிக்",
+    "Hospital": "மருத்துவமனை",
+    "Pharmacy": "மருந்தகம்",
+    "Centre": "மையம்",
+    "Family": "குடும்ப",
+    "Community": "சமூக",
+    "Health": "ஆரோக்கிய",
+    "Singapore": "சிங்கப்பூர்",
+}
+
+_CONSONANT_TA: dict[str, str] = {
+    "b": "ப", "c": "ச", "d": "ட", "f": "ஃப", "g": "க", "h": "ஹ", "j": "ஜ", "k": "க",
+    "l": "ல", "m": "ம", "n": "ந", "p": "ப", "q": "க", "r": "ர", "s": "ச", "t": "ட",
+    "v": "வ", "w": "வ", "x": "க்ஸ்", "y": "ய", "z": "ஸ",
+}
+
+
+def _latin_word_to_ta(word: str) -> str:
+    clean = word.strip()
+    if not clean:
+        return ""
+    if clean in _LATIN_TO_TA:
+        return _LATIN_TO_TA[clean]
+    if any("\u0b80" <= ch <= "\u0bff" for ch in clean):
+        return clean
+    out: list[str] = []
+    for ch in clean.lower():
+        if ch in _CONSONANT_TA:
+            out.append(_CONSONANT_TO_TAMIL_OR_VOWEL(ch))
+    return "".join(out) or clean
+
+
+def _CONSONANT_TO_TAMIL_OR_VOWEL(ch: str) -> str:
+    return _CONSONANT_TA.get(ch, "")
+
+
+def _translate_zh_stem(stem: str, lang: str) -> list[str]:
+    """Translate or romanize a Chinese venue stem into spaced tokens for en/ms/ta."""
+    parts: list[str] = []
+    i = 0
+    sorted_tokens = sorted(_PLACE_TOKEN_GROUPS, key=lambda g: len(g["zh"]), reverse=True)
+    while i < len(stem):
+        if stem[i].isspace():
+            i += 1
+            continue
+        matched = False
+        for grp in sorted_tokens:
+            tok = grp["zh"]
+            if stem.startswith(tok, i):
+                parts.append(grp.get(lang, grp["en"]))
+                i += len(tok)
+                matched = True
+                break
+        if matched:
+            continue
+        ch = stem[i]
+        if "\u4e00" <= ch <= "\u9fff":
+            latin = _ZH_CHAR_LATIN.get(ch, "")
+            if latin:
+                parts.append(_latin_word_to_ta(latin) if lang == "ta" else latin)
+            i += 1
+        else:
+            j = i
+            while j < len(stem) and not ("\u4e00" <= stem[j] <= "\u9fff") and not stem[j].isspace():
+                j += 1
+            parts.append(stem[i:j])
+            i = j
+    return [p for p in parts if p]
+
+
+def tr_venue_text(venue: str, language: str) -> str:
+    """Offline fallback translation for clinic/hospital/venue names across en/zh/ms/ta."""
+    clean = (venue or "").strip()
+    if not clean:
+        return clean
+    lang = normalize_lang(language)
+
+    exact = tr_todo_text(clean, lang)
+    if exact != clean:
+        return exact
+
+    has_cjk = bool(re.search(r"[\u4e00-\u9fff]", clean))
+    has_tamil = bool(re.search(r"[\u0b80-\u0bff]", clean))
+
+    if has_cjk:
+        if lang == "zh":
+            return clean
+        matched_suffix: dict[str, str] | None = None
+        stem = clean
+        for zh_suf, suf_map in _ZH_VENUE_SUFFIXES:
+            if clean.endswith(zh_suf):
+                matched_suffix = suf_map
+                stem = clean[: -len(zh_suf)].strip()
+                break
+        stem_tokens = _translate_zh_stem(stem, lang)
+        suffix_word = matched_suffix[lang] if matched_suffix else ""
+        if lang == "ms" and suffix_word:
+            tokens = [suffix_word, *stem_tokens]
+        else:
+            tokens = [*stem_tokens, *([suffix_word] if suffix_word else [])]
+        result = " ".join(tok for tok in tokens if tok).strip()
+        return result or clean
+
+    if not has_tamil and lang in ("zh", "ms", "ta"):
+        # Handle "<Place> <Facility>" (English) or "<Facility> <Place>" (Malay)
+        working = clean
+        facility_hit: dict[str, str] | None = None
+        for _, suf_map in _ZH_VENUE_SUFFIXES:
+            for src_lang in ("en", "ms"):
+                cand = suf_map[src_lang]
+                pat_end = re.compile(rf"\b{re.escape(cand)}$", flags=re.IGNORECASE)
+                pat_start = re.compile(rf"^{re.escape(cand)}\b", flags=re.IGNORECASE)
+                if pat_end.search(working):
+                    facility_hit = suf_map
+                    working = pat_end.sub("", working).strip(" ,-")
+                    break
+                if pat_start.search(working):
+                    facility_hit = suf_map
+                    working = pat_start.sub("", working).strip(" ,-")
+                    break
+            if facility_hit:
+                break
+
+        stem_out = working
+        for grp in _PLACE_TOKEN_GROUPS:
+            for src_lang in ("en", "ms"):
+                if grp[src_lang].lower() == stem_out.lower():
+                    stem_out = grp[lang]
+                    break
+        if facility_hit:
+            if lang == "zh":
+                return f"{stem_out}{facility_hit['zh']}".strip()
+            if lang == "ms":
+                return f"{facility_hit['ms']} {stem_out}".strip()
+            if lang == "ta":
+                return f"{stem_out} {facility_hit['ta']}".strip()
+
+    return clean
+
+

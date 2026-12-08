@@ -2,8 +2,46 @@
 // From: Lace test infrastructure improvements (2025-10-03)
 // Context: Fixed 15 flaky tests by replacing arbitrary timeouts
 
-import type { ThreadManager } from '~/threads/thread-manager';
-import type { LaceEvent, LaceEventType } from '~/threads/types';
+export type LaceEventType = 'TOOL_CALL' | 'TOOL_RESULT' | 'AGENT_MESSAGE' | (string & {});
+
+export interface LaceEvent {
+  type: LaceEventType;
+  data?: {
+    id?: string;
+    [key: string]: unknown;
+  };
+}
+
+export interface ThreadManager {
+  getEvents(threadId: string): LaceEvent[];
+}
+
+function pollForCondition<T>(
+  evaluate: () => T | undefined,
+  timeoutMessage: () => string,
+  timeoutMs: number
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const startTime = Date.now();
+
+    const check = () => {
+      try {
+        const result = evaluate();
+        if (result !== undefined) {
+          resolve(result);
+        } else if (Date.now() - startTime > timeoutMs) {
+          reject(new Error(timeoutMessage()));
+        } else {
+          setTimeout(check, 10); // Poll every 10ms for efficiency
+        }
+      } catch (error) {
+        reject(error);
+      }
+    };
+
+    check();
+  });
+}
 
 /**
  * Wait for a specific event type to appear in thread
@@ -23,24 +61,11 @@ export function waitForEvent(
   eventType: LaceEventType,
   timeoutMs = 5000
 ): Promise<LaceEvent> {
-  return new Promise((resolve, reject) => {
-    const startTime = Date.now();
-
-    const check = () => {
-      const events = threadManager.getEvents(threadId);
-      const event = events.find((e) => e.type === eventType);
-
-      if (event) {
-        resolve(event);
-      } else if (Date.now() - startTime > timeoutMs) {
-        reject(new Error(`Timeout waiting for ${eventType} event after ${timeoutMs}ms`));
-      } else {
-        setTimeout(check, 10); // Poll every 10ms for efficiency
-      }
-    };
-
-    check();
-  });
+  return pollForCondition(
+    () => threadManager.getEvents(threadId).find((e) => e.type === eventType),
+    () => `Timeout waiting for ${eventType} event after ${timeoutMs}ms`,
+    timeoutMs
+  );
 }
 
 /**
@@ -64,28 +89,16 @@ export function waitForEventCount(
   count: number,
   timeoutMs = 5000
 ): Promise<LaceEvent[]> {
-  return new Promise((resolve, reject) => {
-    const startTime = Date.now();
-
-    const check = () => {
-      const events = threadManager.getEvents(threadId);
-      const matchingEvents = events.filter((e) => e.type === eventType);
-
-      if (matchingEvents.length >= count) {
-        resolve(matchingEvents);
-      } else if (Date.now() - startTime > timeoutMs) {
-        reject(
-          new Error(
-            `Timeout waiting for ${count} ${eventType} events after ${timeoutMs}ms (got ${matchingEvents.length})`
-          )
-        );
-      } else {
-        setTimeout(check, 10);
-      }
-    };
-
-    check();
-  });
+  let latestCount = 0;
+  return pollForCondition(
+    () => {
+      const matchingEvents = threadManager.getEvents(threadId).filter((e) => e.type === eventType);
+      latestCount = matchingEvents.length;
+      return matchingEvents.length >= count ? matchingEvents : undefined;
+    },
+    () => `Timeout waiting for ${count} ${eventType} events after ${timeoutMs}ms (got ${latestCount})`,
+    timeoutMs
+  );
 }
 
 /**
@@ -115,24 +128,11 @@ export function waitForEventMatch(
   description: string,
   timeoutMs = 5000
 ): Promise<LaceEvent> {
-  return new Promise((resolve, reject) => {
-    const startTime = Date.now();
-
-    const check = () => {
-      const events = threadManager.getEvents(threadId);
-      const event = events.find(predicate);
-
-      if (event) {
-        resolve(event);
-      } else if (Date.now() - startTime > timeoutMs) {
-        reject(new Error(`Timeout waiting for ${description} after ${timeoutMs}ms`));
-      } else {
-        setTimeout(check, 10);
-      }
-    };
-
-    check();
-  });
+  return pollForCondition(
+    () => threadManager.getEvents(threadId).find(predicate),
+    () => `Timeout waiting for ${description} after ${timeoutMs}ms`,
+    timeoutMs
+  );
 }
 
 // Usage example from actual debugging session:
