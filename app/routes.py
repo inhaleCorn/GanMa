@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ from app.assistant import (
     TranscriptionNotConfiguredError,
     analyze_letter,
     answer_question,
+    parse_todo_text,
     transcribe_audio,
     translate_letter_payload,
 )
@@ -53,6 +55,7 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
         state["evaluated_benefits"] = evaluate_benefits(state.get("profile", {}), language=lang)
         state["hotlines"] = localize_hotlines(state.get("hotlines", {}), language=lang)
         state["sample_letters"] = localize_sample_list(SAMPLE_LETTERS, language=lang)
+        state["voice_auto_detect"] = bool(os.getenv("GEMINI_API_KEY", "").strip())
         return state
 
     async def index(request: Request):
@@ -113,13 +116,32 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
 
     async def add_todo(request: Request) -> JSONResponse:
         body = await _read_json(request)
+        raw_title = str(body.get("title", ""))
+        due_date = str(body.get("due_date", "Soon"))
+        where = str(body.get("where", "To confirm"))
+        frequency = str(body.get("frequency", "One-time"))
+        tags = body.get("tags") if isinstance(body.get("tags"), list) else []
+
+        if body.get("smart_parse") and raw_title.strip():
+            lang = str(body.get("language") or store.get_state().get("language", "en"))
+            parsed = parse_todo_text(raw_title, language=lang)
+            raw_title = parsed["title"]
+            if not body.get("due_customized") and parsed["due_date"] not in {"Soon", "近期", "Tidak lama lagi", "விரைவில்"}:
+                due_date = parsed["due_date"]
+            if not body.get("where_customized") and parsed["where"] not in {"To confirm", "待确认", "Untuk disahkan", "உறுதிப்படுத்த வேண்டும்"}:
+                where = parsed["where"]
+            if not tags and parsed.get("tags"):
+                tags = parsed["tags"]
+            if frequency == "One-time" and parsed.get("frequency"):
+                frequency = parsed["frequency"]
+
         try:
             item = store.add_todo(
-                title=str(body.get("title", "")),
-                due_date=str(body.get("due_date", "Soon")),
-                where=str(body.get("where", "To confirm")),
-                frequency=str(body.get("frequency", "One-time")),
-                tags=body.get("tags") if isinstance(body.get("tags"), list) else [],
+                title=raw_title,
+                due_date=due_date,
+                where=where,
+                frequency=frequency,
+                tags=tags,
             )
         except ValueError as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
@@ -161,6 +183,21 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
             language=language,
             letter_context=letter_context,
         )
+        action = result.get("action")
+        if isinstance(action, dict) and action.get("type") == "add_todo":
+            todo_spec = action.get("todo") or {}
+            title = str(todo_spec.get("title", "")).strip()
+            if title:
+                item = store.add_todo(
+                    title=title,
+                    due_date=str(todo_spec.get("due_date") or "Soon"),
+                    where=str(todo_spec.get("where") or "To confirm"),
+                    frequency=str(todo_spec.get("frequency") or "One-time"),
+                    tags=todo_spec.get("tags") if isinstance(todo_spec.get("tags"), list) else [],
+                )
+                action["todo"] = item
+                result["todo"] = item
+                result["todos"] = store.get_state()["todos"]
         return JSONResponse(result)
 
     async def transcribe_voice(request: Request) -> JSONResponse:
@@ -173,6 +210,12 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
             return JSONResponse({"error": "Missing audio recording."}, status_code=400)
 
         mime_type = (getattr(upload, "content_type", None) or "").split(";", 1)[0].strip().lower()
+        mime_aliases = {
+            "video/mp4": "audio/mp4",
+            "audio/x-m4a": "audio/mp4",
+            "audio/x-wav": "audio/wav",
+        }
+        mime_type = mime_aliases.get(mime_type, mime_type)
         if mime_type not in SUPPORTED_AUDIO_MIME_TYPES:
             return JSONResponse({"error": "Unsupported audio format."}, status_code=415)
 
@@ -182,7 +225,8 @@ def create_app(store_path: Path | str | None = None) -> Starlette:
         if len(audio_bytes) > MAX_TRANSCRIPTION_BYTES:
             return JSONResponse({"error": "The audio recording is too large."}, status_code=413)
 
-        language = normalize_lang(str(form.get("language") or store.get_state().get("language", "en")))
+        raw_lang = str(form.get("language") or "auto").strip().lower()
+        language = "auto" if raw_lang == "auto" else normalize_lang(raw_lang)
         try:
             transcript = transcribe_audio(audio_bytes, mime_type, language)
         except TranscriptionNotConfiguredError as exc:

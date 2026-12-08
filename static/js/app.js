@@ -78,6 +78,9 @@ const I18N = {
     in_simple_words: "In simple words...",
     key_information: "Key information",
     delete_todo: "Delete task",
+    delete_todo_confirm_title: "Delete this task?",
+    delete_todo_confirm_sub: "This will remove \"{title}\" from your To-Do List.",
+    delete_todo_confirm_btn: "Yes, delete",
     deleted_todo_toast: "Task deleted",
     delete_todo_error: "Could not delete task",
     say_new_todo: "Say a new to-do",
@@ -178,7 +181,8 @@ const I18N = {
     voice_tomorrow: "Tomorrow",
     voice_add_todo: "Add To-Do",
     voice_ask_ganma: "Ask GanMa",
-    voice_mic_error: "Safari couldn't start voice input. Check this site's microphone permission, or use the keyboard microphone to dictate below.",
+    voice_no_speech: "Didn't catch that. Tap the pink mic to try again, tap Record voice, or type below.",
+    voice_mic_error: "Safari couldn't start live dictation. Tap Record voice below to allow microphone access, or use your keyboard mic.",
     voice_unsupported: "Voice playback is not supported in this browser.",
     scan_sub: "Lay the letter flat. Hold your phone above it.",
     fit_box: "Fit the whole letter inside the box",
@@ -298,6 +302,9 @@ const I18N = {
     in_simple_words: "简单来说……",
     key_information: "重要信息",
     delete_todo: "删除事项",
+    delete_todo_confirm_title: "确定要删除这个事项吗？",
+    delete_todo_confirm_sub: "这将从您的待办清单中移除“{title}”。",
+    delete_todo_confirm_btn: "确定删除",
     deleted_todo_toast: "已删除待办事项",
     delete_todo_error: "无法删除该事项",
     say_new_todo: "说出新的待办事项",
@@ -398,7 +405,8 @@ const I18N = {
     voice_tomorrow: "明天",
     voice_add_todo: "加入待办",
     voice_ask_ganma: "问问 GanMa",
-    voice_mic_error: "Safari 无法启动语音输入。请检查此网站的麦克风权限，或点按键盘上的麦克风进行听写。",
+    voice_no_speech: "刚才没听清楚。请点击上方粉色麦克风重试、点击“录制语音”，或在下方打字。",
+    voice_mic_error: "Safari 无法启动即时听写。请点击下方“录制语音”以允许麦克风权限，或使用键盘麦克风。",
     voice_unsupported: "当前浏览器不支持语音朗读。",
     scan_sub: "把信件放平，把手机拿在上方。",
     fit_box: "请把整封信放进框内",
@@ -518,6 +526,9 @@ const I18N = {
     in_simple_words: "Dengan kata mudah...",
     key_information: "Maklumat penting",
     delete_todo: "Padam tugas",
+    delete_todo_confirm_title: "Padam tugas ini?",
+    delete_todo_confirm_sub: "Ini akan membuang \"{title}\" daripada Senarai Tugas anda.",
+    delete_todo_confirm_btn: "Ya, padam",
     deleted_todo_toast: "Tugas dipadamkan",
     delete_todo_error: "Tidak dapat memadamkan tugas",
     say_new_todo: "Sebut tugas baharu",
@@ -618,7 +629,8 @@ const I18N = {
     voice_tomorrow: "Esok",
     voice_add_todo: "Tambah Tugas",
     voice_ask_ganma: "Tanya GanMa",
-    voice_mic_error: "Safari tidak dapat memulakan input suara. Semak kebenaran mikrofon laman ini atau gunakan mikrofon papan kekunci untuk imlak.",
+    voice_no_speech: "Tidak jelas tadi. Tekan mikrofon merah jambu untuk cuba lagi, tekan Rakam suara, atau taip di bawah.",
+    voice_mic_error: "Safari tidak dapat memulakan imlak terus. Tekan Rakam suara di bawah untuk benarkan akses mikrofon, atau guna mikrofon papan kekunci.",
     voice_unsupported: "Main balik suara tidak disokong dalam pelayar ini.",
     scan_sub: "Letakkan surat rata. Pegang telefon di atasnya.",
     fit_box: "Muatkan seluruh surat dalam kotak",
@@ -738,6 +750,9 @@ const I18N = {
     in_simple_words: "எளிய வார்த்தைகளில்...",
     key_information: "முக்கிய தகவல்",
     delete_todo: "பணியை நீக்கு",
+    delete_todo_confirm_title: "இந்தப் பணியை நீக்கவா?",
+    delete_todo_confirm_sub: "இது \"{title}\" என்பதை உங்கள் செய்ய வேண்டிய பட்டியலில் இருந்து நீக்கும்.",
+    delete_todo_confirm_btn: "ஆம், நீக்கு",
     deleted_todo_toast: "பணி நீக்கப்பட்டது",
     delete_todo_error: "பணியை நீக்க முடியவில்லை",
     say_new_todo: "புதிய பணியைச் சொல்லுங்கள்",
@@ -838,7 +853,8 @@ const I18N = {
     voice_tomorrow: "நாளை",
     voice_add_todo: "பட்டியலில் சேர்",
     voice_ask_ganma: "GanMa-விடம் கேள்",
-    voice_mic_error: "Safari-யில் குரல் உள்ளீட்டைத் தொடங்க முடியவில்லை. இந்தத் தளத்தின் மைக் அனுமதியைச் சரிபார்க்கவும் அல்லது விசைப்பலகை மைக்கைப் பயன்படுத்தவும்.",
+    voice_no_speech: "சரியாகக் கேட்கவில்லை. மீண்டும் முயற்சிக்க இளஞ்சிவப்பு மைக்கைத் தட்டவும், குரலைப் பதிவு செய் என்பதைத் தட்டவும், அல்லது கீழே தட்டச்சு செய்யவும்.",
+    voice_mic_error: "Safari-யில் நேரடி குரல் உள்ளீட்டைத் தொடங்க முடியவில்லை. மைக் அனுமதிக்கு கீழே உள்ள 'குரலைப் பதிவு செய்' என்பதைத் தட்டவும் அல்லது விசைப்பலகை மைக்கைப் பயன்படுத்தவும்.",
     voice_unsupported: "இந்த உலாவியில் குரல் வாசிப்பு ஆதரிக்கப்படவில்லை.",
     scan_sub: "கடிதத்தை தட்டையாக வைத்து மேலே போனைப் பிடியுங்கள்.",
     fit_box: "முழு கடிதத்தையும் கட்டத்திற்குள் வைக்கவும்",
@@ -900,7 +916,19 @@ const DATA_TERM_MAP = {
     "Diabetes": "糖尿病",
     "Health check-up for 3 highs": "“三高”健康检查",
     "Every 6 months": "每6个月一次",
+    "Daily": "每天",
+    "Weekly": "每周",
+    "Monthly": "每月",
+    "Every 2 weeks": "每两周",
+    "Every 3 months": "每3个月",
+    "Every year": "每年",
     "One-time": "一次性",
+    "Dental": "牙科",
+    "Health": "健康",
+    "Check-up": "体检",
+    "Bill": "账单",
+    "Dental clinic": "牙科诊所",
+    "Nanyang Polyclinic": "南洋综合诊疗所",
     "Toa Payoh Polyclinic": "大巴窑综合诊疗所",
     "Polyclinic": "综合诊疗所",
     "Soon": "近期",
@@ -930,7 +958,19 @@ const DATA_TERM_MAP = {
     "Diabetes": "Kencing manis",
     "Health check-up for 3 highs": "Pemeriksaan kesihatan 3 serangkai",
     "Every 6 months": "Setiap 6 bulan",
+    "Daily": "Setiap hari",
+    "Weekly": "Setiap minggu",
+    "Monthly": "Setiap bulan",
+    "Every 2 weeks": "Setiap 2 minggu",
+    "Every 3 months": "Setiap 3 bulan",
+    "Every year": "Setiap tahun",
     "One-time": "Sekali sahaja",
+    "Dental": "Pergigian",
+    "Health": "Kesihatan",
+    "Check-up": "Pemeriksaan",
+    "Bill": "Bil",
+    "Dental clinic": "Klinik pergigian",
+    "Nanyang Polyclinic": "Poliklinik Nanyang",
     "Toa Payoh Polyclinic": "Poliklinik Toa Payoh",
     "Polyclinic": "Poliklinik",
     "Soon": "Tidak lama lagi",
@@ -960,7 +1000,19 @@ const DATA_TERM_MAP = {
     "Diabetes": "சர்க்கரை நோய்",
     "Health check-up for 3 highs": "3 உயர்நிலை உடல்நலப் பரிசோதனை",
     "Every 6 months": "6 மாதங்களுக்கு ஒருமுறை",
+    "Daily": "தினமும்",
+    "Weekly": "வாரந்தோறும்",
+    "Monthly": "மாதந்தோறும்",
+    "Every 2 weeks": "2 வாரங்களுக்கு ஒருமுறை",
+    "Every 3 months": "3 மாதங்களுக்கு ஒருமுறை",
+    "Every year": "வருடந்தோறும்",
     "One-time": "ஒரு முறை",
+    "Dental": "பல் மருத்துவம்",
+    "Health": "உடல்நலம்",
+    "Check-up": "பரிசோதனை",
+    "Bill": "பில்",
+    "Dental clinic": "பல் மருத்துவமனை",
+    "Nanyang Polyclinic": "நன்யாங் பாலிகிளினிக்",
     "Toa Payoh Polyclinic": "தோ பாயோ பாலிகிளினிக்",
     "Polyclinic": "பாலிகிளினிக்",
     "Soon": "விரைவில்",
@@ -1166,7 +1218,7 @@ function stopSpeech() {
   document.querySelectorAll(".speaker-btn").forEach((b) => b.classList.remove("speaking"));
 }
 
-function speakText(text, btnEl) {
+function speakText(text, btnEl, overrideLang = null) {
   if (!("speechSynthesis" in window)) {
     showToast(t("voice_unsupported"));
     return;
@@ -1178,7 +1230,8 @@ function speakText(text, btnEl) {
   stopSpeech();
   const utter = new SpeechSynthesisUtterance(text);
   const langMap = { en: "en-SG", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
-  utter.lang = langMap[appState.data.language || "en"] || "en-SG";
+  const targetLang = overrideLang || (btnEl && btnEl.getAttribute("data-speak-lang")) || appState.data.language || "en";
+  utter.lang = langMap[targetLang] || "en-SG";
   utter.rate = 0.92;
   appState.speaking = true;
   if (btnEl) btnEl.classList.add("speaking");
@@ -1928,7 +1981,7 @@ function renderAsk() {
     <div class="assistant-reply-card">
       <div class="title-row" style="align-items:center;margin-bottom:8px;">
         <h2 class="answer-heading" style="margin:0;">${escapeHtml(res.heading)}</h2>
-        <button class="speaker-btn" style="width:40px;height:40px;" type="button" data-speak="${escapeHtml(res.spoken_summary || res.heading)}" aria-label="${escapeHtml(t("read_to_me"))}">
+        <button class="speaker-btn" style="width:40px;height:40px;" type="button" data-speak="${escapeHtml(res.spoken_summary || res.heading)}" data-speak-lang="${escapeHtml(res.detected_language || "")}" aria-label="${escapeHtml(t("read_to_me"))}">
           ${speakerIconSvg()}
         </button>
       </div>
@@ -2358,7 +2411,10 @@ async function askAssistant(question, letterContext = null, options = {}) {
       }),
     });
     const data = await res.json();
-    if (!options.keepRoute && data.action && data.action.type === "navigate" && data.action.route) {
+    if (Array.isArray(data.todos)) {
+      appState.data.todos = data.todos;
+    }
+    if (!options.keepRoute && data.action && (data.action.type === "navigate" || data.action.type === "add_todo") && data.action.route) {
       showToast(data.spoken_summary || data.action.label || data.action.route);
       navigate(data.action.route);
       return;
@@ -2423,26 +2479,33 @@ async function applyLanguageChange(language) {
 function openVoiceModal(mode = "ask") {
   const isTodo = mode === "todo";
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canRecordAudio = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && window.isSecureContext !== false);
+  const useAutoDetectMic = Boolean(appState.data && appState.data.voice_auto_detect && canRecordAudio);
   const greetingName = trData(appState.data.profile.greeting_name || "Uncle Teo");
   let recognition = null;
   let receivedFinalResult = false;
+  let latestTranscript = "";
+  let recognitionFailed = false;
+  let intentionalStop = false;
+  let retriedFallbackLang = false;
   let mediaStream = null;
   let mediaRecorder = null;
   let audioChunks = [];
   let transcribeOnStop = false;
+  let autoSubmitOnTranscript = false;
   let recordingTimeout = null;
 
-  const showVoiceError = () => {
+  const setVoiceStatus = (message) => {
     const status = document.getElementById("voiceStatusText");
-    if (status) status.textContent = t("voice_mic_error");
+    if (status) status.textContent = message;
   };
 
   openModal(`
     <div style="text-align:center;">
-      <div class="listening-pulse">${micIconSvg(34)}</div>
+      <button class="listening-pulse" type="button" id="voiceMicBtn" aria-label="${escapeHtml(t("tap_to_speak"))}">${micIconSvg(34)}</button>
       <h2 style="margin:0 0 6px;font-size:1.4375rem;">${isTodo ? escapeHtml(t("voice_say_todo")) : escapeHtml(t("voice_listening", { name: greetingName }))}</h2>
       <p class="card-sub" id="voiceStatusText" role="status" aria-live="polite" style="margin-bottom:14px;">
-        ${SpeechRec ? escapeHtml(t("voice_speak_or_type")) : escapeHtml(t("voice_no_mic"))}
+        ${useAutoDetectMic || SpeechRec ? escapeHtml(t("voice_speak_or_type")) : escapeHtml(t("voice_no_mic"))}
       </p>
       <form id="voiceFallbackForm">
         <div class="form-field" style="text-align:left;">
@@ -2469,6 +2532,7 @@ function openVoiceModal(mode = "ask") {
   `);
 
   const stopRec = () => {
+    intentionalStop = true;
     if (recognition) {
       const activeRecognition = recognition;
       recognition = null;
@@ -2478,11 +2542,34 @@ function openVoiceModal(mode = "ask") {
     }
   };
 
-  const recordVoiceBtn = document.getElementById("recordVoiceBtn");
-  const setVoiceStatus = (message) => {
-    const status = document.getElementById("voiceStatusText");
-    if (status) status.textContent = message;
+  const defaultTodoDue = t("voice_tomorrow");
+  const defaultTodoWhere = t("polyclinic_default");
+
+  const submitTranscript = async (rawText) => {
+    const cleanText = (rawText || "").trim();
+    if (!cleanText) return;
+    stopRec();
+    if (isTodo) {
+      const dueEl = document.getElementById("todoDueInput");
+      const whereEl = document.getElementById("todoWhereInput");
+      const due = (dueEl && dueEl.value.trim()) || "Soon";
+      const where = (whereEl && whereEl.value.trim()) || "To confirm";
+      const dueCustomized = due !== defaultTodoDue;
+      const whereCustomized = where !== defaultTodoWhere;
+      closeModal();
+      await createTodo(cleanText, due, where, "One-time", [], {
+        smartParse: true,
+        dueCustomized,
+        whereCustomized,
+      });
+    } else {
+      closeModal();
+      await askAssistant(cleanText);
+    }
   };
+
+  const recordVoiceBtn = document.getElementById("recordVoiceBtn");
+  const voiceMicBtn = document.getElementById("voiceMicBtn");
   const releaseMediaStream = () => {
     if (mediaStream) {
       mediaStream.getTracks().forEach((track) => track.stop());
@@ -2510,7 +2597,7 @@ function openVoiceModal(mode = "ask") {
       releaseMediaStream();
     }
   };
-  const sendRecordingForTranscription = async (blob, mimeType) => {
+  const sendRecordingForTranscription = async (blob, mimeType, autoSubmit = false) => {
     const formData = new FormData();
     const extension = mimeType.includes("mp4")
       ? "mp4"
@@ -2524,13 +2611,21 @@ function openVoiceModal(mode = "ask") {
               ? "mp3"
               : "webm";
     formData.append("audio", blob, `voice-recording.${extension}`);
-    formData.append("language", appState.data.language || "en");
+    formData.append("language", "auto");
 
     try {
       const response = await fetch("/api/transcribe-voice", { method: "POST", body: formData });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        console.error(`Voice transcription failed with HTTP ${response.status}.`);
+        console.error(`Voice transcription failed with HTTP ${response.status}:`, result.error || "");
+        if (response.status === 503 && SpeechRec && autoSubmit) {
+          startSpeechRecognition();
+          return;
+        }
+        if (response.status === 422) {
+          setVoiceStatus(t("voice_no_speech"));
+          return;
+        }
         setVoiceStatus(
           response.status === 503
             ? t("voice_transcription_unavailable")
@@ -2539,9 +2634,14 @@ function openVoiceModal(mode = "ask") {
         return;
       }
 
+      const transcriptText = (result.text || "").trim();
       const input = document.getElementById("voiceInputBox");
-      if (input) input.value = result.text || "";
-      setVoiceStatus(result.text ? t("voice_transcript_ready") : t("voice_transcription_failed"));
+      if (input) input.value = transcriptText;
+      if (autoSubmit && transcriptText) {
+        await submitTranscript(transcriptText);
+        return;
+      }
+      setVoiceStatus(transcriptText ? t("voice_transcript_ready") : t("voice_no_speech"));
     } catch (error) {
       console.error("Voice transcription request failed.", error);
       setVoiceStatus(t("voice_transcription_failed"));
@@ -2550,41 +2650,19 @@ function openVoiceModal(mode = "ask") {
     }
   };
 
-  document.getElementById("cancelVoiceModal").addEventListener("click", () => {
-    stopCloudRecording(false);
-    stopRec();
-    closeModal();
-  });
-
-  document.getElementById("voiceFallbackForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    stopCloudRecording(false);
-    stopRec();
-    const text = document.getElementById("voiceInputBox").value.trim();
-    if (!text) return;
-    if (isTodo) {
-      const due = document.getElementById("todoDueInput").value.trim() || "Soon";
-      const where = document.getElementById("todoWhereInput").value.trim() || "To confirm";
-      closeModal();
-      await createTodo(text, due, where);
-    } else {
-      closeModal();
-      await askAssistant(text);
-    }
-  });
-
-  recordVoiceBtn.addEventListener("click", async () => {
+  const startCloudRecording = async ({ autoSubmit = false } = {}) => {
     if (mediaRecorder && mediaRecorder.state === "recording") {
       stopCloudRecording(true);
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || window.isSecureContext === false) {
+    if (!canRecordAudio) {
       setVoiceStatus(t("voice_record_unsupported"));
       return;
     }
 
     stopRec();
     audioChunks = [];
+    autoSubmitOnTranscript = autoSubmit;
     recordVoiceBtn.disabled = true;
     try {
       mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2605,8 +2683,13 @@ function openVoiceModal(mode = "ask") {
       };
       recorder.onstop = async () => {
         const shouldTranscribe = transcribeOnStop;
+        const shouldAutoSubmit = autoSubmitOnTranscript;
         transcribeOnStop = false;
-        const recordedType = recorder.mimeType || audioChunks.find((chunk) => chunk.type)?.type || "audio/webm";
+        autoSubmitOnTranscript = false;
+        let recordedType = recorder.mimeType || audioChunks.find((chunk) => chunk.type)?.type || mimeType || "audio/webm";
+        if (recordedType.startsWith("video/mp4")) {
+          recordedType = "audio/mp4";
+        }
         const recording = new Blob(audioChunks, { type: recordedType });
         audioChunks = [];
         mediaRecorder = null;
@@ -2621,7 +2704,7 @@ function openVoiceModal(mode = "ask") {
           setRecordButton(t("voice_record_audio"));
           return;
         }
-        await sendRecordingForTranscription(recording, recordedType);
+        await sendRecordingForTranscription(recording, recordedType, shouldAutoSubmit);
       };
       recorder.onerror = (event) => {
         console.error("Audio recording failed.", event.error || event);
@@ -2636,53 +2719,122 @@ function openVoiceModal(mode = "ask") {
     } catch (error) {
       console.error("Could not request microphone access or start audio recording.", error);
       releaseMediaStream();
-      setVoiceStatus(t("voice_mic_error"));
       setRecordButton(t("voice_record_audio"));
+      if (autoSubmit && SpeechRec) {
+        startSpeechRecognition();
+      } else {
+        setVoiceStatus(t("voice_mic_error"));
+      }
     }
+  };
+
+  document.getElementById("cancelVoiceModal").addEventListener("click", () => {
+    stopCloudRecording(false);
+    stopRec();
+    closeModal();
   });
 
-  if (SpeechRec) {
+  document.getElementById("voiceFallbackForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    stopCloudRecording(false);
+    stopRec();
+    const text = document.getElementById("voiceInputBox").value.trim();
+    if (!text) return;
+    await submitTranscript(text);
+  });
+
+  recordVoiceBtn.addEventListener("click", () => startCloudRecording({ autoSubmit: true }));
+
+  const startSpeechRecognition = (overrideLang = null) => {
+    if (!SpeechRec) return;
+    stopRec();
+    intentionalStop = false;
+    receivedFinalResult = false;
+    latestTranscript = "";
+    recognitionFailed = false;
+    setVoiceStatus(t("voice_speak_or_type"));
     try {
       recognition = new SpeechRec();
       const langMap = { en: "en-SG", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
-      recognition.lang = langMap[appState.data.language || "en"] || "en-SG";
+      recognition.lang = overrideLang || langMap[appState.data.language || "en"] || "en-SG";
       recognition.interimResults = true;
       recognition.onresult = async (ev) => {
         const transcript = Array.from(ev.results).map((r) => r[0].transcript).join(" ");
+        latestTranscript = transcript.trim();
         const box = document.getElementById("voiceInputBox");
         if (box) box.value = transcript;
-        if (ev.results[ev.results.length - 1].isFinal && transcript.trim()) {
+        if (ev.results[ev.results.length - 1].isFinal && latestTranscript) {
           receivedFinalResult = true;
-          stopRec();
-          closeModal();
-          if (isTodo) {
-            await createTodo(transcript.trim(), "Soon", "To confirm");
-          } else {
-            await askAssistant(transcript.trim());
-          }
+          await submitTranscript(latestTranscript);
         }
       };
       recognition.onerror = (event) => {
+        if (intentionalStop || event.error === "aborted") return;
         console.error("Speech recognition failed.", event.error);
-        showVoiceError();
+        if (event.error === "language-unavailable" && !retriedFallbackLang) {
+          retriedFallbackLang = true;
+          const fallbackMap = { en: "en-US", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
+          startSpeechRecognition(fallbackMap[appState.data.language || "en"] || navigator.language || "en-US");
+          return;
+        }
+        if (event.error === "no-speech") {
+          setVoiceStatus(t("voice_no_speech"));
+          return;
+        }
+        recognitionFailed = true;
+        setVoiceStatus(t("voice_mic_error"));
       };
-      recognition.onend = () => {
-        if (!receivedFinalResult) showVoiceError();
+      recognition.onend = async () => {
+        if (intentionalStop || receivedFinalResult) return;
+        if (latestTranscript) {
+          receivedFinalResult = true;
+          await submitTranscript(latestTranscript);
+          return;
+        }
+        if (!recognitionFailed) {
+          setVoiceStatus(t("voice_no_speech"));
+        }
       };
       recognition.start();
     } catch (error) {
       console.error("Could not start speech recognition.", error);
-      showVoiceError();
+      recognitionFailed = true;
+      setVoiceStatus(t("voice_mic_error"));
     }
+  };
+
+  if (voiceMicBtn) {
+    voiceMicBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopCloudRecording(true);
+      } else if (useAutoDetectMic || !SpeechRec || recognitionFailed) {
+        startCloudRecording({ autoSubmit: true });
+      } else {
+        startSpeechRecognition();
+      }
+    });
+  }
+
+  if (useAutoDetectMic) {
+    startCloudRecording({ autoSubmit: true });
+  } else if (SpeechRec) {
+    startSpeechRecognition();
   }
 }
 
-async function createTodo(title, due_date = "Soon", where = "To confirm", frequency = "One-time", tags = []) {
+async function createTodo(title, due_date = "Soon", where = "To confirm", frequency = "One-time", tags = [], options = {}) {
   try {
+    const payload = { title, due_date, where, frequency, tags };
+    if (options.smartParse) {
+      payload.smart_parse = true;
+      payload.language = appState.data.language || "en";
+      payload.due_customized = Boolean(options.dueCustomized);
+      payload.where_customized = Boolean(options.whereCustomized);
+    }
     const res = await fetch("/api/todos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, due_date, where, frequency, tags }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (res.ok) {
@@ -3077,21 +3229,39 @@ function bindDynamicHandlers() {
   });
 
   document.querySelectorAll("[data-delete-todo-id]").forEach((el) => {
-    el.addEventListener("click", async () => {
+    el.addEventListener("click", () => {
       const id = el.getAttribute("data-delete-todo-id");
-      try {
-        const res = await fetch(`/api/todos/${encodeURIComponent(id)}`, { method: "DELETE" });
-        if (res.ok) {
-          const data = await res.json();
-          appState.data.todos = data.todos;
-          render();
-          showToast(t("deleted_todo_toast"));
-        } else {
+      const current = (appState.data.todos || []).find((x) => x.id === id);
+      const taskTitle = trData((current && current.title) || t("delete_todo"));
+      openModal(`
+        <h2 style="margin:0 0 8px;font-size:1.375rem;" id="deleteTodoConfirmTitle">${escapeHtml(t("delete_todo_confirm_title"))}</h2>
+        <p class="card-sub" style="margin-bottom:16px;font-size:1rem;" id="deleteTodoConfirmDesc">${escapeHtml(t("delete_todo_confirm_sub", { title: taskTitle }))}</p>
+        <div class="btn-row-2">
+          <button class="btn-sm-outline" type="button" id="cancelDeleteTodoBtn">${escapeHtml(t("cancel"))}</button>
+          <button class="btn-sm-solid" style="background:var(--red-singpass);border-color:var(--red-singpass);" type="button" id="confirmDeleteTodoBtn">${escapeHtml(t("delete_todo_confirm_btn"))}</button>
+        </div>
+      `, "deleteTodoConfirmTitle", "deleteTodoConfirmDesc");
+      document.getElementById("cancelDeleteTodoBtn").addEventListener("click", closeModal);
+      const confirmBtn = document.getElementById("confirmDeleteTodoBtn");
+      confirmBtn.addEventListener("click", async () => {
+        confirmBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/todos/${encodeURIComponent(id)}`, { method: "DELETE" });
+          if (res.ok) {
+            const data = await res.json();
+            appState.data.todos = data.todos;
+            closeModal();
+            render();
+            showToast(t("deleted_todo_toast"));
+          } else {
+            confirmBtn.disabled = false;
+            showToast(t("delete_todo_error"));
+          }
+        } catch (_) {
+          confirmBtn.disabled = false;
           showToast(t("delete_todo_error"));
         }
-      } catch (_) {
-        showToast(t("delete_todo_error"));
-      }
+      });
     });
   });
 
