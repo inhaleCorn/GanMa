@@ -1178,6 +1178,7 @@ const appState = {
   route: getInitialRoute(),
   history: [],
   benefitsAutoOpen: false,
+  benefitTab: "all",
   todoFilter: "all",
   askResult: null,
   askHistory: [],
@@ -1931,11 +1932,13 @@ function benefitTodoExists(b) {
 function renderBenefits() {
   const evaluated = appState.data.evaluated_benefits || { summary: {}, categories: {}, ranked: [] };
   const summary = evaluated.summary || {};
-  const ranked = (evaluated.ranked || []).filter((b) => b.eligible);
+  const allRanked = (evaluated.ranked || []).filter((b) => b.eligible);
+  const tab = appState.benefitTab || "all";
+  const ranked = tab === "all" ? allRanked : allRanked.filter((b) => b.category === tab);
   const actions = ranked.filter((b) => b.kind === "action");
   const cards = ranked.filter((b) => b.kind === "card");
   const autos = ranked.filter((b) => b.kind === "auto");
-  const autoOpen = Boolean(appState.benefitsAutoOpen);
+  const autoOpen = Boolean(appState.benefitsAutoOpen) || tab !== "all";
   const cashNames = { "cpf-life": t("cash_cpf"), "cdc-vouchers": t("cash_cdc"), "gst-voucher": t("cash_gstv"), "ap-seniors-bonus": t("cash_bonus") };
   const breakdown = (summary.cash_parts || []).map((p) => `${cashNames[p.id] || p.id} ${p.amount}`).join(" + ");
   const totalText = t("benefits_total_cash", { amount: summary.yearly_cash_label || "" });
@@ -1978,7 +1981,7 @@ function renderBenefits() {
         ${speakerIconSvg()}
       </button>
     </div>
-    <p class="benefits-checked-line"><span aria-hidden="true">✓</span> ${escapeHtml(t("benefits_checked_line", { count: summary.eligible_count || ranked.length }))}</p>
+    <p class="benefits-checked-line"><span aria-hidden="true">✓</span> ${escapeHtml(t("benefits_checked_line", { count: summary.eligible_count || allRanked.length }))}</p>
 
     <div class="benefits-total-card">
       <div class="benefits-total-lead">${escapeHtml(t("benefits_total_lead"))}</div>
@@ -1987,8 +1990,18 @@ function renderBenefits() {
       <div class="benefits-total-extra">${escapeHtml(t("benefits_total_extra"))}</div>
     </div>
 
-    <div class="section-heading benefits-todo-heading">${escapeHtml(t("benefits_todo_heading", { count: actions.length }))}</div>
-    ${actions.length ? actions.map(actionCard).join("") : `<div class="card"><p class="card-sub" style="margin:0;">${escapeHtml(t("benefits_todo_none"))}</p></div>`}
+    <div class="tab-strip benefits-tabs" role="group" style="grid-template-columns:repeat(4, 1fr);">
+      ${["all", "govbenefits", "medihealth", "chas"]
+        .map((k) => `<button class="tab-pill ${tab === k ? "active" : ""}" type="button" data-benefit-tab="${k}" aria-pressed="${tab === k ? "true" : "false"}">${escapeHtml(t("tab_" + k))}</button>`)
+        .join("")}
+    </div>
+
+    ${
+      actions.length || tab === "all"
+        ? `<div class="section-heading benefits-todo-heading">${escapeHtml(t("benefits_todo_heading", { count: actions.length }))}</div>
+    ${actions.length ? actions.map(actionCard).join("") : `<div class="card"><p class="card-sub" style="margin:0;">${escapeHtml(t("benefits_todo_none"))}</p></div>`}`
+        : ""
+    }
 
     ${
       cards.length
@@ -3530,9 +3543,17 @@ function bindDynamicHandlers() {
   if (benefitsAutoToggle) {
     benefitsAutoToggle.addEventListener("click", () => {
       appState.benefitsAutoOpen = !appState.benefitsAutoOpen;
+      if (!appState.benefitsAutoOpen) appState.benefitTab = "all";
       render();
     });
   }
+
+  document.querySelectorAll("[data-benefit-tab]").forEach((el) => {
+    el.addEventListener("click", () => {
+      appState.benefitTab = el.getAttribute("data-benefit-tab");
+      render();
+    });
+  });
 
   document.querySelectorAll("[data-claim-benefit]").forEach((el) => {
     el.addEventListener("click", () => {
