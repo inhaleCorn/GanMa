@@ -1834,6 +1834,10 @@ function renderTodos() {
   `;
 }
 
+function benefitsSummary() {
+  return (appState.data.evaluated_benefits || {}).summary || {};
+}
+
 function renderOthers() {
   const { profile, todos } = appState.data;
   const activeCount = (todos || []).filter((x) => !x.done).length;
@@ -1876,7 +1880,11 @@ function renderOthers() {
       </span>
       <span class="menu-card-body">
         <div class="menu-card-title">${escapeHtml(t("my_benefits"))}</div>
-        <div class="menu-card-sub">${escapeHtml(t("others_benefits_sub"))}</div>
+        <div class="menu-card-sub">${escapeHtml((() => {
+          const n = benefitsSummary().action_count;
+          if (!n) return t("others_benefits_sub");
+          return n === 1 ? t("others_benefits_todo_one") : t("others_benefits_todo", { count: n });
+        })())}</div>
       </span>
       <span class="chevron-right">›</span>
     </button>
@@ -2086,7 +2094,7 @@ function renderProfile() {
     <button class="menu-card" style="margin-top:16px;" type="button" data-nav="benefits">
       <span class="menu-card-body">
         <div class="menu-card-title" style="font-size:1.125rem;">${escapeHtml(t("my_benefits"))}</div>
-        <div class="menu-card-sub">${escapeHtml(t("profile_benefits_sub"))}</div>
+        <div class="menu-card-sub">${escapeHtml(benefitsSummary().yearly_cash_label ? t("profile_benefits_total", { amount: benefitsSummary().yearly_cash_label }) : t("profile_benefits_sub"))}</div>
       </span>
       <span class="chevron-right">›</span>
     </button>
