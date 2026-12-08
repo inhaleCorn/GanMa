@@ -268,6 +268,7 @@ def test_mic_fab_css_and_no_decorative_borders(tmp_path: Path) -> None:
     assert ".nav-mic-tab.active::before" not in css_res.text
     assert ".peranakan-ribbon" not in css_res.text
     assert ".login-hero::after" not in css_res.text
+    assert "#screenContainer:has(> .benefits-checked-line) > .benefit-action-card" in css_res.text
     assert "--pink: #d83879;" in css_res.text
     assert "--green: #1d6e52;" in css_res.text
     assert "z-index: 2;" in css_res.text

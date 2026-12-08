@@ -2225,6 +2225,11 @@ html, body {
   border: 2px solid var(--amber-border);
 }
 
+#screenContainer:has(> .benefits-checked-line) > .benefit-action-card {
+  background: var(--surface-warm-cream);
+  box-shadow: none;
+}
+
 .benefit-card-head {
   display: flex;
   justify-content: space-between;
