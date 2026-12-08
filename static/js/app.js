@@ -82,6 +82,7 @@ const I18N = {
     delete_todo_confirm_sub: "This will remove \"{title}\" from your To-Do List.",
     delete_todo_confirm_btn: "Yes, delete",
     deleted_todo_toast: "Task deleted",
+    next_recurring_toast: "Done! Next one added for {date}",
     delete_todo_error: "Could not delete task",
     say_new_todo: "Say a new to-do",
     remind_modal_title: "Set To-Do Notification",
@@ -334,6 +335,7 @@ const I18N = {
     delete_todo_confirm_sub: "这将从您的待办清单中移除“{title}”。",
     delete_todo_confirm_btn: "确定删除",
     deleted_todo_toast: "已删除待办事项",
+    next_recurring_toast: "完成！已添加下一次：{date}",
     delete_todo_error: "无法删除该事项",
     say_new_todo: "说出新的待办事项",
     remind_modal_title: "设置待办提醒",
@@ -586,6 +588,7 @@ const I18N = {
     delete_todo_confirm_sub: "Ini akan membuang \"{title}\" daripada Senarai Tugas anda.",
     delete_todo_confirm_btn: "Ya, padam",
     deleted_todo_toast: "Tugas dipadamkan",
+    next_recurring_toast: "Selesai! Yang seterusnya ditambah untuk {date}",
     delete_todo_error: "Tidak dapat memadamkan tugas",
     say_new_todo: "Sebut tugas baharu",
     remind_modal_title: "Tetapkan Pemberitahuan Tugas",
@@ -838,6 +841,7 @@ const I18N = {
     delete_todo_confirm_sub: "இது \"{title}\" என்பதை உங்கள் செய்ய வேண்டிய பட்டியலில் இருந்து நீக்கும்.",
     delete_todo_confirm_btn: "ஆம், நீக்கு",
     deleted_todo_toast: "பணி நீக்கப்பட்டது",
+    next_recurring_toast: "முடிந்தது! அடுத்தது {date} க்கு சேர்க்கப்பட்டது",
     delete_todo_error: "பணியை நீக்க முடியவில்லை",
     say_new_todo: "புதிய பணியைச் சொல்லுங்கள்",
     remind_modal_title: "நினைவூட்டல் அமைக்கவும்",
@@ -3605,7 +3609,11 @@ function bindDynamicHandlers() {
         const data = await res.json();
         appState.data.todos = data.todos;
         render();
-        showToast(data.todo.done ? t("marked_done_toast") : t("moved_back_toast"));
+        if (data.todo.done && data.next_todo) {
+          showToast(t("next_recurring_toast", { date: trData(data.next_todo.due_date) }));
+        } else {
+          showToast(data.todo.done ? t("marked_done_toast") : t("moved_back_toast"));
+        }
       }
     });
   });

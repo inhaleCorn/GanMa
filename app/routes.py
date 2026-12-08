@@ -241,8 +241,16 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         item = store.toggle_todo_done(todo_id, user_id=user_id)
         if item is None:
             return JSONResponse({"error": "To-do not found"}, status_code=404)
+        next_todo = item.pop("next_todo", None)
         state = store.get_state(user_id=user_id)
-        return JSONResponse({"todo": item, "todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))})
+        language = state.get("language", "en")
+        if next_todo:
+            next_todo = translate_todos_payload([next_todo], language=language)[0]
+        return JSONResponse({
+            "todo": item,
+            "next_todo": next_todo,
+            "todos": translate_todos_payload(state["todos"], language=language),
+        })
 
     async def toggle_todo_remind(request: Request) -> JSONResponse:
         user_id = _current_user_id(request)

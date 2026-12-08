@@ -1170,3 +1170,76 @@ def test_milestone_1_repository_isolation_and_singpass_oidc(monkeypatch, tmp_pat
     monkeypatch.setenv("SINGPASS_DEMO_MODE", "false")
     blocked = client_b.post("/api/auth/singpass", json={"persona_id": "teo"})
     assert blocked.status_code == 403
+
+
+# ---------------------------------------------------------------------------
+# Milestone 3.3: recurring check-ups
+# ---------------------------------------------------------------------------
+
+
+def test_next_due_date_rules() -> None:
+    from datetime import datetime
+
+    from app.storage import next_due_date
+
+    done_on = datetime(2026, 12, 8)
+    assert next_due_date("15 Jan 2027", "Every 6 months", done_on) == "15 Jul 2027"
+    assert next_due_date("Friday, 15 January 2027", "Monthly", done_on) == "15 Feb 2027"
+    assert next_due_date("15 Jan 2027, 9:30 AM", "Weekly", done_on) == "22 Jan 2027, 9:30 AM"
+    # 31 Jan + 1 month clamps to the end of February
+    assert next_due_date("31 Jan 2027", "Monthly", done_on) == "28 Feb 2027"
+    assert next_due_date("15 Jan 2027", "Every year", done_on) == "15 Jan 2028"
+    # No real date ("Soon") -> count from the day it was done
+    assert next_due_date("Soon", "Every 2 weeks", done_on) == "22 Dec 2026"
+    # Overdue task never gets a date in the past
+    assert next_due_date("1 Jan 2026", "Every 3 months", done_on) == "1 Jan 2027"
+    # One-time tasks are left alone
+    assert next_due_date("15 Jan 2027", "One-time", done_on) == "15 Jan 2027"
+
+
+def test_recurring_todo_creates_next_and_undo_removes_it(tmp_path: Path) -> None:
+    from datetime import datetime, timedelta
+
+    from app.storage import next_due_date
+
+    client = _client(tmp_path)
+    due = datetime.now() + timedelta(days=10)
+    due_text = f"{due.day} {due:%b %Y}"
+    created = client.post(
+        "/api/todos",
+        json={"title": "Eye check-up", "due_date": due_text, "where": "Polyclinic", "frequency": "Monthly"},
+    )
+    assert created.status_code == 201
+    todo_id = created.json()["todo"]["id"]
+
+    # Tick done -> next occurrence is created one month later
+    done = client.post(f"/api/todos/{todo_id}/done").json()
+    assert done["todo"]["done"] is True
+    nxt = done["next_todo"]
+    assert nxt is not None
+    assert nxt["done"] is False
+    assert nxt["frequency"] == "Monthly"
+    assert nxt["where"] == "Polyclinic"
+    assert nxt["due_date"] == next_due_date(due_text, "Monthly")
+    open_copies = [t for t in done["todos"] if t["title"] == "Eye check-up" and not t.get("done")]
+    assert len(open_copies) == 1
+
+    # Untick (mistake) -> the auto-created next one is removed again
+    undone = client.post(f"/api/todos/{todo_id}/done").json()
+    assert undone["todo"]["done"] is False
+    assert undone["next_todo"] is None
+    assert [t["title"] for t in undone["todos"]].count("Eye check-up") == 1
+
+    # Tick again -> exactly one next occurrence, no duplicates
+    again = client.post(f"/api/todos/{todo_id}/done").json()
+    open_copies = [t for t in again["todos"] if t["title"] == "Eye check-up" and not t.get("done")]
+    assert len(open_copies) == 1
+
+
+def test_one_time_todo_does_not_repeat(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    created = client.post("/api/todos", json={"title": "Collect spectacles", "due_date": "Tomorrow"})
+    todo_id = created.json()["todo"]["id"]
+    done = client.post(f"/api/todos/{todo_id}/done").json()
+    assert done["todo"]["done"] is True
+    assert done["next_todo"] is None

@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -616,18 +616,51 @@ class Store:
             return new_item
 
     def toggle_todo_done(self, todo_id: str, user_id: str = "default") -> dict[str, Any] | None:
-        today = datetime.now().strftime("%d %b %Y").lstrip("0")
+        """Tick a to-do done (or undo it).
+
+        Recurring tasks ("Every 6 months", "Monthly", ...) automatically get their
+        next occurrence when ticked done. Unticking removes that auto-created next
+        occurrence again, so tapping back and forth never makes duplicates.
+        The created item is returned under the key "next_todo" (not saved in the store).
+        """
+        now = datetime.now()
+        today = f"{now.day} {now:%b %Y}"
         with _LOCK:
             data = self.repository.load_user_state(user_id)
-            for item in data["todos"]:
-                if item["id"] == todo_id:
-                    item["done"] = not bool(item.get("done", False))
-                    if item["done"]:
-                        item["last_done"] = today
-                    else:
-                        item.setdefault("due_date", "Soon")
-                    self.repository.save_user_state(user_id, data)
-                    return item
+            todos = data["todos"]
+            for index, item in enumerate(todos):
+                if item["id"] != todo_id:
+                    continue
+                item["done"] = not bool(item.get("done", False))
+                next_item: dict[str, Any] | None = None
+                if item["done"]:
+                    item["last_done"] = today
+                    if _frequency_step(item.get("frequency")) and not item.get("next_id"):
+                        next_item = {
+                            "id": f"todo-{uuid.uuid4().hex[:8]}",
+                            "title": item.get("title", ""),
+                            "frequency": item.get("frequency"),
+                            "tags": list(item.get("tags") or []),
+                            "due_date": next_due_date(item.get("due_date"), item.get("frequency"), done_on=now),
+                            "where": item.get("where", "To confirm"),
+                            "reminded": False,
+                            "done": False,
+                            "recurring_from": item["id"],
+                        }
+                        item["next_id"] = next_item["id"]
+                        todos.insert(index, next_item)
+                else:
+                    item.setdefault("due_date", "Soon")
+                    next_id = item.pop("next_id", None)
+                    if next_id:
+                        # Undo: drop the auto-created next occurrence if it hasn't been touched.
+                        data["todos"] = [
+                            t for t in todos if not (t["id"] == next_id and not t.get("done"))
+                        ]
+                self.repository.save_user_state(user_id, data)
+                result = dict(item)
+                result["next_todo"] = next_item
+                return result
             return None
 
     def toggle_todo_remind(
@@ -658,3 +691,81 @@ class Store:
                 return False
             self.repository.save_user_state(user_id, data)
             return True
+
+
+# ---------------------------------------------------------------------------
+# Recurring to-dos (Milestone 3.3)
+# ---------------------------------------------------------------------------
+
+# frequency label -> (days, months) to step forward
+RECURRING_STEPS: dict[str, tuple[int, int]] = {
+    "Daily": (1, 0),
+    "Weekly": (7, 0),
+    "Every 2 weeks": (14, 0),
+    "Monthly": (0, 1),
+    "Every 3 months": (0, 3),
+    "Every 6 months": (0, 6),
+    "Every year": (0, 12),
+}
+
+_DATE_FORMATS = ("%d %b %Y", "%d %B %Y", "%A, %d %B %Y", "%A, %d %b %Y", "%a, %d %b %Y", "%a %d %b %Y")
+
+
+def _frequency_step(frequency: Any) -> tuple[int, int] | None:
+    return RECURRING_STEPS.get(str(frequency or "").strip())
+
+
+def _parse_due_date(due_date: Any) -> tuple[datetime, str] | None:
+    """Parse '15 Jan 2027', 'Friday, 15 January 2027' or '15 Jan 2027, 9:30 AM'.
+
+    Returns (date, time_suffix) where time_suffix is e.g. ', 9:30 AM' or ''.
+    """
+    text = str(due_date or "").strip()
+    if not text:
+        return None
+    candidates = [(text, "")]
+    if "," in text:
+        head, _, tail = text.rpartition(",")
+        candidates.append((head.strip(), f", {tail.strip()}"))
+    for date_part, suffix in candidates:
+        for fmt in _DATE_FORMATS:
+            try:
+                return datetime.strptime(date_part, fmt), suffix
+            except ValueError:
+                continue
+    return None
+
+
+def _step_date(date: datetime, days: int, months: int) -> datetime:
+    if months:
+        month_index = date.month - 1 + months
+        year = date.year + month_index // 12
+        month = month_index % 12 + 1
+        # clamp e.g. 31 Jan + 1 month -> 28/29 Feb
+        next_month_first = datetime(year + (month // 12), month % 12 + 1, 1)
+        last_day = (next_month_first - timedelta(days=1)).day
+        date = date.replace(year=year, month=month, day=min(date.day, last_day))
+    if days:
+        date = date + timedelta(days=days)
+    return date
+
+
+def next_due_date(due_date: Any, frequency: Any, done_on: datetime | None = None) -> str:
+    """Work out the next due date for a recurring task.
+
+    Steps forward from the current due date (or from the day it was done, if the
+    due date isn't a real date like "Soon"), and keeps stepping until the result
+    is after the day it was done, so an overdue task never gets a past date.
+    """
+    step = _frequency_step(frequency)
+    done_on = done_on or datetime.now()
+    if not step:
+        return str(due_date or "Soon")
+    parsed = _parse_due_date(due_date)
+    base, suffix = parsed if parsed else (done_on, "")
+    nxt = _step_date(base, *step)
+    guard = 0
+    while nxt.date() <= done_on.date() and guard < 1000:
+        nxt = _step_date(nxt, *step)
+        guard += 1
+    return f"{nxt.day} {nxt:%b %Y}{suffix}"
