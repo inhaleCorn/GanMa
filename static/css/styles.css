@@ -2160,3 +2160,141 @@ html, body {
   justify-content: space-between;
   gap: 10px;
 }
+
+/* ---------- My Benefits (action-first layout) ---------- */
+.benefits-checked-line {
+  margin: 0 0 12px;
+  color: var(--green-dark);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.benefits-total-card {
+  background: var(--mint-soft);
+  border: 1.5px solid var(--mint-border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 8px;
+  color: var(--green-dark);
+}
+
+.benefits-total-lead {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.benefits-total-amount {
+  font-family: "Lora", Georgia, serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 2px 0 6px;
+}
+
+.benefits-total-breakdown {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.benefits-total-extra {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.benefits-todo-heading {
+  color: #8a5a00;
+}
+
+.benefit-action-card {
+  border: 2px solid var(--amber-border);
+}
+
+.benefit-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.benefit-tag {
+  flex: 0 0 auto;
+  background: var(--amber-bg);
+  color: #8a5a00;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.benefit-amount {
+  margin: 4px 0 10px;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+.benefits-auto-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.benefits-auto-names {
+  font-weight: 800;
+}
+
+.benefits-auto-hint {
+  color: var(--green-dark);
+  font-weight: 800;
+  font-size: 0.9375rem;
+}
+
+.benefit-auto-row {
+  margin-left: 12px;
+}
+
+.benefit-auto-row .benefit-amount {
+  margin: 2px 0 4px;
+}
+
+.benefit-show-card {
+  background: var(--green);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.benefit-show-card-kind {
+  color: var(--mint-border);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.benefit-show-card-title {
+  font-family: "Lora", Georgia, serif;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.benefit-show-card-name {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.benefit-show-card-valid {
+  margin-top: auto;
+  color: var(--mint-soft);
+  font-size: 0.9375rem;
+}

@@ -137,6 +137,31 @@ const I18N = {
     home_label: "Home",
     profile_benefits_sub: "View GovBenefits, MediHealth & CHAS eligibility",
     update_details: "Something wrong? Update my details",
+    benefits_checked_line: "Checked with your Singpass details · {count} schemes",
+    benefits_total_lead: "This year, you get about",
+    benefits_total_cash: "{amount} cash",
+    benefits_total_extra: "Plus MediSave top-ups and clinic discounts",
+    benefits_todo_heading: "You need to do these · {count}",
+    benefits_todo_none: "Nothing for you to do right now.",
+    benefits_cards_heading: "Show these cards at the clinic",
+    benefits_auto_heading: "Comes in by itself · no action needed",
+    benefits_auto_show: "Tap to see all {count}",
+    benefits_auto_hide: "Tap to hide the list",
+    benefits_auto_next: "Next: {title}, {when}",
+    show_me_how: "Show me how",
+    benefits_in_todo: "In your To-Do List ✓",
+    benefits_remind_note: "This also adds it to your To-Do List.",
+    remind_on_day: "📆 On the day ({date})",
+    benefits_reminder_toast: "Reminder set. Added to your To-Do List.",
+    card_show_title: "Show this at the counter",
+    card_show_note: "The clinic takes the discount off your bill. Bring your NRIC too.",
+    cash_cpf: "CPF LIFE",
+    cash_cdc: "CDC",
+    cash_gstv: "GST Voucher",
+    cash_bonus: "Seniors' Bonus",
+    others_benefits_todo: "You need to do {count} things",
+    others_benefits_todo_one: "You need to do 1 thing",
+    profile_benefits_total: "About {amount} cash this year",
     switch_sign_out: "Switch account / Sign out of Singpass",
     signed_out_toast: "Signed out of Singpass",
     edit_profile_title: "Update my details",
@@ -361,6 +386,31 @@ const I18N = {
     home_label: "住所",
     profile_benefits_sub: "查看政府补助、医药保健与 CHAS 资格",
     update_details: "资料有误？更新我的资料",
+    benefits_checked_line: "已根据您的 Singpass 资料核对 · 共 {count} 项计划",
+    benefits_total_lead: "今年，您大约可获得",
+    benefits_total_cash: "{amount} 现金",
+    benefits_total_extra: "另有保健储蓄填补和诊所折扣",
+    benefits_todo_heading: "您需要办理 · {count} 项",
+    benefits_todo_none: "目前没有需要您办理的事项。",
+    benefits_cards_heading: "看诊时出示这些卡",
+    benefits_auto_heading: "自动发放 · 无需办理",
+    benefits_auto_show: "点击查看全部 {count} 项",
+    benefits_auto_hide: "点击收起",
+    benefits_auto_next: "下一笔：{title}，{when}",
+    show_me_how: "教我怎么做",
+    benefits_in_todo: "已在待办清单 ✓",
+    benefits_remind_note: "这也会加入您的待办清单。",
+    remind_on_day: "📆 当天提醒（{date}）",
+    benefits_reminder_toast: "已设提醒，并加入待办清单。",
+    card_show_title: "在柜台出示这张卡",
+    card_show_note: "诊所会从账单中扣除折扣。请同时携带身份证。",
+    cash_cpf: "公积金终身入息",
+    cash_cdc: "CDC购物券",
+    cash_gstv: "消费税券",
+    cash_bonus: "乐龄花红",
+    others_benefits_todo: "您有 {count} 件事要办",
+    others_benefits_todo_one: "您有 1 件事要办",
+    profile_benefits_total: "今年约 {amount} 现金",
     switch_sign_out: "切换账户 / 退出 Singpass",
     signed_out_toast: "已退出 Singpass",
     edit_profile_title: "更新我的资料",
@@ -585,6 +635,31 @@ const I18N = {
     home_label: "Rumah",
     profile_benefits_sub: "Lihat kelayakan GovBenefits, MediHealth & CHAS",
     update_details: "Ada kesilapan? Kemas kini butiran",
+    benefits_checked_line: "Disemak dengan butiran Singpass anda · {count} skim",
+    benefits_total_lead: "Tahun ini, anda dapat kira-kira",
+    benefits_total_cash: "{amount} tunai",
+    benefits_total_extra: "Serta tambahan MediSave dan diskaun klinik",
+    benefits_todo_heading: "Anda perlu buat ini · {count}",
+    benefits_todo_none: "Tiada apa-apa untuk dibuat sekarang.",
+    benefits_cards_heading: "Tunjukkan kad ini di klinik",
+    benefits_auto_heading: "Diberi secara automatik · tiada tindakan",
+    benefits_auto_show: "Tekan untuk lihat semua {count}",
+    benefits_auto_hide: "Tekan untuk sembunyi",
+    benefits_auto_next: "Seterusnya: {title}, {when}",
+    show_me_how: "Tunjukkan caranya",
+    benefits_in_todo: "Dalam Senarai Tugas ✓",
+    benefits_remind_note: "Ini juga ditambah ke Senarai Tugas anda.",
+    remind_on_day: "📆 Pada hari itu ({date})",
+    benefits_reminder_toast: "Peringatan ditetapkan. Ditambah ke Senarai Tugas.",
+    card_show_title: "Tunjukkan ini di kaunter",
+    card_show_note: "Klinik akan tolak diskaun daripada bil anda. Bawa NRIC juga.",
+    cash_cpf: "CPF LIFE",
+    cash_cdc: "CDC",
+    cash_gstv: "Baucar GST",
+    cash_bonus: "Bonus Warga Emas",
+    others_benefits_todo: "Anda perlu buat {count} perkara",
+    others_benefits_todo_one: "Anda perlu buat 1 perkara",
+    profile_benefits_total: "Kira-kira {amount} tunai tahun ini",
     switch_sign_out: "Tukar akaun / Log keluar Singpass",
     signed_out_toast: "Log keluar dari Singpass",
     edit_profile_title: "Kemas kini butiran saya",
@@ -809,6 +884,31 @@ const I18N = {
     home_label: "வீடு",
     profile_benefits_sub: "GovBenefits, MediHealth & CHAS தகுதியைப் பார்க்கவும்",
     update_details: "தவறு உள்ளதா? விவரங்களை மாற்று",
+    benefits_checked_line: "உங்கள் Singpass விவரங்களுடன் சரிபார்க்கப்பட்டது · {count} திட்டங்கள்",
+    benefits_total_lead: "இந்த ஆண்டு நீங்கள் பெறுவது சுமார்",
+    benefits_total_cash: "{amount} ரொக்கம்",
+    benefits_total_extra: "மேலும் MediSave நிரப்புதல் மற்றும் மருந்தகத் தள்ளுபடிகள்",
+    benefits_todo_heading: "நீங்கள் செய்ய வேண்டியவை · {count}",
+    benefits_todo_none: "இப்போது நீங்கள் செய்ய வேண்டியது எதுவும் இல்லை.",
+    benefits_cards_heading: "மருந்தகத்தில் இந்த அட்டைகளைக் காட்டுங்கள்",
+    benefits_auto_heading: "தானாகவே கிடைக்கும் · எதுவும் செய்ய வேண்டாம்",
+    benefits_auto_show: "அனைத்து {count} பார்க்கத் தட்டவும்",
+    benefits_auto_hide: "மறைக்கத் தட்டவும்",
+    benefits_auto_next: "அடுத்து: {title}, {when}",
+    show_me_how: "எப்படி என்று காட்டு",
+    benefits_in_todo: "பட்டியலில் உள்ளது ✓",
+    benefits_remind_note: "இது உங்கள் பட்டியலிலும் சேர்க்கப்படும்.",
+    remind_on_day: "📆 அன்றைய நாளில் ({date})",
+    benefits_reminder_toast: "நினைவூட்டல் அமைக்கப்பட்டது. பட்டியலில் சேர்க்கப்பட்டது.",
+    card_show_title: "இதை கவுண்டரில் காட்டுங்கள்",
+    card_show_note: "மருந்தகம் தள்ளுபடியை உங்கள் கட்டணத்தில் கழிக்கும். NRIC-யும் கொண்டு வாருங்கள்.",
+    cash_cpf: "CPF LIFE",
+    cash_cdc: "CDC",
+    cash_gstv: "GST வவுச்சர்",
+    cash_bonus: "மூத்தோர் போனஸ்",
+    others_benefits_todo: "நீங்கள் {count} விஷயங்கள் செய்ய வேண்டும்",
+    others_benefits_todo_one: "நீங்கள் 1 விஷயம் செய்ய வேண்டும்",
+    profile_benefits_total: "இந்த ஆண்டு சுமார் {amount} ரொக்கம்",
     switch_sign_out: "கணக்கு மாற்று / Singpass வெளியேறு",
     signed_out_toast: "Singpass-லிருந்து வெளியேறியது",
     edit_profile_title: "விவரங்களை மாற்று",
@@ -1077,6 +1177,7 @@ const appState = {
   samples: window.__SAMPLE_LETTERS__ || [],
   route: getInitialRoute(),
   history: [],
+  benefitsAutoOpen: false,
   benefitTab: "all",
   todoFilter: "all",
   askResult: null,
@@ -1734,6 +1835,10 @@ function renderTodos() {
   `;
 }
 
+function benefitsSummary() {
+  return (appState.data.evaluated_benefits || {}).summary || {};
+}
+
 function renderOthers() {
   const { profile, todos } = appState.data;
   const activeCount = (todos || []).filter((x) => !x.done).length;
@@ -1776,7 +1881,11 @@ function renderOthers() {
       </span>
       <span class="menu-card-body">
         <div class="menu-card-title">${escapeHtml(t("my_benefits"))}</div>
-        <div class="menu-card-sub">${escapeHtml(t("others_benefits_sub"))}</div>
+        <div class="menu-card-sub">${escapeHtml((() => {
+          const n = benefitsSummary().action_count;
+          if (!n) return t("others_benefits_sub");
+          return n === 1 ? t("others_benefits_todo_one") : t("others_benefits_todo", { count: n });
+        })())}</div>
       </span>
       <span class="chevron-right">›</span>
     </button>
@@ -1809,20 +1918,60 @@ function renderOthers() {
   `;
 }
 
+function benefitItems() {
+  const cats = (appState.data.evaluated_benefits && appState.data.evaluated_benefits.categories) || {};
+  return [...(cats.govbenefits || []), ...(cats.medihealth || []), ...(cats.chas || [])];
+}
+
+function benefitTodoExists(b) {
+  if (!b || !b.suggested_todo) return false;
+  const titles = [b.suggested_todo.title, b.suggested_todo.en_title].filter(Boolean);
+  return (appState.data.todos || []).some((x) => !x.done && (titles.includes(x.title) || titles.includes(trData(x.title))));
+}
+
 function renderBenefits() {
   const evaluated = appState.data.evaluated_benefits || { summary: {}, categories: {}, ranked: [] };
   const summary = evaluated.summary || {};
-  const categories = evaluated.categories || {};
+  const allRanked = (evaluated.ranked || []).filter((b) => b.eligible);
   const tab = appState.benefitTab || "all";
+  const ranked = tab === "all" ? allRanked : allRanked.filter((b) => b.category === tab);
+  const actions = ranked.filter((b) => b.kind === "action");
+  const cards = ranked.filter((b) => b.kind === "card");
+  const autos = ranked.filter((b) => b.kind === "auto");
+  const autoOpen = Boolean(appState.benefitsAutoOpen) || tab !== "all";
+  const cashNames = { "cpf-life": t("cash_cpf"), "cdc-vouchers": t("cash_cdc"), "gst-voucher": t("cash_gstv"), "ap-seniors-bonus": t("cash_bonus") };
+  const breakdown = (summary.cash_parts || []).map((p) => `${cashNames[p.id] || p.id} ${p.amount}`).join(" + ");
+  const totalText = t("benefits_total_cash", { amount: summary.yearly_cash_label || "" });
+  const nextAuto = autos.find((b) => b.id === "cpf-life") || autos[0];
 
-  let list = [];
-  if (tab === "govbenefits") list = categories.govbenefits || [];
-  else if (tab === "medihealth") list = categories.medihealth || [];
-  else if (tab === "chas") list = categories.chas || [];
-  else list = evaluated.ranked || [];
+  const spoken = [
+    t("my_benefits"),
+    `${t("benefits_total_lead")} ${totalText}.`,
+    `${t("benefits_todo_heading", { count: actions.length })}: ${actions.map((b) => b.title).join(", ")}.`,
+    `${t("benefits_cards_heading")}: ${cards.map((b) => b.title).join(", ")}.`,
+    `${t("benefits_auto_heading")}: ${autos.map((b) => b.title).join(", ")}.`,
+  ].join(" ");
 
-  const schemeCount = summary.eligible_count || list.length;
-  const spoken = `${t("benefits_spoken_intro", { count: schemeCount })} ${summary.chas_tier || "CHAS"}, ${summary.monthly_payout || ""}, ${summary.annual_payouts || ""}.`;
+  const actionCard = (b) => {
+    const inTodo = benefitTodoExists(b);
+    return `
+      <div class="card benefit-action-card">
+        <div class="benefit-card-head">
+          <h2 class="card-title">${escapeHtml(b.title)}</h2>
+          ${b.date_value ? `<span class="benefit-tag">${escapeHtml(b.date_value)}</span>` : ""}
+        </div>
+        <p class="card-sub">${escapeHtml(b.subtitle || "")}</p>
+        <p class="benefit-amount">${escapeHtml(b.amount || "")}</p>
+        <div class="btn-row-2">
+          <button class="btn-sm-solid" type="button" data-claim-benefit="${escapeHtml(b.id)}">${escapeHtml(t("show_me_how"))}</button>
+          ${
+            inTodo
+              ? `<button class="btn-sm-outline active" type="button" data-nav="todos">${escapeHtml(t("benefits_in_todo"))}</button>`
+              : `<button class="btn-sm-outline" type="button" data-benefit-remind="${escapeHtml(b.id)}">${escapeHtml(t("remind_me"))}</button>`
+          }
+        </div>
+      </div>`;
+  };
 
   return `
     ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
@@ -1832,56 +1981,75 @@ function renderBenefits() {
         ${speakerIconSvg()}
       </button>
     </div>
+    <p class="benefits-checked-line"><span aria-hidden="true">✓</span> ${escapeHtml(t("benefits_checked_line", { count: summary.eligible_count || allRanked.length }))}</p>
 
-    <div class="benefits-check-banner">
-      <div class="benefits-check-circle" aria-hidden="true">✓</div>
-      <div>
-        <div style="font-weight:800;font-size:1.0625rem;color:var(--green-dark);">${escapeHtml(t("checked_for_you"))}</div>
-        <div style="font-size:0.9375rem;color:var(--text);">${escapeHtml(t("eligible_banner_sub", { count: schemeCount }))}</div>
-        <div class="benefits-summary-sub">${escapeHtml(summary.chas_tier || "CHAS")} · ${escapeHtml(summary.monthly_payout || "")}</div>
-      </div>
+    <div class="benefits-total-card">
+      <div class="benefits-total-lead">${escapeHtml(t("benefits_total_lead"))}</div>
+      <div class="benefits-total-amount">${escapeHtml(totalText)}</div>
+      ${breakdown ? `<div class="benefits-total-breakdown">${escapeHtml(breakdown)}</div>` : ""}
+      <div class="benefits-total-extra">${escapeHtml(t("benefits_total_extra"))}</div>
     </div>
 
-    <div class="tab-strip" style="grid-template-columns:repeat(4, 1fr);">
-      <button class="tab-pill ${tab === "all" ? "active" : ""}" type="button" data-benefit-tab="all">${escapeHtml(t("tab_all"))}</button>
-      <button class="tab-pill ${tab === "govbenefits" ? "active" : ""}" type="button" data-benefit-tab="govbenefits">${escapeHtml(t("tab_govbenefits"))}</button>
-      <button class="tab-pill ${tab === "medihealth" ? "active" : ""}" type="button" data-benefit-tab="medihealth">${escapeHtml(t("tab_medihealth"))}</button>
-      <button class="tab-pill ${tab === "chas" ? "active" : ""}" type="button" data-benefit-tab="chas">${escapeHtml(t("tab_chas"))}</button>
+    <div class="tab-strip benefits-tabs" role="group" style="grid-template-columns:repeat(4, 1fr);">
+      ${["all", "govbenefits", "medihealth", "chas"]
+        .map((k) => `<button class="tab-pill ${tab === k ? "active" : ""}" type="button" data-benefit-tab="${k}" aria-pressed="${tab === k ? "true" : "false"}">${escapeHtml(t("tab_" + k))}</button>`)
+        .join("")}
     </div>
 
-    ${list
-      .map(
-        (b) => `
-      <div class="card ${b.eligible ? "card-green-outline" : ""}">
-        <div class="card-header-flex" style="justify-content:space-between;align-items:flex-start;">
-          <div>
-            <h2 class="card-title">${escapeHtml(b.title)}</h2>
-            <p class="card-sub">${escapeHtml(b.subtitle)}</p>
-          </div>
-          <span class="status-chip ${b.eligible ? "eligible" : "future"}">${escapeHtml(b.status_badge || (b.eligible ? t("eligible_now") : t("check_label")))}</span>
-        </div>
-        <div class="meta-grid-2">
-          <div>
-            <div class="meta-label">${escapeHtml(t("benefit_subsidy"))}</div>
-            <div class="meta-val">${escapeHtml(b.amount || "")}</div>
-          </div>
-          <div>
-            <div class="meta-label">${escapeHtml(b.date_label || "")}</div>
-            <div class="meta-val">${escapeHtml(b.date_value || "")}</div>
-          </div>
-        </div>
-        ${b.auto_note ? `<div style="display:flex;gap:8px;align-items:center;color:var(--green);font-weight:700;font-size:0.9375rem;margin-bottom:10px;">✓ <span>${escapeHtml(b.auto_note)}</span></div>` : ""}
-        <div class="btn-row-2">
-          <button class="btn-sm-outline" type="button" data-claim-benefit="${escapeHtml(b.id)}">${escapeHtml(t("how_to_claim"))}</button>
-          ${
-            b.suggested_todo
-              ? `<button class="btn-sm-solid" type="button" data-benefit-todo="${escapeHtml(b.id)}">${escapeHtml(t("add_todo_short"))}</button>`
-              : `<button class="btn-sm-outline" type="button" data-speak="${escapeHtml(`${b.title}. ${b.amount}. ${(b.how_to_claim || []).join(" ")}`)}">${escapeHtml(t("read_short"))}</button>`
-          }
-        </div>
-      </div>`
-      )
-      .join("")}
+    ${
+      actions.length || tab === "all"
+        ? `<div class="section-heading benefits-todo-heading">${escapeHtml(t("benefits_todo_heading", { count: actions.length }))}</div>
+    ${actions.length ? actions.map(actionCard).join("") : `<div class="card"><p class="card-sub" style="margin:0;">${escapeHtml(t("benefits_todo_none"))}</p></div>`}`
+        : ""
+    }
+
+    ${
+      cards.length
+        ? `<div class="section-heading">${escapeHtml(t("benefits_cards_heading"))}</div>
+           ${cards
+             .map(
+               (b) => `
+             <button class="menu-card benefit-card-row" type="button" data-benefit-card="${escapeHtml(b.id)}">
+               <span class="menu-card-icon" style="width:46px;height:46px;" aria-hidden="true">
+                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+               </span>
+               <span class="menu-card-body">
+                 <div class="menu-card-title" style="font-size:1.125rem;">${escapeHtml(b.title)}</div>
+                 <div class="menu-card-sub">${escapeHtml(b.amount || b.subtitle || "")}</div>
+               </span>
+               <span class="chevron-right">›</span>
+             </button>`
+             )
+             .join("")}`
+        : ""
+    }
+
+    ${
+      autos.length
+        ? `<div class="section-heading">${escapeHtml(t("benefits_auto_heading"))}</div>
+           <button class="card benefits-auto-toggle" type="button" id="benefitsAutoToggle" aria-expanded="${autoOpen ? "true" : "false"}">
+             <span class="benefits-auto-names">✓ ${escapeHtml(autos.map((b) => b.title).join(", "))}</span>
+             ${nextAuto ? `<span class="card-sub">${escapeHtml(t("benefits_auto_next", { title: nextAuto.title, when: nextAuto.date_value || "" }))}</span>` : ""}
+             <span class="benefits-auto-hint">${escapeHtml(autoOpen ? t("benefits_auto_hide") : t("benefits_auto_show", { count: autos.length }))}</span>
+           </button>
+           ${
+             autoOpen
+               ? autos
+                   .map(
+                     (b) => `
+             <div class="card benefit-auto-row">
+               <div class="benefit-card-head">
+                 <strong>${escapeHtml(b.title)}</strong>
+               </div>
+               <div class="benefit-amount">${escapeHtml(b.amount || "")}</div>
+               <div class="card-sub">${escapeHtml(b.date_label || "")} ${escapeHtml(b.date_value || "")}${b.auto_note ? ` · ${escapeHtml(b.auto_note)}` : ""}</div>
+             </div>`
+                   )
+                   .join("")
+               : ""
+           }`
+        : ""
+    }
 
     <div class="section-heading">${escapeHtml(t("need_help"))}</div>
     <button class="menu-card" type="button" data-nav="hotlines">
@@ -1899,6 +2067,7 @@ function renderBenefits() {
       ${micIconSvg(20)}
       <span>${escapeHtml(t("ask_benefits"))}</span>
     </button>
+    <button class="text-action-center" type="button" data-nav="profile">${escapeHtml(t("update_details"))}</button>
   `;
 }
 
@@ -1938,7 +2107,7 @@ function renderProfile() {
     <button class="menu-card" style="margin-top:16px;" type="button" data-nav="benefits">
       <span class="menu-card-body">
         <div class="menu-card-title" style="font-size:1.125rem;">${escapeHtml(t("my_benefits"))}</div>
-        <div class="menu-card-sub">${escapeHtml(t("profile_benefits_sub"))}</div>
+        <div class="menu-card-sub">${escapeHtml(benefitsSummary().yearly_cash_label ? t("profile_benefits_total", { amount: benefitsSummary().yearly_cash_label }) : t("profile_benefits_sub"))}</div>
       </span>
       <span class="chevron-right">›</span>
     </button>
@@ -3027,6 +3196,107 @@ function openEditProfileModal() {
   });
 }
 
+function openBenefitHowToModal(b) {
+  const steps = b.how_to_claim || [];
+  const spoken = `${b.title}. ${b.amount || ""}. ${steps.join(" ")}`;
+  const canRemind = b.suggested_todo && !benefitTodoExists(b);
+  openModal(`
+    <h2 style="margin:0 0 6px;font-size:1.375rem;" id="benefitHowTitle">${escapeHtml(b.title)}</h2>
+    <div class="meta-grid-2" style="margin-bottom:10px;">
+      <div><div class="meta-label">${escapeHtml(t("benefit_subsidy"))}</div><div class="meta-val">${escapeHtml(b.amount || "")}</div></div>
+      <div><div class="meta-label">${escapeHtml(b.date_label || "")}</div><div class="meta-val">${escapeHtml(b.date_value || "")}</div></div>
+    </div>
+    <button class="btn-primary" style="margin-bottom:12px;" type="button" id="benefitHowSpeak">${escapeHtml(t("read_to_me"))}</button>
+    <div class="section-label">${escapeHtml(t("how_to_claim"))}</div>
+    <div class="step-list" style="margin-bottom:16px;">
+      ${steps.map((st, i) => `<div class="step-item"><span class="step-num">${i + 1}</span><div>${escapeHtml(st)}</div></div>`).join("")}
+    </div>
+    <div class="btn-row-2" style="margin-bottom:10px;">
+      ${canRemind ? `<button class="btn-sm-outline" type="button" id="benefitHowRemind">${escapeHtml(t("remind_me"))}</button>` : ""}
+      ${b.hotline ? `<a class="btn-sm-outline" style="text-align:center;text-decoration:none;" href="tel:${escapeHtml(b.hotline.replace(/\s+/g, ""))}">${escapeHtml(t("call_prefix", { num: b.hotline }))}</a>` : ""}
+    </div>
+    <button class="text-action-center" type="button" id="closeBenefitModal">${escapeHtml(t("got_it"))}</button>
+  `, "benefitHowTitle");
+  const speakBtn = document.getElementById("benefitHowSpeak");
+  speakBtn.addEventListener("click", () => speakText(spoken, speakBtn));
+  document.getElementById("closeBenefitModal").addEventListener("click", closeModal);
+  const remindBtn = document.getElementById("benefitHowRemind");
+  if (remindBtn) remindBtn.addEventListener("click", () => openBenefitRemindModal(b));
+}
+
+function openBenefitRemindModal(b) {
+  const st = b.suggested_todo;
+  if (!st) return;
+  if ("Notification" in window && Notification.permission === "default") {
+    try { Notification.requestPermission(); } catch (_) {}
+  }
+  openModal(`
+    <h2 style="margin:0 0 6px;font-size:1.375rem;" id="benefitRemindTitle">${escapeHtml(t("remind_modal_title"))}</h2>
+    <p class="card-sub" style="margin-bottom:4px;">${escapeHtml(st.title)}</p>
+    <p class="card-sub" style="margin-bottom:14px;">${escapeHtml(t("benefits_remind_note"))}</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn-primary" style="font-size:1.0625rem;padding:13px;" type="button" data-benefit-remind-choice="Tomorrow 9:00 AM" data-delay="0">${escapeHtml(t("remind_tomorrow"))}</button>
+      ${st.due_date ? `<button class="btn-sm-outline" type="button" data-benefit-remind-choice="${escapeHtml(st.due_date)}" data-delay="0">${escapeHtml(t("remind_on_day", { date: st.due_date }))}</button>` : ""}
+      <button class="btn-sm-outline" type="button" data-benefit-remind-choice="Now (Demo)" data-delay="400">${escapeHtml(t("remind_now"))}</button>
+      <button class="text-action-center" style="margin-top:4px;" type="button" id="cancelBenefitRemind">${escapeHtml(t("cancel"))}</button>
+    </div>
+  `, "benefitRemindTitle");
+  document.getElementById("cancelBenefitRemind").addEventListener("click", closeModal);
+  document.querySelectorAll("[data-benefit-remind-choice]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const label = btn.getAttribute("data-benefit-remind-choice");
+      const delay = Number(btn.getAttribute("data-delay") || "0");
+      btn.disabled = true;
+      try {
+        const addRes = await fetch("/api/todos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: st.title,
+            due_date: st.due_date || "Soon",
+            where: st.where || "To confirm",
+            frequency: "One-time",
+            tags: [String(b.category || "benefit").toUpperCase()],
+          }),
+        });
+        const added = await addRes.json();
+        if (!addRes.ok) throw new Error(added.error || "add failed");
+        const remRes = await fetch(`/api/todos/${encodeURIComponent(added.todo.id)}/remind`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ remind_at: label }),
+        });
+        const reminded = remRes.ok ? await remRes.json() : added;
+        appState.data.todos = reminded.todos;
+        closeModal();
+        render();
+        showToast(t("benefits_reminder_toast"));
+        if (delay > 0 && reminded.todo) sendTodoNotification(reminded.todo, delay);
+      } catch (_) {
+        btn.disabled = false;
+        showToast(t("todo_add_error"));
+      }
+    });
+  });
+}
+
+function openBenefitCardModal(b) {
+  const { profile } = appState.data;
+  openModal(`
+    <h2 style="margin:0 0 12px;font-size:1.375rem;" id="benefitCardTitle">${escapeHtml(t("card_show_title"))}</h2>
+    <div class="benefit-show-card">
+      <div class="benefit-show-card-kind">${escapeHtml(b.subtitle || "")}</div>
+      <div class="benefit-show-card-title">${escapeHtml(b.title)}</div>
+      <div class="benefit-show-card-name">${escapeHtml((profile && profile.name) || "")}</div>
+      <div class="benefit-show-card-valid">${escapeHtml(b.date_label || "")} ${escapeHtml(b.date_value || "")}</div>
+    </div>
+    <p class="card-sub" style="margin:12px 0 4px;">${escapeHtml(b.amount || "")}</p>
+    <p class="card-sub" style="margin-bottom:14px;">${escapeHtml(t("card_show_note"))}</p>
+    <button class="btn-primary" type="button" id="closeBenefitCard">${escapeHtml(t("got_it"))}</button>
+  `, "benefitCardTitle");
+  document.getElementById("closeBenefitCard").addEventListener("click", closeModal);
+}
+
 function bindDynamicHandlers() {
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.addEventListener("click", () => navigate(el.getAttribute("data-nav")));
@@ -3268,7 +3538,16 @@ function bindDynamicHandlers() {
   const addTodoBtn = document.getElementById("addTodoBtn");
   if (addTodoBtn) addTodoBtn.addEventListener("click", () => openVoiceModal("todo"));
 
-  // Benefits tabs, How to claim & Add To-Do
+  // My Benefits: how to claim, remind me, clinic cards, auto-paid list
+  const benefitsAutoToggle = document.getElementById("benefitsAutoToggle");
+  if (benefitsAutoToggle) {
+    benefitsAutoToggle.addEventListener("click", () => {
+      appState.benefitsAutoOpen = !appState.benefitsAutoOpen;
+      if (!appState.benefitsAutoOpen) appState.benefitTab = "all";
+      render();
+    });
+  }
+
   document.querySelectorAll("[data-benefit-tab]").forEach((el) => {
     el.addEventListener("click", () => {
       appState.benefitTab = el.getAttribute("data-benefit-tab");
@@ -3276,38 +3555,24 @@ function bindDynamicHandlers() {
     });
   });
 
-  const allEvaluatedBenefits = (() => {
-    const cats = (appState.data.evaluated_benefits && appState.data.evaluated_benefits.categories) || {};
-    return [...(cats.govbenefits || []), ...(cats.medihealth || []), ...(cats.chas || [])];
-  })();
-
   document.querySelectorAll("[data-claim-benefit]").forEach((el) => {
     el.addEventListener("click", () => {
-      const bid = el.getAttribute("data-claim-benefit");
-      const b = allEvaluatedBenefits.find((x) => x.id === bid);
-      if (!b) return;
-      const steps = b.how_to_claim || [];
-      openModal(`
-        <h2 style="margin:0 0 6px;font-size:1.375rem;">${escapeHtml(b.title)}</h2>
-        <p class="card-sub" style="margin-bottom:12px;">${escapeHtml(b.amount || "")}</p>
-        <div class="step-list" style="margin-bottom:16px;">
-          ${steps.map((s, i) => `<div class="step-item"><span class="step-num">${i + 1}</span><div>${escapeHtml(s)}</div></div>`).join("")}
-        </div>
-        ${b.hotline ? `<button class="btn-sm-outline" style="width:100%;margin-bottom:10px;" type="button" data-call-name="${escapeHtml(b.title)}" data-call-num="${escapeHtml(b.hotline)}">${escapeHtml(t("call_prefix", { num: b.hotline }))}</button>` : ""}
-        <button class="btn-primary" type="button" id="closeBenefitModal">${escapeHtml(t("got_it"))}</button>
-      `);
-      document.getElementById("closeBenefitModal").addEventListener("click", closeModal);
-      bindDynamicHandlers();
+      const b = benefitItems().find((x) => x.id === el.getAttribute("data-claim-benefit"));
+      if (b) openBenefitHowToModal(b);
     });
   });
 
-  document.querySelectorAll("[data-benefit-todo]").forEach((el) => {
-    el.addEventListener("click", async () => {
-      const bid = el.getAttribute("data-benefit-todo");
-      const b = allEvaluatedBenefits.find((x) => x.id === bid);
-      if (!b || !b.suggested_todo) return;
-      const st = b.suggested_todo;
-      await createTodo(st.title, st.due_date || "Soon", st.where || "See benefit", "One-time", [b.category.toUpperCase()]);
+  document.querySelectorAll("[data-benefit-remind]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const b = benefitItems().find((x) => x.id === el.getAttribute("data-benefit-remind"));
+      if (b) openBenefitRemindModal(b);
+    });
+  });
+
+  document.querySelectorAll("[data-benefit-card]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const b = benefitItems().find((x) => x.id === el.getAttribute("data-benefit-card"));
+      if (b) openBenefitCardModal(b);
     });
   });
 

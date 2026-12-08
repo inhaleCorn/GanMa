@@ -43,6 +43,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
     chas_items: list[dict[str, Any]] = [
         {
             "id": "chas-card",
+            "kind": "card",
             "category": "chas",
             "title": chas_tier,
             "subtitle": "GP & dental clinic subsidies",
@@ -66,6 +67,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
         },
         {
             "id": "chas-dental",
+            "kind": "action",
             "category": "chas",
             "title": "CHAS Dental & Screening Subsidy",
             "subtitle": "Polishing, scaling, dentures & crowns",
@@ -94,6 +96,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
     gov_items: list[dict[str, Any]] = [
         {
             "id": "cpf-life",
+            "kind": "auto",
             "category": "govbenefits",
             "title": "CPF LIFE Monthly Payout",
             "subtitle": "Lifelong monthly retirement income",
@@ -112,6 +115,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
         },
         {
             "id": "cdc-vouchers",
+            "kind": "action",
             "category": "govbenefits",
             "title": "CDC Vouchers",
             "subtitle": "For heartland hawkers, shops & supermarkets",
@@ -135,6 +139,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
         },
         {
             "id": "gst-voucher",
+            "kind": "auto",
             "category": "govbenefits",
             "title": "GST Voucher – Cash",
             "subtitle": "Annual cost-of-living cash payout",
@@ -153,6 +158,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
         },
         {
             "id": "ap-seniors-bonus",
+            "kind": "auto",
             "category": "govbenefits",
             "title": "Assurance Package Seniors' Bonus",
             "subtitle": "Extra cash support for lower-income seniors",
@@ -180,6 +186,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
     medi_items: list[dict[str, Any]] = [
         {
             "id": "pg-mg-package",
+            "kind": "card" if (is_pioneer or is_merdeka) else "auto",
             "category": "medihealth",
             "title": pg_or_mg_title,
             "subtitle": "MediSave top-ups & MediShield Life subsidies",
@@ -200,6 +207,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
         },
         {
             "id": "healthier-sg",
+            "kind": "action",
             "category": "medihealth",
             "title": "Healthier SG (Chronic & Screenings)",
             "subtitle": "Free health plan & subsidised 3-highs medication",
@@ -222,6 +230,7 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
         },
         {
             "id": "medishield-life",
+            "kind": "auto",
             "category": "medihealth",
             "title": "MediShield Life + CareShield Support",
             "subtitle": "Protection for hospitalisation & long-term care",
@@ -241,12 +250,33 @@ def evaluate_benefits(profile: dict[str, Any], language: str = "en") -> dict[str
     ]
 
     all_items = gov_items + medi_items + chas_items
+    for item in all_items:
+        # Keep the English to-do title so the page can tell a reminder was
+        # already added, whichever language the to-do was created in.
+        if isinstance(item.get("suggested_todo"), dict):
+            item["suggested_todo"]["en_title"] = item["suggested_todo"]["title"]
     eligible_items = [item for item in all_items if item.get("eligible")]
     ranked = sorted(eligible_items, key=lambda x: x.get("rank_score", 0), reverse=True)
+
+    # Cash paid straight to the senior this year (MediSave top-ups and clinic
+    # discounts are not counted: they are not money in hand).
+    cash_parts: list[dict[str, Any]] = []
+    if age >= 65:
+        cash_parts.append({"id": "cpf-life", "amount": "$500 × 12", "value": 500 * 12})
+    cash_parts.append({"id": "cdc-vouchers", "amount": "$300", "value": 300})
+    if age >= 21:
+        cash_parts.append({"id": "gst-voucher", "amount": gst_amount, "value": int(gst_amount.lstrip("$"))})
+    if age >= 55:
+        cash_parts.append({"id": "ap-seniors-bonus", "amount": ap_senior_bonus, "value": int(ap_senior_bonus.lstrip("$"))})
+    yearly_cash = sum(part["value"] for part in cash_parts)
 
     result = {
         "summary": {
             "eligible_count": len(eligible_items),
+            "action_count": sum(1 for item in eligible_items if item.get("kind") == "action"),
+            "yearly_cash": yearly_cash,
+            "yearly_cash_label": f"${yearly_cash:,}",
+            "cash_parts": cash_parts,
             "chas_tier": chas_tier,
             "chas_color": chas_color,
             "annual_payouts": f"CDC $300 + GSTV {gst_amount}" + (f" + Seniors' Bonus {ap_senior_bonus}" if age >= 55 else ""),
