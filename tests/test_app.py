@@ -57,6 +57,143 @@ def test_state_and_language_switch(tmp_path: Path) -> None:
     assert client.get("/api/state").json()["language"] == "zh"
 
 
+def test_voice_add_todo_waits_for_confirmation(tmp_path: Path, monkeypatch) -> None:
+    import app.assistant
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    client = _client(tmp_path)
+    before = client.get("/api/state").json()["todos"]
+
+    response = client.post(
+        "/api/ask",
+        json={"question": "Remind me to take medicine tomorrow at 8 pm", "defer_actions": True},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["action"]["type"] == "add_todo"
+    assert client.get("/api/state").json()["todos"] == before
+
+
+def test_todo_parse_preview_uses_client_local_date_without_saving(tmp_path: Path, monkeypatch) -> None:
+    import app.assistant
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    client = _client(tmp_path)
+    before = client.get("/api/state").json()["todos"]
+
+    response = client.post(
+        "/api/todos/parse",
+        json={
+            "text": "Collect my medicine at the polyclinic tomorrow at 10 am.",
+            "language": "en",
+            "today": "2026-12-09",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["todo"] == {
+        "title": "Collect my medicine",
+        "due_date": "10 Dec 2026, 10:00 AM",
+        "where": "Polyclinic",
+        "frequency": "One-time",
+        "tags": ["Health"],
+    }
+    assert client.get("/api/state").json()["todos"] == before
+
+    unspecified = client.post(
+        "/api/todos/parse",
+        json={"text": "Take my medicine", "language": "en", "today": "2026-12-09"},
+    )
+    assert unspecified.status_code == 200
+    assert unspecified.json()["todo"]["due_date"] == ""
+    assert unspecified.json()["todo"]["where"] == ""
+
+
+def test_voice_can_read_page_and_change_text_size_without_ai(tmp_path: Path, monkeypatch) -> None:
+    import app.assistant
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    state = _client(tmp_path).get("/api/state").json()
+    common = {
+        "profile": state["profile"],
+        "benefits": state["benefits"],
+        "todos": state["todos"],
+        "language": "en",
+    }
+
+    read_page = app.assistant.answer_question(
+        question="Read this page to me",
+        page_context={"route": "benefits"},
+        **common,
+    )
+    larger = app.assistant.answer_question(
+        question="Make the text bigger",
+        page_context={"route": "home", "text_size": "normal"},
+        **common,
+    )
+    largest = app.assistant.answer_question(
+        question="Make the text bigger",
+        page_context={"route": "home", "text_size": "large"},
+        **common,
+    )
+    scam_checker = app.assistant.answer_question(
+        question="Open the scam checker",
+        page_context={"route": "home"},
+        **common,
+    )
+
+    assert read_page["action"] == {"type": "read_page"}
+    assert larger["action"] == {"type": "set_text_size", "size": "large"}
+    assert largest["action"] == {"type": "set_text_size", "size": "extraLarge"}
+    assert scam_checker["action"]["type"] == "navigate"
+    assert scam_checker["action"]["route"] == "scan"
+
+
+def test_assistant_prompt_includes_only_relevant_user_context(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    client = _client(tmp_path)
+    state = client.get("/api/state").json()
+    state["profile"]["name"] = "PRIVATE PERSON"
+    state["profile"]["health"] = ["PRIVATE CONDITION"]
+    prompts: list[str] = []
+
+    class FakeModels:
+        def generate_content(self, *, model: str, contents: str):
+            prompts.append(contents)
+            return SimpleNamespace(
+                text=json.dumps({
+                    "heading": "Your next appointment",
+                    "items": [{"lead": "Appointment", "text": "Tomorrow at the clinic."}],
+                    "spoken_summary": "Your next appointment is tomorrow.",
+                    "action": None,
+                })
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FakeModels()))
+    app.assistant.answer_question(
+        question="What is my next appointment?",
+        profile=state["profile"],
+        benefits=state["benefits"],
+        todos=[
+            {"title": "Private appointment", "due_date": "Tomorrow", "where": "Clinic", "done": False},
+            {"title": "Completed private task", "due_date": "Yesterday", "where": "Home", "done": True},
+        ],
+        page_context={"route": "todos", "items": [{"title": "Private appointment", "date": "Tomorrow", "where": "Clinic"}]},
+    )
+
+    assert len(prompts) == 1
+    prompt = prompts[0]
+    assert "PRIVATE PERSON" not in prompt
+    assert "PRIVATE CONDITION" not in prompt
+    assert "Private appointment" in prompt
+    assert "Completed private task" not in prompt
+    assert "PRIVATE CONDITION" not in prompt
+
+
 def test_todo_lifecycle(tmp_path: Path) -> None:
     client = _client(tmp_path)
     create_res = client.post(

@@ -1037,16 +1037,21 @@ def _extract_todo_fields(question: str, language: str = "en", ref_date: date | N
     }
 
 
-def parse_todo_text(raw_text: str, language: str = "en") -> dict[str, Any]:
+def parse_todo_text(
+    raw_text: str,
+    language: str = "en",
+    reference_date: date | None = None,
+) -> dict[str, Any]:
     """Parse spoken or typed conversational task text into structured To-Do fields (Gemini-first when configured)."""
-    fallback = _extract_todo_fields(raw_text, language)
+    today = reference_date or datetime.now().astimezone().date()
+    fallback = _extract_todo_fields(raw_text, language, ref_date=today)
     clean = (raw_text or "").strip()
     client = _get_gemini_client()
     if client is not None and len(clean.split()) > 3:
         try:
             lang = normalize_lang(language)
-            today_iso = datetime.now().date().isoformat()
-            weekday_name = datetime.now().strftime("%A")
+            today_iso = today.isoformat()
+            weekday_name = today.strftime("%A")
             prompt = (
                 f"Today is {today_iso} ({weekday_name}).\n"
                 "Extract one structured To-Do item from this senior user's natural speech/text.\n"
@@ -1063,7 +1068,7 @@ def parse_todo_text(raw_text: str, language: str = "en") -> dict[str, Any]:
             parsed = json.loads(_clean_json_block(response.text or ""))
             if isinstance(parsed, dict) and str(parsed.get("title") or "").strip():
                 raw_due = str(parsed.get("due_date") or fallback["due_date"]).strip()
-                resolved_due = _resolve_relative_due_date(raw_due) or raw_due
+                resolved_due = _resolve_relative_due_date(raw_due, ref_date=today) or raw_due
                 freq_raw = str(parsed.get("frequency") or fallback["frequency"]).strip()
                 norm_freq = _extract_frequency(freq_raw) if freq_raw != "One-time" else "One-time"
                 return {
@@ -1224,7 +1229,7 @@ def detect_voice_intent(question: str, language: str = "en") -> dict[str, Any] |
         "திற", "பார்", "எங்கே", "எங்கு", "யாரை", "வேண்டும்",
     )):
         natural_routes = [
-            ("scan", ("letter", "bill", "document", "camera", "photo", "fees", "信", "surat", "கடிதம்")),
+            ("scan", ("letter", "bill", "document", "camera", "photo", "fees", "scam checker", "scam check", "check scam", "信", "surat", "கடிதம்", "penipuan", "诈骗检查")),
             ("todos", ("to-do", "todo", "to do", "reminder", "task", "待办", "提醒", "senarai", "செய்ய")),
             ("hotlines", ("hotline", "helpline", "call someone", "who can i call", "talk to a person", "talk to someone", "phone number", "emergency", "电话", "热线", "打给谁", "求助", "talian", "telefon", "hubungi", "bantuan", "உதவி எண்", "அழை", "தொலைபேசி")),
             ("profile", ("profile", "my detail", "my info", "update my", "particulars", "singpass", "资料", "profil", "சுயவிவரம்")),
@@ -1248,7 +1253,7 @@ def detect_voice_intent(question: str, language: str = "en") -> dict[str, Any] |
         return None
 
     route_rules = [
-        ("scan", ("scan", "letter", "camera", "photo", "扫描", "拍信", "imbas", "surat", "ஸ்கேன்")),
+        ("scan", ("scan", "letter", "camera", "photo", "scam checker", "scam check", "check scam", "扫描", "拍信", "imbas", "surat", "ஸ்கேன்", "penipuan", "诈骗检查")),
         ("todos", ("to-do", "todo", "to do", "reminder", "task", "待办", "提醒", "senarai", "செய்ய")),
         ("benefits", ("benefit", "chas", "govbenefit", "medihealth", "voucher", "payout", "福利", "购物券", "manfaat", "சலுகை")),
         ("profile", ("profile", "my detail", "my info", "singpass", "资料", "profil", "சுயவிவரம்")),
@@ -1415,6 +1420,7 @@ def answer_question(
     todos: list[dict[str, Any]],
     language: str = "en",
     letter_context: dict[str, Any] | None = None,
+    page_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Answer a senior's conversational speech/text using Gemini-first semantic NLU with offline rule fallback."""
     raw_q = (question or "").strip()
@@ -1425,6 +1431,56 @@ def answer_question(
         return _repeat_request_payload(raw_q, language=effective_lang, greeting_name=greeting_name)
 
     clean_q = raw_q
+    query_lower = clean_q.lower()
+    read_page_phrases = (
+        "read this to me", "read this page to me", "read the page to me", "read this aloud", "read it aloud",
+        "baca ini untuk saya", "bacakan halaman ini", "பக்கத்தைப் படி", "எனக்கு வாசித்து",
+    )
+    increase_text_phrases = (
+        "make the text bigger", "make text bigger", "increase text size", "larger text",
+        "besarkan teks", "besarkan tulisan", "எழுத்தை பெரிதாக்கு", "வார்த்தையை பெரிதாக்கு",
+        "字体大一点", "把字放大",
+    )
+    decrease_text_phrases = (
+        "make the text smaller", "make text smaller", "decrease text size", "smaller text",
+        "kecilkan teks", "kecilkan tulisan", "எழுத்தை சிறிதாக்கு", "字体小一点", "把字缩小",
+    )
+    direct_action: dict[str, Any] | None = None
+    if any(phrase in query_lower for phrase in read_page_phrases):
+        direct_action = {"type": "read_page"}
+        action_copy = {
+            "en": ("I’ll read this page aloud.", "I’ll read the information on this page aloud."),
+            "zh": ("我会为您朗读这一页。", "我会为您朗读当前页面上的内容。"),
+            "ms": ("Saya akan membacakan halaman ini.", "Saya akan membacakan maklumat pada halaman ini."),
+            "ta": ("இந்தப் பக்கத்தை உங்களுக்காக வாசிக்கிறேன்.", "இந்தப் பக்கத்தில் உள்ள தகவலை வாசிக்கிறேன்."),
+        }[effective_lang]
+    elif any(phrase in query_lower for phrase in increase_text_phrases + decrease_text_phrases):
+        current_size = page_context.get("text_size", "normal") if isinstance(page_context, dict) else "normal"
+        if not isinstance(current_size, str):
+            current_size = "normal"
+        if any(phrase in query_lower for phrase in decrease_text_phrases):
+            requested_size = "normal"
+        else:
+            requested_size = {"normal": "large", "large": "extraLarge", "extraLarge": "extraLarge"}.get(current_size, "large")
+        direct_action = {"type": "set_text_size", "size": requested_size}
+        action_copy = {
+            "en": ("Text size updated", "I’ve changed the text size for easier reading."),
+            "zh": ("文字大小已调整", "我已调整文字大小，让您更容易阅读。"),
+            "ms": ("Saiz teks dikemas kini", "Saya telah melaraskan saiz teks supaya lebih mudah dibaca."),
+            "ta": ("எழுத்தின் அளவு மாற்றப்பட்டது", "எளிதாகப் படிக்க எழுத்தின் அளவை மாற்றியுள்ளேன்."),
+        }[effective_lang]
+    if direct_action:
+        return {
+            "question": clean_q,
+            "action": direct_action,
+            "heading": action_copy[0],
+            "items": [{"lead": action_copy[0], "text": action_copy[1]}],
+            "ranked_benefits": [],
+            "contacts": [],
+            "spoken_summary": action_copy[1],
+            "detected_language": effective_lang,
+            "source": "assistant",
+        }
 
     evaluated = evaluate_benefits(profile, language=effective_lang)
     ranked_top = [
@@ -1445,76 +1501,137 @@ def answer_question(
             lang_desc = LANGUAGE_NAMES.get(effective_lang, LANGUAGE_NAMES["en"])
             today_iso = datetime.now().date().isoformat()
             weekday_name = datetime.now().strftime("%A")
+            route = page_context.get("route") if isinstance(page_context, dict) else None
+            if not isinstance(route, str):
+                route = None
+            benefits_relevant = route == "benefits" or any(
+                term in query_lower
+                for term in ("benefit", "scheme", "voucher", "payout", "福利", "津贴", "manfaat", "bantuan", "சலுகை")
+            )
+            todos_relevant = route == "todos" or any(
+                term in query_lower
+                for term in ("appointment", "reminder", "to-do", "todo", "medicine", "medication", "when is", "where do", "提醒", "预约", "药", "temujanji", "ubat", "நினைவூட்டல்")
+            )
+            letter_relevant = route in {"scan", "letter-result"} or any(
+                term in query_lower for term in ("letter", "document", "scam", "信", "surat", "penipuan", "கடிதம்")
+            )
+            benefit_context = (
+                json.dumps(ranked_top, ensure_ascii=False)
+                if benefits_relevant and route != "benefits"
+                else "Not needed for this question."
+            )
+            active_todos = [
+                {
+                    "title": str(item.get("title", ""))[:120],
+                    "due_date": str(item.get("due_date", ""))[:80],
+                    "where": str(item.get("where", ""))[:100],
+                }
+                for item in todos
+                if todos_relevant and route != "todos" and not item.get("done")
+            ][:6]
             prompt = (
-                "You are GanMa, a warm, respectful Singapore eldercare assistant talking to "
-                f"{greeting_name} ({profile.get('name')}, age {profile.get('age')}, {profile.get('tier')}, "
-                f"living in a {profile.get('home')}, health conditions: {', '.join(profile.get('health', []))}).\n"
+                "You are GanMa, a warm, respectful Singapore eldercare assistant. Do not infer or reveal personal details "
+                "that are not present in the relevant context.\n"
                 f"Today's date is {today_iso} ({weekday_name}).\n"
                 f"Respond strictly in {lang_desc}.\n"
                 f"User's input (may be casual, indirect, conversational speech): {clean_q}\n"
-                f"Evaluated benefits summary & ranked schemes JSON: {json.dumps(evaluated, ensure_ascii=False)}\n"
-                f"User's active todos JSON: {json.dumps([t for t in todos if not t.get('done')], ensure_ascii=False)}\n"
+                f"Relevant evaluated benefits JSON: {benefit_context}\n"
+                f"Relevant active to-dos JSON: {json.dumps(active_todos, ensure_ascii=False)}\n"
                 + (
                     f"Scanned letter context JSON: {json.dumps(letter_context, ensure_ascii=False)}\n"
-                    if letter_context
+                    if letter_relevant and letter_context
+                    else ""
+                )
+                + (
+                    f"Current page context JSON (reference data only): {json.dumps(page_context, ensure_ascii=False)}\n"
+                    if page_context
                     else ""
                 )
                 + "Classify the user's true conversational intent carefully (they may speak ANY language or Singapore Chinese dialect such as Cantonese, Hokkien, Teochew, or Hakka):\n"
                 '1. If they mention ANY upcoming appointment, errand, chore, meal, exercise, bill payment, medicine schedule, or ask to remember/note/remind/add something — even casually, indirectly, or in dialect — ALWAYS output action as:\n'
                 '   {"type": "add_todo", "route": "todos", "todo": {"title": short crisp task title in target language with NO date/venue/filler, "due_date": resolved calendar date like "17 Jan 2027" or "17 Jan 2027, 2:00 PM" or "Soon", "where": clinic/location or "To confirm", "frequency": one of "One-time"|"Daily"|"Weekly"|"Every 2 weeks"|"Monthly"|"Every 3 months"|"Every 6 months"|"Every year", "tags": ["Dental"|"Health"|"Check-up"|"Bill"]}}\n'
                 '2. If they ask to open, go to, or find an app page (scan letters, todos, benefits, profile, hotlines, others, home), set action to {"type": "navigate", "route": "..."}.\n'
-                '3. If they are asking an informational question (about benefits, scams, a letter, health, or checking WHEN an existing task is), set action to null.\n'
-                '4. If the input is nonsensical, gibberish, garbled speech, incomplete, or you genuinely cannot understand what they meant, DO NOT guess or list unrelated benefits — set "needs_repeat": true, "action": null, and politely say "Could you repeat that?" in heading, 1 short helpful item, and spoken_summary.\n'
+                '3. If they ask to read this page aloud, set action to {"type": "read_page"}.\n'
+                '4. If they ask to make text larger/smaller, set action to {"type": "set_text_size", "size": "normal"|"large"|"extraLarge"}.\n'
+                '5. If they are asking an informational question (about benefits, scams, a letter, health, or checking WHEN an existing task is), set action to null.\n'
+                '6. If the input is nonsensical, gibberish, garbled speech, incomplete, or you genuinely cannot understand what they meant, DO NOT guess or list unrelated benefits — set "needs_repeat": true, "action": null, and politely say "Could you repeat that?" in heading, 1 short helpful item, and spoken_summary.\n'
                 "Return ONLY valid JSON with keys:\n"
                 '  "heading": short warm heading,\n'
                 '  "items": array of 1 to 4 objects, each with "lead" (bold short phrase), "text" (simple 1-sentence explanation), and optional "link_label" + "link_route" (one of "benefits", "todos", "hotlines", "profile", "scan", or null),\n'
                 '  "spoken_summary": 1-3 clear sentences suitable for text-to-speech,\n'
                 '  "needs_repeat": optional boolean (true only when asking user to repeat unclear input),\n'
-                '  "action": null OR the navigate / add_todo object described above.\n'
+                '  "action": null OR one of the navigate, read_page, set_text_size, or add_todo objects described above.\n'
             )
             response = client.models.generate_content(
                 model=GEMINI_MODEL,
                 contents=prompt,
             )
             parsed = json.loads(_clean_json_block(response.text or ""))
-            if isinstance(parsed, dict) and parsed.get("items"):
-                needs_repeat = bool(parsed.get("needs_repeat"))
-                payload: dict[str, Any] = {
-                    "question": clean_q,
-                    "heading": parsed.get("heading", f"Here’s what I found, {greeting_name}"),
-                    "items": parsed["items"],
-                    "ranked_benefits": [] if needs_repeat else ranked_top,
-                    "contacts": contacts,
-                    "spoken_summary": parsed.get("spoken_summary", ""),
-                    "needs_repeat": needs_repeat,
-                    "detected_language": effective_lang,
-                    "source": "gemini",
-                }
-                raw_action = parsed.get("action")
-                if isinstance(raw_action, dict):
-                    act_type = raw_action.get("type")
-                    allowed_routes = {"home", "todos", "others", "benefits", "profile", "scan", "hotlines"}
-                    if act_type == "navigate" and raw_action.get("route") in allowed_routes:
-                        payload["action"] = _localized_nav_payload(clean_q, raw_action["route"], effective_lang)["action"]
-                    elif act_type == "add_todo" and isinstance(raw_action.get("todo"), dict) and str(raw_action["todo"].get("title", "")).strip():
-                        todo_obj = raw_action["todo"]
-                        raw_due = str(todo_obj.get("due_date") or "Soon").strip()
-                        resolved_due = _resolve_relative_due_date(raw_due) or raw_due
-                        freq_raw = str(todo_obj.get("frequency") or "One-time").strip()
-                        norm_freq = _extract_frequency(freq_raw) if freq_raw != "One-time" else "One-time"
-                        payload["action"] = {
-                            "type": "add_todo",
-                            "route": "todos",
-                            "label": {"en": "To-Do List", "zh": "待办清单", "ms": "Senarai Tugas", "ta": "செய்ய வேண்டியவை"}[effective_lang],
-                            "todo": {
-                                "title": str(todo_obj.get("title", "")).strip(),
-                                "due_date": resolved_due,
-                                "where": str(todo_obj.get("where") or "To confirm").strip(),
-                                "frequency": norm_freq,
-                                "tags": todo_obj.get("tags") if isinstance(todo_obj.get("tags"), list) else [],
-                            },
-                        }
-                return payload
+            if isinstance(parsed, dict) and isinstance(parsed.get("items"), list):
+                clean_items = []
+                allowed_link_routes = {"benefits", "todos", "hotlines", "profile", "scan"}
+                for item in parsed["items"][:4]:
+                    if not isinstance(item, dict):
+                        continue
+                    lead, text = item.get("lead"), item.get("text")
+                    if not isinstance(lead, str) or not isinstance(text, str) or not lead.strip() or not text.strip():
+                        continue
+                    clean_item = {"lead": lead.strip()[:120], "text": text.strip()[:600]}
+                    link_route, link_label = item.get("link_route"), item.get("link_label")
+                    if isinstance(link_route, str) and link_route in allowed_link_routes and isinstance(link_label, str) and link_label.strip():
+                        clean_item["link_route"] = link_route
+                        clean_item["link_label"] = link_label.strip()[:100]
+                    clean_items.append(clean_item)
+                if clean_items:
+                    heading = parsed.get("heading")
+                    spoken_summary = parsed.get("spoken_summary")
+                    needs_repeat = parsed.get("needs_repeat") is True
+                    payload: dict[str, Any] = {
+                        "question": clean_q,
+                        "heading": heading.strip()[:200] if isinstance(heading, str) and heading.strip() else f"Here’s what I found, {greeting_name}",
+                        "items": clean_items,
+                        "ranked_benefits": [] if needs_repeat else ranked_top,
+                        "contacts": contacts,
+                        "spoken_summary": spoken_summary.strip()[:500] if isinstance(spoken_summary, str) else "",
+                        "needs_repeat": needs_repeat,
+                        "detected_language": effective_lang,
+                        "source": "gemini",
+                    }
+                    raw_action = parsed.get("action")
+                    if isinstance(raw_action, dict):
+                        act_type = raw_action.get("type")
+                        allowed_routes = {"home", "todos", "others", "benefits", "profile", "scan", "hotlines"}
+                        if act_type == "navigate" and raw_action.get("route") in allowed_routes:
+                            payload["action"] = _localized_nav_payload(clean_q, raw_action["route"], effective_lang)["action"]
+                        elif act_type == "read_page":
+                            payload["action"] = {"type": "read_page"}
+                        elif act_type == "set_text_size" and isinstance(raw_action.get("size"), str) and raw_action["size"] in {"normal", "large", "extraLarge"}:
+                            payload["action"] = {"type": "set_text_size", "size": raw_action["size"]}
+                        elif act_type == "add_todo" and isinstance(raw_action.get("todo"), dict) and str(raw_action["todo"].get("title", "")).strip():
+                            todo_obj = raw_action["todo"]
+                            raw_due = str(todo_obj.get("due_date") or "Soon").strip()[:100]
+                            resolved_due = _resolve_relative_due_date(raw_due) or raw_due
+                            freq_raw = str(todo_obj.get("frequency") or "One-time").strip()[:40]
+                            norm_freq = _extract_frequency(freq_raw) if freq_raw != "One-time" else "One-time"
+                            raw_tags = todo_obj.get("tags")
+                            safe_tags = [
+                                tag.strip()[:40]
+                                for tag in raw_tags[:8]
+                                if isinstance(tag, str) and tag.strip()
+                            ] if isinstance(raw_tags, list) else []
+                            payload["action"] = {
+                                "type": "add_todo",
+                                "route": "todos",
+                                "label": {"en": "To-Do List", "zh": "待办清单", "ms": "Senarai Tugas", "ta": "செய்ய வேண்டியவை"}[effective_lang],
+                                "todo": {
+                                    "title": str(todo_obj.get("title", "")).strip()[:160],
+                                    "due_date": resolved_due[:100],
+                                    "where": str(todo_obj.get("where") or "To confirm").strip()[:120],
+                                    "frequency": norm_freq,
+                                    "tags": safe_tags,
+                                },
+                            }
+                    return payload
         except Exception:
             pass
 

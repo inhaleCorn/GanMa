@@ -36,6 +36,10 @@
 
       <!-- Persistent Bottom Navigation Bar -->
       <nav class="bottom-nav" aria-label="Primary Navigation">
+        <div class="mic-gesture-hint hidden" id="micGestureHint" role="note">
+          <span id="micGestureHintText"></span>
+          <button class="mic-gesture-dismiss" id="dismissMicGestureHint" type="button" aria-label="Dismiss microphone tip">×</button>
+        </div>
         <button class="nav-tab" id="navTodos" data-route="todos" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -49,7 +53,7 @@
           <span class="nav-label" data-i18n="nav_todos">To-Do List</span>
         </button>
 
-        <button class="nav-tab nav-mic-tab" id="navMic" data-route="home" type="button">
+        <button class="nav-tab nav-mic-tab" id="navMic" data-route="home" type="button" aria-label="Home">
           <span class="mic-fab" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="2" width="6" height="11" rx="3"></rect>
@@ -58,7 +62,7 @@
               <line x1="8" y1="22" x2="16" y2="22"></line>
             </svg>
           </span>
-          <span class="nav-label" data-i18n="nav_mic">Mic</span>
+          <span class="nav-label" data-i18n="nav_mic">Ask Gan Ma</span>
         </button>
 
         <button class="nav-tab" id="navOthers" data-route="others" type="button">

@@ -3,8 +3,10 @@
 const I18N = {
   en: {
     nav_todos: "To-Do List",
-    nav_mic: "Mic",
+    nav_mic: "Home",
     nav_others: "Others",
+    mic_gesture_hint: "Tap to go home. Hold to ask Gan Ma.",
+    dismiss_mic_hint: "Dismiss microphone tip",
     home: "Home",
     back: "Back",
     choose_language: "Choose language",
@@ -199,6 +201,33 @@ const I18N = {
     voice_say_todo: "Say your new to-do",
     voice_listening: "I'm listening, {name}",
     voice_speak_or_type: "Speak now, or type below if you prefer.",
+    voice_listening_state: "I'm listening...",
+    voice_starting_title: "Getting your microphone ready...",
+    voice_requesting_mic: "Requesting microphone permission...",
+    voice_hold_release: "Release to send your question.",
+    voice_hold_again: "Permission was still being requested. Hold the Home microphone again to record.",
+    voice_error_title: "Microphone unavailable",
+    voice_permission_denied: "Microphone access is blocked. Allow it in your browser or device settings, then try again.",
+    voice_mic_not_found: "No microphone was found. Connect a microphone or type your question.",
+    voice_mic_busy: "The microphone is busy in another app. Close the other app and try again.",
+    voice_mic_secure: "Microphone access needs HTTPS, localhost, and browser permission.",
+    voice_record_too_short: "I didn't hear enough. Hold to speak a little longer, then try again.",
+    voice_todo_details_ready: "I filled in the task details. Please check and edit them before adding.",
+    voice_todo_parse_error: "I couldn't sort the task details. Please enter the task, time and place yourself.",
+    voice_stop_and_send: "Stop and send",
+    voice_cancel_assistant: "Cancel",
+    voice_processing_state: "Let me check for you...",
+    voice_answer_title: "Here's what I found",
+    voice_confirm_todo_title: "Add this reminder?",
+    voice_confirm_todo: "Yes, add reminder",
+    voice_confirm_todo_prompt: "Would you like me to add {title} to your reminders?",
+    voice_todo_cancelled: "Okay, I won't add that reminder.",
+    voice_replay: "Read again",
+    voice_stop_reading: "Stop reading",
+    voice_ask_again: "Ask another question",
+    voice_try_again: "Try again",
+    voice_global_no_mic: "Microphone access isn't available. You can still type your question below.",
+    voice_global_mic_error: "I couldn't start the microphone. Tap Try again or type below.",
     voice_no_mic: "Browser voice input isn't available here. Try the recording option below, or dictate with your keyboard.",
     voice_todo_placeholder: "e.g. Collect medicine at Polyclinic",
     voice_ask_placeholder: "e.g. What benefits can I get?",
@@ -262,8 +291,10 @@ const I18N = {
   },
   zh: {
     nav_todos: "待办清单",
-    nav_mic: "说话",
+    nav_mic: "主页",
     nav_others: "更多",
+    mic_gesture_hint: "点按返回主页。按住以询问 Gan Ma。",
+    dismiss_mic_hint: "关闭麦克风提示",
     home: "主页",
     back: "返回",
     choose_language: "选择语言",
@@ -458,6 +489,33 @@ const I18N = {
     voice_say_todo: "说出您的新待办事项",
     voice_listening: "我在听呢，{name}",
     voice_speak_or_type: "请直接说话，也可以在下方打字。",
+    voice_listening_state: "我在听……",
+    voice_starting_title: "正在准备麦克风……",
+    voice_requesting_mic: "正在请求麦克风权限……",
+    voice_hold_release: "松开即可发送问题。",
+    voice_hold_again: "麦克风权限仍在请求中。准备好后请再次按住主页麦克风录音。",
+    voice_error_title: "无法使用麦克风",
+    voice_permission_denied: "麦克风权限已被阻止。请在浏览器或设备设置中允许麦克风，然后重试。",
+    voice_mic_not_found: "未找到麦克风。请连接麦克风或输入问题。",
+    voice_mic_busy: "麦克风正在被其他应用使用。请关闭其他应用后重试。",
+    voice_mic_secure: "麦克风需要 HTTPS、本地开发环境以及浏览器权限。",
+    voice_record_too_short: "没有听清楚。请按住说久一点，然后重试。",
+    voice_todo_details_ready: "任务详情已填好。请检查并编辑后再添加。",
+    voice_todo_parse_error: "无法整理任务详情。请手动输入任务、时间和地点。",
+    voice_stop_and_send: "停止并发送",
+    voice_cancel_assistant: "取消",
+    voice_processing_state: "我来帮您查一查……",
+    voice_answer_title: "我查到了",
+    voice_confirm_todo_title: "要添加这项提醒吗？",
+    voice_confirm_todo: "确认添加提醒",
+    voice_confirm_todo_prompt: "您要我把“{title}”加入提醒吗？",
+    voice_todo_cancelled: "好的，我不会添加这项提醒。",
+    voice_replay: "再读一次",
+    voice_stop_reading: "停止朗读",
+    voice_ask_again: "再问一个问题",
+    voice_try_again: "重试",
+    voice_global_no_mic: "无法使用麦克风。您仍可以在下方输入问题。",
+    voice_global_mic_error: "无法启动麦克风。请点按“重试”或在下方输入。",
     voice_no_mic: "此浏览器无法直接识别语音。请使用下方录音选项，或使用键盘听写。",
     voice_todo_placeholder: "例如：去综合诊疗所拿药",
     voice_ask_placeholder: "例如：我可以领取哪些福利？",
@@ -521,8 +579,10 @@ const I18N = {
   },
   ms: {
     nav_todos: "Senarai Tugas",
-    nav_mic: "Mik",
+    nav_mic: "Utama",
     nav_others: "Lain-lain",
+    mic_gesture_hint: "Tekan untuk ke laman utama. Tekan dan tahan untuk tanya Gan Ma.",
+    dismiss_mic_hint: "Tutup petua mikrofon",
     home: "Utama",
     back: "Kembali",
     choose_language: "Pilih bahasa",
@@ -717,6 +777,33 @@ const I18N = {
     voice_say_todo: "Sebut tugas baharu anda",
     voice_listening: "Saya mendengar, {name}",
     voice_speak_or_type: "Bercakap sekarang, atau taip di bawah jika mahu.",
+    voice_listening_state: "Saya sedang mendengar...",
+    voice_starting_title: "Sedang menyediakan mikrofon...",
+    voice_requesting_mic: "Meminta kebenaran mikrofon...",
+    voice_hold_release: "Lepaskan untuk menghantar soalan.",
+    voice_hold_again: "Kebenaran masih diminta. Tekan dan tahan mikrofon Utama sekali lagi selepas sedia.",
+    voice_error_title: "Mikrofon tidak tersedia",
+    voice_permission_denied: "Akses mikrofon disekat. Benarkannya dalam tetapan pelayar atau peranti, kemudian cuba lagi.",
+    voice_mic_not_found: "Mikrofon tidak ditemui. Sambungkan mikrofon atau taip soalan anda.",
+    voice_mic_busy: "Mikrofon sedang digunakan oleh aplikasi lain. Tutup aplikasi itu dan cuba lagi.",
+    voice_mic_secure: "Akses mikrofon memerlukan HTTPS, localhost dan kebenaran pelayar.",
+    voice_record_too_short: "Saya tidak dengar dengan jelas. Tekan dan tahan lebih lama, kemudian cuba lagi.",
+    voice_todo_details_ready: "Butiran tugas telah diisi. Semak dan edit sebelum menambah.",
+    voice_todo_parse_error: "Butiran tugas tidak dapat disusun. Masukkan tugas, masa dan tempat sendiri.",
+    voice_stop_and_send: "Berhenti dan hantar",
+    voice_cancel_assistant: "Batal",
+    voice_processing_state: "Biar saya semak untuk anda...",
+    voice_answer_title: "Ini yang saya temui",
+    voice_confirm_todo_title: "Tambah peringatan ini?",
+    voice_confirm_todo: "Ya, tambah peringatan",
+    voice_confirm_todo_prompt: "Adakah anda mahu saya menambah {title} sebagai peringatan?",
+    voice_todo_cancelled: "Baik, saya tidak akan menambah peringatan itu.",
+    voice_replay: "Baca sekali lagi",
+    voice_stop_reading: "Henti bacaan",
+    voice_ask_again: "Tanya soalan lain",
+    voice_try_again: "Cuba lagi",
+    voice_global_no_mic: "Mikrofon tidak tersedia. Anda masih boleh menaip soalan di bawah.",
+    voice_global_mic_error: "Mikrofon tidak dapat dimulakan. Tekan Cuba lagi atau taip di bawah.",
     voice_no_mic: "Input suara pelayar tidak tersedia. Cuba pilihan rakaman di bawah atau gunakan imlak papan kekunci.",
     voice_todo_placeholder: "cth. Ambil ubat di Poliklinik",
     voice_ask_placeholder: "cth. Apakah manfaat yang boleh saya dapat?",
@@ -780,8 +867,10 @@ const I18N = {
   },
   ta: {
     nav_todos: "செய்ய வேண்டியவை",
-    nav_mic: "மைக்",
+    nav_mic: "முகப்பு",
     nav_others: "மற்றவை",
+    mic_gesture_hint: "முகப்புக்குச் செல்ல தட்டவும். Gan Ma-விடம் கேட்க அழுத்திப் பிடிக்கவும்.",
+    dismiss_mic_hint: "மைக் குறிப்பை மூடு",
     home: "முகப்பு",
     back: "பின்",
     choose_language: "மொழியைத் தேர்ந்தெடுக்கவும்",
@@ -976,6 +1065,33 @@ const I18N = {
     voice_say_todo: "உங்கள் புதிய பணியைச் சொல்லுங்கள்",
     voice_listening: "நான் கேட்கிறேன், {name}",
     voice_speak_or_type: "இப்போது பேசுங்கள், அல்லது கீழே தட்டச்சு செய்யுங்கள்.",
+    voice_listening_state: "நான் கேட்கிறேன்...",
+    voice_starting_title: "ஒலிவாங்கியைத் தயாரிக்கிறது...",
+    voice_requesting_mic: "ஒலிவாங்கி அனுமதி கோரப்படுகிறது...",
+    voice_hold_release: "கேள்வியை அனுப்ப விடுங்கள்.",
+    voice_hold_again: "அனுமதி இன்னும் கோரப்படுகிறது. தயாரானதும் முகப்பு மைக்கை மீண்டும் அழுத்திப் பிடிக்கவும்.",
+    voice_error_title: "ஒலிவாங்கி கிடைக்கவில்லை",
+    voice_permission_denied: "ஒலிவாங்கி அணுகல் தடுக்கப்பட்டுள்ளது. உலாவி அல்லது சாதன அமைப்புகளில் அனுமதித்து மீண்டும் முயற்சிக்கவும்.",
+    voice_mic_not_found: "ஒலிவாங்கி கிடைக்கவில்லை. ஒன்றை இணைக்கவும் அல்லது கேள்வியைத் தட்டச்சு செய்யவும்.",
+    voice_mic_busy: "ஒலிவாங்கி வேறொரு பயன்பாட்டில் உள்ளது. அதை மூடி மீண்டும் முயற்சிக்கவும்.",
+    voice_mic_secure: "ஒலிவாங்கிக்கு HTTPS, localhost மற்றும் உலாவி அனுமதி தேவை.",
+    voice_record_too_short: "சரியாகக் கேட்கவில்லை. சிறிது நேரம் கூடுதலாக அழுத்திப் பேசி மீண்டும் முயற்சிக்கவும்.",
+    voice_todo_details_ready: "பணி விவரங்கள் நிரப்பப்பட்டன. சேர்ப்பதற்கு முன் சரிபார்த்து திருத்தவும்.",
+    voice_todo_parse_error: "பணி விவரங்களை ஒழுங்குபடுத்த முடியவில்லை. பணி, நேரம், இடத்தை நீங்களே உள்ளிடவும்.",
+    voice_stop_and_send: "நிறுத்தி அனுப்பு",
+    voice_cancel_assistant: "ரத்து செய்",
+    voice_processing_state: "உங்களுக்காகப் பார்க்கிறேன்...",
+    voice_answer_title: "இதைக் கண்டறிந்தேன்",
+    voice_confirm_todo_title: "இந்த நினைவூட்டலைச் சேர்க்கவா?",
+    voice_confirm_todo: "ஆம், நினைவூட்டலைச் சேர்",
+    voice_confirm_todo_prompt: "{title} என்பதை நினைவூட்டலாகச் சேர்க்கவா?",
+    voice_todo_cancelled: "சரி, அந்த நினைவூட்டலைச் சேர்க்கமாட்டேன்.",
+    voice_replay: "மீண்டும் படி",
+    voice_stop_reading: "வாசிப்பதை நிறுத்து",
+    voice_ask_again: "மற்றொரு கேள்வி கேள்",
+    voice_try_again: "மீண்டும் முயற்சி செய்",
+    voice_global_no_mic: "ஒலிவாங்கி கிடைக்கவில்லை. கீழே உங்கள் கேள்வியைத் தட்டச்சு செய்யலாம்.",
+    voice_global_mic_error: "ஒலிவாங்கியைத் தொடங்க முடியவில்லை. மீண்டும் முயற்சி செய்யவும் அல்லது கீழே தட்டச்சு செய்யவும்.",
     voice_no_mic: "இந்த உலாவியில் குரல் உள்ளீடு கிடைக்கவில்லை. கீழே உள்ள பதிவு விருப்பத்தை முயற்சிக்கவும் அல்லது விசைப்பலகை குரல் உள்ளீட்டைப் பயன்படுத்தவும்.",
     voice_todo_placeholder: "எ.கா. பாலிகிளினிக்கில் மருந்து வாங்கு",
     voice_ask_placeholder: "எ.கா. எனக்கு என்ன சலுகைகள் கிடைக்கும்?",
@@ -1254,6 +1370,16 @@ const appState = {
   scannedLetter: null,
   scannedPhotoUrl: null,
   speaking: false,
+  voiceAssistant: {
+    active: false,
+    state: "idle",
+    toggle: null,
+    stop: null,
+    cancel: null,
+    requestInFlight: false,
+    abortController: null,
+    returnFocus: null,
+  },
   deferredInstallPrompt: null,
   swReg: null,
   pushReady: false,
@@ -1561,15 +1687,61 @@ function updateBottomNav() {
 
   if (appState.route === "todos") {
     navTodos.classList.add("active");
-  } else if (appState.route === "home" || appState.route === "ask") {
+  } else if (appState.route === "home") {
     navMic.classList.add("active");
   } else {
     navOthers.classList.add("active");
   }
 
+  navMic.classList.toggle("voice-listening", appState.voiceAssistant.state === "listening");
+  navMic.classList.toggle("voice-processing", appState.voiceAssistant.state === "processing");
+  navMic.setAttribute("aria-pressed", String(appState.voiceAssistant.active));
+  navMic.setAttribute("aria-busy", String(appState.voiceAssistant.state === "processing"));
+  const voiceSheet = document.getElementById("modalContent");
+  if (voiceSheet) {
+    voiceSheet.classList.toggle("voice-listening", appState.voiceAssistant.state === "listening");
+    voiceSheet.classList.toggle("voice-processing", appState.voiceAssistant.state === "processing");
+  }
+  navMic.setAttribute("aria-label", t("nav_mic"));
   navTodos.querySelector(".nav-label").textContent = t("nav_todos");
   navMic.querySelector(".nav-label").textContent = t("nav_mic");
   navOthers.querySelector(".nav-label").textContent = t("nav_others");
+  document.getElementById("dismissMicGestureHint")?.setAttribute("aria-label", t("dismiss_mic_hint"));
+  updateMicGestureHint();
+}
+
+const MIC_GESTURE_HINT_KEY = "ganma-mic-gesture-hint-dismissed";
+let micGestureHintInitialized = false;
+let micGestureHintDismissed = false;
+
+function updateMicGestureHint() {
+  const hint = document.getElementById("micGestureHint");
+  const label = document.getElementById("micGestureHintText");
+  if (!hint || !label) return;
+  if (!micGestureHintInitialized) {
+    micGestureHintInitialized = true;
+    try {
+      micGestureHintDismissed = localStorage.getItem(MIC_GESTURE_HINT_KEY) === "true";
+    } catch (error) {
+      console.error("Could not read the microphone hint preference.", error);
+    }
+  }
+  label.textContent = t("mic_gesture_hint");
+  const visible = !micGestureHintDismissed && appState.route !== "login";
+  hint.classList.toggle("hidden", !visible);
+  const navMic = document.getElementById("navMic");
+  if (visible) navMic?.setAttribute("aria-describedby", "micGestureHintText");
+  else navMic?.removeAttribute("aria-describedby");
+}
+
+function dismissMicGestureHint() {
+  micGestureHintDismissed = true;
+  try {
+    localStorage.setItem(MIC_GESTURE_HINT_KEY, "true");
+  } catch (error) {
+    console.error("Could not save the microphone hint preference.", error);
+  }
+  updateMicGestureHint();
 }
 
 function speakerIconSvg() {
@@ -2158,7 +2330,7 @@ function renderBenefits() {
   };
 
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
     <div class="title-row">
       <h1 class="page-title">${escapeHtml(t("my_benefits"))}</h1>
       <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
@@ -2261,7 +2433,7 @@ function renderProfile() {
   const spoken = `${t("my_profile")}. ${profile.name}, ${trData(profile.tier)}, ${trData(profile.gender)}, ${t("age")} ${profile.age}, ${trData(profile.marital_status)}, ${trData(profile.occupation)}, ${trData(profile.home)}. ${t("my_health")}: ${(profile.health || []).map(trData).join(", ")}.`;
 
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
 
     <div class="profile-header">
       <div class="avatar-circle">${escapeHtml(profile.initials || "TE")}</div>
@@ -2393,11 +2565,6 @@ function renderAsk() {
         : ""
     }
 
-    <button class="btn-primary" style="margin-top:10px;" type="button" id="askAnotherVoiceBtn">
-      ${micIconSvg(22)}
-      <span>${escapeHtml(res.needs_repeat ? t("ask_repeat_btn") : t("ask_another"))}</span>
-    </button>
-
     <form class="type-bar" id="askTextForm">
       <input class="type-input" id="askTextInput" type="text" placeholder="${escapeHtml(t("type_placeholder"))}" required />
       <button class="send-btn" type="submit" aria-label="${escapeHtml(t("voice_ask_ganma"))}">
@@ -2409,7 +2576,7 @@ function renderAsk() {
 
 function renderScan() {
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
     <div class="title-row">
       <h1 class="page-title">${escapeHtml(t("scan_letter"))}</h1>
       <button class="speaker-btn" type="button" data-speak="${escapeHtml(t("scan_letter") + ". " + t("scan_sub"))}" aria-label="${escapeHtml(t("read_to_me"))}">
@@ -2739,8 +2906,30 @@ function openModal(html, labelledBy = null, describedBy = null) {
 }
 
 function closeModal() {
+  const voiceState = appState.voiceAssistant;
+  const voiceReturnFocus = voiceState.active ? voiceState.returnFocus : null;
+  if (voiceState.active) {
+    voiceState.active = false;
+    voiceState.state = "idle";
+    voiceState.cancel?.();
+    stopSpeech();
+    voiceState.toggle = null;
+    voiceState.stop = null;
+    voiceState.cancel = null;
+    voiceState.returnFocus = null;
+    voiceState.abortController?.abort();
+    voiceState.abortController = null;
+    voiceState.requestInFlight = false;
+  }
   const backdrop = document.getElementById("modalBackdrop");
   backdrop.classList.add("hidden");
+  backdrop.classList.remove("voice-hold-backdrop");
+  document.getElementById("modalContent").classList.remove(
+    "voice-assistant-sheet",
+    "voice-hold-sheet",
+    "voice-listening",
+    "voice-processing"
+  );
   document.getElementById("modalContent").innerHTML = "";
   backdrop.removeAttribute("aria-labelledby");
   backdrop.removeAttribute("aria-describedby");
@@ -2752,7 +2941,10 @@ function closeModal() {
       trigger.setAttribute("aria-expanded", "false");
       trigger.focus();
     }
+  } else if (voiceReturnFocus?.isConnected) {
+    voiceReturnFocus.focus();
   }
+  updateBottomNav();
 }
 
 function openTextSizeSettings(trigger) {
@@ -2781,20 +2973,55 @@ async function askAssistant(question, letterContext = null, options = {}) {
     const res = await fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: options.signal,
       body: JSON.stringify({
         question: question.trim(),
         language: appState.data.language,
-        letter_context: letterContext,
+        letter_context: safeLetterContext(letterContext),
+        page_context: options.pageContext || currentVoicePageContext(),
+        defer_actions: Boolean(options.deferActions),
       }),
     });
+    if (!res.ok) throw new Error(`Assistant request failed with HTTP ${res.status}.`);
     const data = await res.json();
+    if (options.signal?.aborted) return null;
     if (Array.isArray(data.todos)) {
       appState.data.todos = data.todos;
+    }
+    const allowedRoutes = new Set(["home", "todos", "others", "benefits", "profile", "scan", "hotlines"]);
+    if (
+      options.voiceAssistant &&
+      data.action?.type === "navigate" &&
+      allowedRoutes.has(data.action.route)
+    ) {
+      closeGlobalVoiceAssistant();
+      navigate(data.action.route);
+      if (data.spoken_summary) speakText(data.spoken_summary, null, data.detected_language);
+      return data;
+    }
+    if (options.voiceAssistant && data.action?.type === "read_page") {
+      const screen = document.getElementById("screenScroll");
+      const readable = screen?.cloneNode(true);
+      readable?.querySelectorAll("button, input, select, textarea, [aria-hidden='true'], .speaker-btn").forEach((el) => el.remove());
+      const pageText = readable?.innerText?.trim().slice(0, 6000) || "";
+      closeGlobalVoiceAssistant();
+      if (pageText) speakText(pageText, null, data.detected_language || appState.data.language);
+      else showToast(t("voice_no_speech"));
+      return data;
+    }
+    if (options.voiceAssistant && data.action?.type === "set_text_size") {
+      const allowedSizes = new Set(["normal", "large", "extraLarge"]);
+      if (allowedSizes.has(data.action.size)) applyTextSizePreference(data.action.size, true);
+    }
+    if (options.voiceAssistant) {
+      if (letterContext) data.letter_context = safeLetterContext(letterContext);
+      showGlobalVoiceAnswer(question, data);
+      return data;
     }
     if (!options.keepRoute && data.action && (data.action.type === "navigate" || data.action.type === "add_todo") && data.action.route) {
       showToast(data.spoken_summary || data.action.label || data.action.route);
       navigate(data.action.route);
-      return;
+      return data;
     }
     if (data.needs_repeat && data.spoken_summary && !options.silent) {
       speakText(data.spoken_summary, data.detected_language || appState.data.language || "en");
@@ -2805,9 +3032,217 @@ async function askAssistant(question, letterContext = null, options = {}) {
       appState.askHistory.push(data);
       navigate("ask");
     }
+    return data;
   } catch (err) {
-    if (!options.silent) showToast(t("could_not_reach"));
+    if (options.signal?.aborted) return null;
+    console.error("Assistant request failed.", err);
+    if (options.voiceAssistant) {
+      showGlobalVoiceError();
+    } else if (!options.silent) {
+      showToast(t("could_not_reach"));
+    }
+    return null;
   }
+}
+
+function safeLetterContext(letter) {
+  if (!letter || typeof letter !== "object") return null;
+  const allowedFields = ["id", "sender", "dated", "letter_type", "in_short", "steps", "important", "scam_check", "key_info", "suggested_todo"];
+  return Object.fromEntries(allowedFields.filter((key) => key in letter).map((key) => [key, letter[key]]));
+}
+
+function currentVoicePageContext() {
+  const context = { route: appState.route, text_size: appState.textSize };
+  if (appState.route === "todos") {
+    const todos = (appState.data.todos || []).filter((todo) => !todo.done);
+    context.filter = appState.todoFilter || "all";
+    context.items = todos.slice(0, 6).map((todo) => ({
+      title: trData(todo.title),
+      date: trData(todo.due_date || t("soon")),
+      where: trData(todo.where || t("polyclinic_default")),
+    }));
+  } else if (appState.route === "benefits") {
+    const ranked = (appState.data.evaluated_benefits?.ranked || [])
+      .filter((benefit) => benefit.eligible && (appState.benefitTab === "all" || benefit.category === appState.benefitTab))
+      .slice(0, 6);
+    context.filter = appState.benefitTab || "all";
+    context.summary = String(benefitsSummary().yearly_cash_label || "").slice(0, 120);
+    context.items = ranked.map((benefit) => ({
+      title: benefit.title,
+      category: benefit.category,
+      amount: benefit.amount || "",
+      summary: benefit.description || benefit.subtitle || "",
+      status: benefit.status_badge || "",
+    }));
+  } else if (appState.route === "scan" || appState.route === "letter-result") {
+    if (!appState.scannedLetter) context.selected_item = null;
+  } else if (appState.route === "ask" && appState.askResult) {
+    context.selected_item = {
+      title: appState.askResult.heading || "",
+      summary: (appState.askResult.items || []).map((item) => `${item.lead}: ${item.text}`).join(" ").slice(0, 500),
+    };
+  }
+  return context;
+}
+
+function showGlobalVoiceError(message = t("could_not_reach")) {
+  const state = appState.voiceAssistant;
+  if (!state.active) return;
+  state.state = "error";
+  updateBottomNav();
+  const title = document.getElementById("voiceAssistantTitle");
+  if (title) title.textContent = t("voice_error_title");
+  const status = document.getElementById("voiceStatusText");
+  if (status) status.textContent = message;
+  const tryAgainBtn = document.getElementById("voiceTryAgainBtn");
+  if (tryAgainBtn) tryAgainBtn.classList.remove("hidden");
+}
+
+function showGlobalVoiceAnswer(question, result) {
+  const content = document.getElementById("modalContent");
+  if (!content || !appState.voiceAssistant.active) return;
+  const state = appState.voiceAssistant;
+  const rawTodo = result.action?.type === "add_todo" ? result.action.todo : null;
+  const actionTodo = rawTodo && typeof rawTodo === "object" && typeof rawTodo.title === "string" && rawTodo.title.trim()
+    ? {
+        title: rawTodo.title.trim().slice(0, 160),
+        due_date: typeof rawTodo.due_date === "string" ? rawTodo.due_date.slice(0, 100) : "",
+        where: typeof rawTodo.where === "string" ? rawTodo.where.slice(0, 120) : "",
+        frequency: typeof rawTodo.frequency === "string" ? rawTodo.frequency.slice(0, 40) : "",
+        tags: Array.isArray(rawTodo.tags) ? rawTodo.tags.filter((tag) => typeof tag === "string").slice(0, 8) : [],
+      }
+    : null;
+  const allowedActionRoutes = new Set(["home", "todos", "others", "benefits", "profile", "scan", "hotlines"]);
+  const suggestedActions = (Array.isArray(result.items) ? result.items : [])
+    .filter((item) => item && allowedActionRoutes.has(item.link_route) && typeof item.link_label === "string" && item.link_label.trim())
+    .slice(0, 3);
+  state.state = actionTodo ? "confirmation" : "answer";
+  updateBottomNav();
+
+  content.innerHTML = `
+    <div class="voice-answer-panel">
+      <div class="voice-assistant-header">
+        <h2 class="page-title" id="voiceAssistantTitle">${escapeHtml(state.state === "confirmation" ? t("voice_confirm_todo_title") : t("voice_answer_title"))}</h2>
+        <button class="speaker-btn" type="button" id="voiceAnswerSpeakBtn" aria-label="${escapeHtml(t("read_to_me"))}">${speakerIconSvg()}</button>
+      </div>
+      <p class="voice-question-text">${escapeHtml(question)}</p>
+      ${
+        actionTodo
+          ? `<div class="card voice-confirm-card">
+               <strong>${escapeHtml(actionTodo.title)}</strong>
+               <span>${escapeHtml(actionTodo.due_date || t("soon"))} · ${escapeHtml(actionTodo.where || t("time_to_confirm"))}</span>
+               <div class="btn-row-2">
+                 <button class="btn-sm-solid" type="button" id="confirmVoiceTodoBtn">${escapeHtml(t("voice_confirm_todo"))}</button>
+                 <button class="btn-sm-outline" type="button" id="cancelVoiceTodoBtn">${escapeHtml(t("cancel"))}</button>
+               </div>
+             </div>`
+          : `<h3 class="answer-heading">${escapeHtml(result.heading || t("voice_answer_title"))}</h3>
+             <div class="step-list">
+               ${(result.items || []).slice(0, 4).map((item, index) => `
+                 <div class="step-item">
+                   <span class="step-num">${index + 1}</span>
+                   <div><strong>${escapeHtml(item.lead || "")}</strong> ${escapeHtml(item.text || "")}</div>
+                 </div>`).join("")}
+             </div>`
+      }
+      ${suggestedActions.length ? `<div class="voice-suggested-actions">${suggestedActions.map((item) => `<button class="btn-sm-outline" type="button" data-voice-nav="${escapeHtml(item.link_route)}">${escapeHtml(item.link_label)}</button>`).join("")}</div>` : ""}
+      <p class="card-sub" id="voiceStatusText" role="status" aria-live="polite">${escapeHtml(actionTodo ? t("voice_confirm_todo_prompt", { title: actionTodo.title }) : result.spoken_summary || "")}</p>
+      <div class="voice-answer-actions">
+        <button class="btn-sm-outline" type="button" id="voiceReplayBtn">${escapeHtml(t("voice_replay"))}</button>
+        <button class="btn-sm-outline" type="button" id="voiceStopReadingBtn">${escapeHtml(t("voice_stop_reading"))}</button>
+        <button class="btn-sm-outline" type="button" id="voiceAskAgainBtn">${escapeHtml(t("voice_ask_again"))}</button>
+        <button class="btn-sm-outline" type="button" id="closeVoiceAssistantBtn">${escapeHtml(t("close"))}</button>
+      </div>
+    </div>`;
+
+  const summary = actionTodo
+    ? t("voice_confirm_todo_prompt", { title: actionTodo.title })
+    : result.spoken_summary || result.heading || "";
+  const speakAnswer = () => speakText(summary, document.getElementById("voiceAnswerSpeakBtn"), result.detected_language || appState.data.language);
+  document.getElementById("voiceAnswerSpeakBtn").addEventListener("click", speakAnswer);
+  document.getElementById("voiceReplayBtn").addEventListener("click", () => {
+    stopSpeech();
+    speakAnswer();
+  });
+  document.getElementById("voiceStopReadingBtn").addEventListener("click", stopSpeech);
+  document.getElementById("voiceAskAgainBtn").addEventListener("click", () => openVoiceModal("ask"));
+  document.getElementById("closeVoiceAssistantBtn").addEventListener("click", closeGlobalVoiceAssistant);
+  content.querySelectorAll("[data-voice-nav]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const route = button.getAttribute("data-voice-nav");
+      if (!allowedActionRoutes.has(route)) return;
+      closeGlobalVoiceAssistant();
+      navigate(route);
+    });
+  });
+  document.getElementById("confirmVoiceTodoBtn")?.addEventListener("click", async () => {
+    const button = document.getElementById("confirmVoiceTodoBtn");
+    if (!button || state.requestInFlight) return;
+    state.requestInFlight = true;
+    button.disabled = true;
+    const added = await createTodo(
+      actionTodo.title,
+      actionTodo.due_date || "Soon",
+      actionTodo.where || "To confirm",
+      actionTodo.frequency || "One-time",
+      actionTodo.tags
+    );
+    state.requestInFlight = false;
+    if (added.ok) {
+      state.state = "answer";
+      setVoiceAssistantStatus(t("todo_added_toast"));
+      if (appState.route === "todos") render();
+    } else {
+      button.disabled = false;
+      showGlobalVoiceError(added.error || t("todo_add_error"));
+    }
+  });
+  document.getElementById("cancelVoiceTodoBtn")?.addEventListener("click", () => {
+    showGlobalVoiceAnswer(question, { ...result, action: null, heading: t("voice_todo_cancelled"), spoken_summary: t("voice_todo_cancelled"), items: [] });
+  });
+  if (summary) {
+    stopSpeech();
+    speakAnswer();
+  }
+}
+
+function setVoiceAssistantStatus(message, state = "listening") {
+  appState.voiceAssistant.state = state;
+  updateBottomNav();
+  const status = document.getElementById("voiceStatusText");
+  if (status) status.textContent = message;
+}
+
+function closeGlobalVoiceAssistant() {
+  const state = appState.voiceAssistant;
+  if (!state.active) return;
+  const returnFocus = state.returnFocus;
+  state.abortController?.abort();
+  state.abortController = null;
+  state.cancel?.();
+  stopSpeech();
+  state.active = false;
+  state.state = "idle";
+  state.toggle = null;
+  state.stop = null;
+  state.cancel = null;
+  state.returnFocus = null;
+  state.requestInFlight = false;
+  closeModal();
+  updateBottomNav();
+  if (returnFocus?.isConnected) returnFocus.focus();
+}
+
+function toggleGlobalVoiceAssistant(restart = false, options = {}) {
+  const state = appState.voiceAssistant;
+  if (state.active && !restart) {
+    state.toggle?.();
+    return;
+  }
+  if (state.active) closeGlobalVoiceAssistant();
+  stopSpeech();
+  state.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  openVoiceModal("ask", { global: true, ...options });
 }
 
 async function applyLanguageChange(language) {
@@ -2857,10 +3292,17 @@ async function applyLanguageChange(language) {
   showToast(t("lang_switched"));
 }
 
-function openVoiceModal(mode = "ask") {
+function openVoiceModal(mode = "ask", options = {}) {
   const isTodo = mode === "todo";
+  const globalMode = Boolean(options.global);
+  const holdToTalk = Boolean(options.holdToTalk);
+  const voiceState = appState.voiceAssistant;
+  const pageContext = globalMode ? currentVoicePageContext() : null;
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const canRecordAudio = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && window.isSecureContext !== false);
+  const isLocalhost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+  const secureMicContext = Boolean(window.isSecureContext || isLocalhost);
+  const canRequestAudio = Boolean(secureMicContext && navigator.mediaDevices?.getUserMedia);
+  const canRecordAudio = Boolean(canRequestAudio && window.MediaRecorder);
   const useAutoDetectMic = Boolean(appState.data && appState.data.voice_auto_detect && canRecordAudio);
   const greetingName = trData(appState.data.profile.greeting_name || "Uncle Teo");
   let recognition = null;
@@ -2868,6 +3310,8 @@ function openVoiceModal(mode = "ask") {
   let latestTranscript = "";
   let recognitionFailed = false;
   let intentionalStop = false;
+  let globalStopRequested = false;
+  let transcriptSubmitted = false;
   let retriedFallbackLang = false;
   let mediaStream = null;
   let mediaRecorder = null;
@@ -2875,42 +3319,101 @@ function openVoiceModal(mode = "ask") {
   let transcribeOnStop = false;
   let autoSubmitOnTranscript = false;
   let recordingTimeout = null;
+  let transcriptionAbortController = null;
+  let recordingStarting = false;
+  let cancelRecordingStart = false;
+  let recordingStartedAt = 0;
+  let todoTitleEdited = false;
+  let todoWhenEdited = false;
+  let todoWhereEdited = false;
+  if (globalMode) {
+    voiceState.active = true;
+    voiceState.state = "requesting";
+    voiceState.requestInFlight = false;
+    if (!voiceState.returnFocus) {
+      voiceState.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+  }
 
-  const setVoiceStatus = (message) => {
+  const setVoiceStatus = (message, nextState = null) => {
     const status = document.getElementById("voiceStatusText");
     if (status) status.textContent = message;
+    const title = document.getElementById("voiceAssistantTitle");
+    if (nextState && globalMode && voiceState.active) {
+      voiceState.state = nextState;
+      updateBottomNav();
+    }
+    if (nextState) {
+      const content = document.getElementById("modalContent");
+      content?.classList.toggle("voice-listening", nextState === "listening");
+      content?.classList.toggle("voice-processing", nextState === "processing");
+    }
+    if (title && nextState) {
+      if (holdToTalk) {
+        const titleText = {
+          requesting: t("voice_starting_title"),
+          listening: t("voice_listening_state"),
+          processing: t("voice_processing_state"),
+          error: t("voice_error_title"),
+        }[nextState];
+        if (titleText) title.textContent = titleText;
+      } else if (!isTodo) {
+        title.textContent = nextState === "listening"
+          ? t("voice_listening", { name: greetingName })
+          : nextState === "error" || nextState === "requesting"
+            ? nextState === "error" ? t("voice_error_title") : t("voice_starting_title")
+            : title.textContent;
+      }
+    }
+    if (globalMode && voiceState.active && !nextState) updateBottomNav();
+  };
+  const setVoiceError = (message) => {
+    if (globalMode) {
+      showGlobalVoiceError(message === t("voice_no_speech") ? t("voice_record_too_short") : message);
+    } else setVoiceStatus(message, "error");
   };
 
   openModal(`
-    <div style="text-align:center;">
-      <button class="listening-pulse" type="button" id="voiceMicBtn" aria-label="${escapeHtml(t("tap_to_speak"))}">${micIconSvg(34)}</button>
-      <h2 style="margin:0 0 6px;font-size:1.4375rem;">${isTodo ? escapeHtml(t("voice_say_todo")) : escapeHtml(t("voice_listening", { name: greetingName }))}</h2>
+    <div class="${globalMode ? "voice-global-modal voice-hold-modal" : "voice-standard-modal"}" style="text-align:center;">
+      ${globalMode
+        ? `<div class="listening-pulse" aria-hidden="true">${micIconSvg(34)}</div>`
+        : `<button class="listening-pulse" type="button" id="voiceMicBtn" aria-label="${escapeHtml(t("tap_to_speak"))}" aria-pressed="false">${micIconSvg(34)}</button>`}
+      <h2 id="voiceAssistantTitle" style="margin:0 0 6px;font-size:1.4375rem;">${isTodo ? escapeHtml(t("voice_say_todo")) : escapeHtml(t("voice_starting_title"))}</h2>
       <p class="card-sub" id="voiceStatusText" role="status" aria-live="polite" style="margin-bottom:14px;">
-        ${useAutoDetectMic || SpeechRec ? escapeHtml(t("voice_speak_or_type")) : escapeHtml(t("voice_no_mic"))}
+        ${escapeHtml(t("voice_requesting_mic"))}
       </p>
-      <form id="voiceFallbackForm">
+      ${globalMode ? "" : `<form id="voiceFallbackForm">
         <div class="form-field" style="text-align:left;">
           <input id="voiceInputBox" type="text" placeholder="${escapeHtml(isTodo ? t("voice_todo_placeholder") : t("voice_ask_placeholder"))}" required />
         </div>
         <div style="margin:10px 0 12px;">
           <button class="btn-sm-outline" style="width:100%;min-height:48px;" type="button" id="recordVoiceBtn">${escapeHtml(t("voice_record_audio"))}</button>
-          <p class="card-sub" style="margin:8px 0 0;">${escapeHtml(t("voice_record_notice"))}</p>
+          <p class="card-sub" id="voiceRecordNotice" style="margin:8px 0 0;">${escapeHtml(t("voice_record_notice"))}</p>
         </div>
         ${
           isTodo
-            ? `<div class="meta-grid-2" style="text-align:left;margin:8px 0 12px;">
-                 <div class="form-field" style="margin:0;"><label>${escapeHtml(t("voice_when"))}</label><input id="todoDueInput" type="text" value="${escapeHtml(t("voice_tomorrow"))}" /></div>
-                 <div class="form-field" style="margin:0;"><label>${escapeHtml(t("voice_where"))}</label><input id="todoWhereInput" type="text" value="${escapeHtml(t("polyclinic_default"))}" /></div>
+            ? `<div class="meta-grid-2 voice-todo-fields">
+                 <div class="form-field"><label for="todoDueInput">${escapeHtml(t("voice_when"))}</label><input id="todoDueInput" type="text" /></div>
+                 <div class="form-field"><label for="todoWhereInput">${escapeHtml(t("voice_where"))}</label><input id="todoWhereInput" type="text" /></div>
                </div>`
             : ""
         }
         <div class="btn-row-2">
-          <button class="btn-sm-outline" type="button" id="cancelVoiceModal">${escapeHtml(t("cancel"))}</button>
-          <button class="btn-sm-solid" type="submit">${escapeHtml(isTodo ? t("voice_add_todo") : t("voice_ask_ganma"))}</button>
+          <button class="btn-sm-outline" type="button" id="cancelVoiceModal">${escapeHtml(globalMode ? t("voice_cancel_assistant") : t("cancel"))}</button>
+          <button class="btn-sm-solid" type="submit" id="voiceSubmitBtn">${escapeHtml(isTodo ? t("voice_add_todo") : t("voice_ask_ganma"))}</button>
         </div>
-      </form>
+      </form>`}
     </div>
-  `);
+  `, "voiceAssistantTitle", "voiceStatusText");
+  if (globalMode) {
+    const content = document.getElementById("modalContent");
+    content.classList.add("voice-assistant-sheet");
+    if (holdToTalk) {
+      content.classList.add("voice-hold-sheet");
+      document.getElementById("modalBackdrop").classList.add("voice-hold-backdrop");
+    }
+    updateBottomNav();
+  }
 
   const stopRec = () => {
     intentionalStop = true;
@@ -2923,32 +3426,77 @@ function openVoiceModal(mode = "ask") {
     }
   };
 
-  const defaultTodoDue = t("voice_tomorrow");
-  const defaultTodoWhere = t("polyclinic_default");
+  if (isTodo) {
+    document.getElementById("voiceInputBox")?.addEventListener("input", () => { todoTitleEdited = true; });
+    document.getElementById("todoDueInput")?.addEventListener("input", () => { todoWhenEdited = true; });
+    document.getElementById("todoWhereInput")?.addEventListener("input", () => { todoWhereEdited = true; });
+  }
+
+  let todoParseInFlight = false;
+  const parseTodoTranscript = async (rawText) => {
+    const text = (rawText || "").trim();
+    if (!text || todoParseInFlight) return;
+    todoParseInFlight = true;
+    setVoiceStatus(t("voice_transcribing"));
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    try {
+      const response = await fetch("/api/todos/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, language: appState.data.language || "en", today }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.todo) {
+        throw new Error(result.error || `To-do parsing failed with HTTP ${response.status}.`);
+      }
+      const taskInput = document.getElementById("voiceInputBox");
+      const whenInput = document.getElementById("todoDueInput");
+      const whereInput = document.getElementById("todoWhereInput");
+      if (taskInput && !todoTitleEdited) taskInput.value = result.todo.title || text;
+      if (whenInput && !todoWhenEdited) whenInput.value = result.todo.due_date || "";
+      if (whereInput && !todoWhereEdited) whereInput.value = result.todo.where || "";
+      setVoiceStatus(t("voice_todo_details_ready"));
+    } catch (error) {
+      console.error("Could not extract the spoken to-do details.", error);
+      setVoiceStatus(t("voice_todo_parse_error"), "error");
+    } finally {
+      todoParseInFlight = false;
+    }
+  };
 
   const submitTranscript = async (rawText) => {
     const cleanText = (rawText || "").trim();
-    if (!cleanText) return;
+    if (!cleanText || (globalMode && (!voiceState.active || transcriptSubmitted || voiceState.requestInFlight))) return;
+    if (globalMode) transcriptSubmitted = true;
     stopRec();
-    if (isTodo) {
-      const dueEl = document.getElementById("todoDueInput");
-      const whereEl = document.getElementById("todoWhereInput");
-      const due = (dueEl && dueEl.value.trim()) || "Soon";
-      const where = (whereEl && whereEl.value.trim()) || "To confirm";
-      const dueCustomized = due !== defaultTodoDue;
-      const whereCustomized = where !== defaultTodoWhere;
-      const created = await createTodo(cleanText, due, where, "One-time", [], {
-        smartParse: true,
-        dueCustomized,
-        whereCustomized,
-      });
-      if (created && created.ok) {
-        closeModal();
-      } else {
-        const repeatMsg = (created && created.error) || t("voice_no_speech");
-        setVoiceStatus(repeatMsg);
-        speakText(repeatMsg);
+    if (globalMode) {
+      voiceState.requestInFlight = true;
+      voiceState.state = "processing";
+      const requestController = new AbortController();
+      voiceState.abortController = requestController;
+      updateBottomNav();
+      setVoiceStatus(t("voice_processing_state"));
+      const letterContext = ["scan", "letter-result"].includes(appState.route) ? appState.scannedLetter : null;
+      try {
+        await askAssistant(cleanText, letterContext, {
+          voiceAssistant: true,
+          deferActions: true,
+          keepRoute: true,
+          pageContext,
+          signal: requestController.signal,
+          silent: true,
+        });
+      } finally {
+        if (voiceState.abortController === requestController) {
+          voiceState.requestInFlight = false;
+          voiceState.abortController = null;
+        }
       }
+      return;
+    }
+    if (isTodo) {
+      await parseTodoTranscript(cleanText);
     } else {
       closeModal();
       await askAssistant(cleanText);
@@ -2964,12 +3512,58 @@ function openVoiceModal(mode = "ask") {
     }
   };
   const setRecordButton = (label, disabled = false) => {
-    if (!recordVoiceBtn.isConnected) return;
+    if (!recordVoiceBtn?.isConnected) return;
     recordVoiceBtn.textContent = label;
     recordVoiceBtn.disabled = disabled;
   };
+  const microphoneErrorMessage = (error) => {
+    switch (error?.name) {
+      case "NotAllowedError":
+      case "PermissionDeniedError":
+        return t("voice_permission_denied");
+      case "NotFoundError":
+      case "DevicesNotFoundError":
+        return t("voice_mic_not_found");
+      case "NotReadableError":
+      case "TrackStartError":
+        return t("voice_mic_busy");
+      case "SecurityError":
+        return t("voice_mic_secure");
+      case "NotSupportedError":
+        return t("voice_record_unsupported");
+      default:
+        return t("voice_mic_error");
+    }
+  };
+  const requestMicrophoneStream = async () => {
+    if (!secureMicContext) {
+      throw new DOMException("Microphone access requires a secure context.", "SecurityError");
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new DOMException("Microphone capture is not supported.", "NotSupportedError");
+    }
+    const policy = document.permissionsPolicy || document.featurePolicy;
+    if (policy?.allowsFeature && !policy.allowsFeature("microphone")) {
+      throw new DOMException("This page is not allowed to use the microphone.", "SecurityError");
+    }
+    if (navigator.permissions?.query) {
+      try {
+        const permission = await navigator.permissions.query({ name: "microphone" });
+        if (permission.state === "denied") {
+          throw new DOMException("Microphone access is blocked by browser settings.", "NotAllowedError");
+        }
+      } catch (error) {
+        if (error?.name === "NotAllowedError") throw error;
+      }
+    }
+    if (cancelRecordingStart) {
+      throw new DOMException("The recording gesture ended before permission was requested.", "AbortError");
+    }
+    return navigator.mediaDevices.getUserMedia({ audio: true });
+  };
   const stopCloudRecording = (shouldTranscribe) => {
     transcribeOnStop = shouldTranscribe;
+    if (!shouldTranscribe) cancelRecordingStart = true;
     if (recordingTimeout) {
       clearTimeout(recordingTimeout);
       recordingTimeout = null;
@@ -2977,7 +3571,9 @@ function openVoiceModal(mode = "ask") {
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
       if (shouldTranscribe) {
         setRecordButton(t("voice_transcribing"), true);
-        setVoiceStatus(t("voice_transcribing"));
+        if (globalMode) {
+          setVoiceStatus(t("voice_processing_state"), "processing");
+        } else setVoiceStatus(t("voice_transcribing"), "processing");
       }
       mediaRecorder.stop();
     } else {
@@ -3000,21 +3596,26 @@ function openVoiceModal(mode = "ask") {
     formData.append("audio", blob, `voice-recording.${extension}`);
     formData.append("language", "auto");
 
+    transcriptionAbortController = new AbortController();
+    const requestController = transcriptionAbortController;
     try {
-      const response = await fetch("/api/transcribe-voice", { method: "POST", body: formData });
+      const response = await fetch("/api/transcribe-voice", {
+        method: "POST",
+        body: formData,
+        signal: requestController.signal,
+      });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         console.error(`Voice transcription failed with HTTP ${response.status}:`, result.error || "");
         if (response.status === 503 && SpeechRec && autoSubmit) {
-          startSpeechRecognition();
+          startSpeechRecognitionWithPermission();
           return;
         }
         if (response.status === 422) {
-          setVoiceStatus(t("voice_no_speech"));
-          speakText(t("voice_no_speech"));
+          setVoiceError(t("voice_no_speech"));
           return;
         }
-        setVoiceStatus(
+        setVoiceError(
           response.status === 503
             ? t("voice_transcription_unavailable")
             : t("voice_transcription_failed")
@@ -3024,16 +3625,19 @@ function openVoiceModal(mode = "ask") {
 
       const transcriptText = (result.text || "").trim();
       const input = document.getElementById("voiceInputBox");
-      if (input) input.value = transcriptText;
+      if (input && !isTodo) input.value = transcriptText;
       if (autoSubmit && transcriptText) {
         await submitTranscript(transcriptText);
         return;
       }
-      setVoiceStatus(transcriptText ? t("voice_transcript_ready") : t("voice_no_speech"));
+      if (transcriptText && isTodo) await parseTodoTranscript(transcriptText);
+      else setVoiceStatus(transcriptText ? t("voice_transcript_ready") : t("voice_no_speech"));
     } catch (error) {
+      if (requestController.signal.aborted) return;
       console.error("Voice transcription request failed.", error);
-      setVoiceStatus(t("voice_transcription_failed"));
+      setVoiceError(t("voice_transcription_failed"));
     } finally {
+      if (transcriptionAbortController === requestController) transcriptionAbortController = null;
       setRecordButton(t("voice_record_audio"));
     }
   };
@@ -3043,19 +3647,28 @@ function openVoiceModal(mode = "ask") {
       stopCloudRecording(true);
       return;
     }
+    if (recordingStarting) return;
     if (!canRecordAudio) {
-      setVoiceStatus(t("voice_record_unsupported"));
+      setVoiceError(t("voice_record_unsupported"));
       return;
     }
 
     stopRec();
     audioChunks = [];
     autoSubmitOnTranscript = autoSubmit;
-    recordVoiceBtn.disabled = true;
+    recordingStarting = true;
+    cancelRecordingStart = false;
+    if (recordVoiceBtn) recordVoiceBtn.disabled = true;
+    setVoiceStatus(t("voice_requesting_mic"), "requesting");
     try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (!recordVoiceBtn.isConnected) {
+      mediaStream = await requestMicrophoneStream();
+      recordingStarting = false;
+      if ((recordVoiceBtn && !recordVoiceBtn.isConnected) || cancelRecordingStart) {
         releaseMediaStream();
+        if (holdToTalk && globalMode && voiceState.active) {
+          closeGlobalVoiceAssistant();
+          showToast(t("voice_hold_again"));
+        }
         return;
       }
 
@@ -3069,6 +3682,15 @@ function openVoiceModal(mode = "ask") {
       recorder.ondataavailable = (event) => {
         if (event.data && event.data.size > 0) audioChunks.push(event.data);
       };
+      recorder.onstart = () => {
+        recordingStartedAt = Date.now();
+        setRecordButton(t("voice_stop_audio"));
+        setVoiceStatus(
+          globalMode && holdToTalk ? t("voice_hold_release") : t("voice_recording"),
+          "listening"
+        );
+        recordingTimeout = setTimeout(() => stopCloudRecording(true), 30_000);
+      };
       recorder.onstop = async () => {
         const shouldTranscribe = transcribeOnStop;
         const shouldAutoSubmit = autoSubmitOnTranscript;
@@ -3079,6 +3701,8 @@ function openVoiceModal(mode = "ask") {
           recordedType = "audio/mp4";
         }
         const recording = new Blob(audioChunks, { type: recordedType });
+        const duration = recordingStartedAt ? Date.now() - recordingStartedAt : 0;
+        recordingStartedAt = 0;
         audioChunks = [];
         mediaRecorder = null;
         releaseMediaStream();
@@ -3087,8 +3711,8 @@ function openVoiceModal(mode = "ask") {
           setRecordButton(t("voice_record_audio"));
           return;
         }
-        if (!recording.size) {
-          setVoiceStatus(t("voice_transcription_failed"));
+        if (!recording.size || duration < 500) {
+          setVoiceError(t("voice_record_too_short"));
           setRecordButton(t("voice_record_audio"));
           return;
         }
@@ -3097,69 +3721,97 @@ function openVoiceModal(mode = "ask") {
       recorder.onerror = (event) => {
         console.error("Audio recording failed.", event.error || event);
         stopCloudRecording(false);
-        setVoiceStatus(t("voice_mic_error"));
+        setVoiceError(microphoneErrorMessage(event.error));
         setRecordButton(t("voice_record_audio"));
       };
-      recorder.start();
-      setRecordButton(t("voice_stop_audio"));
-      setVoiceStatus(t("voice_recording"));
-      recordingTimeout = setTimeout(() => stopCloudRecording(true), 30_000);
+      recorder.start(250);
+      recordingStarting = false;
     } catch (error) {
+      recordingStarting = false;
+      if (error?.name === "AbortError" && cancelRecordingStart) {
+        releaseMediaStream();
+        finishHoldAfterPermission();
+        return;
+      }
+      if (globalMode && !voiceState.active) return;
       console.error("Could not request microphone access or start audio recording.", error);
       releaseMediaStream();
       setRecordButton(t("voice_record_audio"));
-      if (autoSubmit && SpeechRec) {
-        startSpeechRecognition();
-      } else {
-        setVoiceStatus(t("voice_mic_error"));
-      }
+      setVoiceError(microphoneErrorMessage(error));
     }
   };
 
-  document.getElementById("cancelVoiceModal").addEventListener("click", () => {
+  document.getElementById("cancelVoiceModal")?.addEventListener("click", () => {
     stopCloudRecording(false);
     stopRec();
-    closeModal();
+    if (globalMode) closeGlobalVoiceAssistant();
+    else closeModal();
   });
 
-  document.getElementById("voiceFallbackForm").addEventListener("submit", async (e) => {
+  document.getElementById("voiceFallbackForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     stopCloudRecording(false);
     stopRec();
     const text = document.getElementById("voiceInputBox").value.trim();
     if (!text) return;
-    await submitTranscript(text);
-  });
+    if (!isTodo) {
+      closeModal();
+      await askAssistant(text);
+      return;
+    }
 
-  recordVoiceBtn.addEventListener("click", () => {
-    stopSpeech();
-    startCloudRecording({ autoSubmit: true });
+    const submitButton = document.getElementById("voiceSubmitBtn");
+    const due = document.getElementById("todoDueInput")?.value.trim() || "Soon";
+    const where = document.getElementById("todoWhereInput")?.value.trim() || "To confirm";
+    if (submitButton) submitButton.disabled = true;
+    const created = await createTodo(text, due, where, "One-time");
+    if (created.ok) closeModal();
+    else {
+      if (submitButton) submitButton.disabled = false;
+      setVoiceStatus(created.error || t("todo_add_error"), "error");
+    }
   });
 
   const startSpeechRecognition = (overrideLang = null) => {
-    if (!SpeechRec) return;
+    if (!SpeechRec) {
+      setVoiceError(t("voice_record_unsupported"));
+      return;
+    }
     stopRec();
     intentionalStop = false;
     receivedFinalResult = false;
     latestTranscript = "";
     recognitionFailed = false;
-    setVoiceStatus(t("voice_speak_or_type"));
+    setVoiceStatus(t("voice_requesting_mic"), "requesting");
     try {
       recognition = new SpeechRec();
+      const activeRecognition = recognition;
       const langMap = { en: "en-SG", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
-      recognition.lang = overrideLang || langMap[appState.data.language || "en"] || "en-SG";
-      recognition.interimResults = true;
-      recognition.onresult = async (ev) => {
-        const transcript = Array.from(ev.results).map((r) => r[0].transcript).join(" ");
+      activeRecognition.lang = overrideLang || langMap[appState.data.language || "en"] || "en-SG";
+      activeRecognition.interimResults = true;
+      activeRecognition.onstart = () => {
+        setRecordButton(t("voice_stop_audio"));
+        setVoiceStatus(globalMode && holdToTalk ? t("voice_hold_release") : t("voice_recording"), "listening");
+        voiceMicBtn?.setAttribute("aria-pressed", "true");
+      };
+      activeRecognition.onresult = async (event) => {
+        const transcript = Array.from(event.results).map((result) => result[0].transcript).join(" ");
         latestTranscript = transcript.trim();
-        const box = document.getElementById("voiceInputBox");
-        if (box) box.value = transcript;
-        if (ev.results[ev.results.length - 1].isFinal && latestTranscript) {
+        const input = document.getElementById("voiceInputBox");
+        if (input && !globalMode && !todoTitleEdited) input.value = latestTranscript;
+        if (event.results[event.results.length - 1].isFinal && latestTranscript && !globalMode) {
           receivedFinalResult = true;
-          await submitTranscript(latestTranscript);
+          intentionalStop = true;
+          try { activeRecognition.stop(); } catch (error) {
+            console.error("Could not stop speech recognition after its final result.", error);
+          }
+          setRecordButton(t("voice_record_audio"));
+          voiceMicBtn?.setAttribute("aria-pressed", "false");
+          if (isTodo) await submitTranscript(latestTranscript);
+          else setVoiceStatus(t("voice_transcript_ready"));
         }
       };
-      recognition.onerror = (event) => {
+      activeRecognition.onerror = (event) => {
         if (intentionalStop || event.error === "aborted") return;
         console.error("Speech recognition failed.", event.error);
         if (event.error === "language-unavailable" && !retriedFallbackLang) {
@@ -3168,52 +3820,186 @@ function openVoiceModal(mode = "ask") {
           startSpeechRecognition(fallbackMap[appState.data.language || "en"] || navigator.language || "en-US");
           return;
         }
-        if (event.error === "no-speech") {
-          setVoiceStatus(t("voice_no_speech"));
-          speakText(t("voice_no_speech"));
+        recognitionFailed = true;
+        const message = ["not-allowed", "service-not-allowed"].includes(event.error)
+          ? t("voice_permission_denied")
+          : event.error === "no-speech"
+            ? t("voice_no_speech")
+            : t("voice_mic_error");
+        setVoiceError(message);
+      };
+      activeRecognition.onend = async () => {
+        if (recognition === activeRecognition) recognition = null;
+        setRecordButton(t("voice_record_audio"));
+        voiceMicBtn?.setAttribute("aria-pressed", "false");
+        if (globalMode) {
+          if (globalStopRequested) {
+            globalStopRequested = false;
+            if (latestTranscript) await submitTranscript(latestTranscript);
+            else showGlobalVoiceError(t("voice_record_too_short"));
+          } else if (!latestTranscript && !recognitionFailed) {
+            showGlobalVoiceError(t("voice_record_too_short"));
+          }
           return;
         }
-        recognitionFailed = true;
-        setVoiceStatus(t("voice_mic_error"));
-      };
-      recognition.onend = async () => {
-        if (intentionalStop || receivedFinalResult) return;
+        if (receivedFinalResult) return;
+        if (intentionalStop) {
+          if (latestTranscript) {
+            receivedFinalResult = true;
+            if (isTodo) await submitTranscript(latestTranscript);
+            else setVoiceStatus(t("voice_transcript_ready"));
+          } else setVoiceError(t("voice_no_speech"));
+          return;
+        }
         if (latestTranscript) {
           receivedFinalResult = true;
-          await submitTranscript(latestTranscript);
+          if (isTodo) await submitTranscript(latestTranscript);
+          else setVoiceStatus(t("voice_transcript_ready"));
           return;
         }
-        if (!recognitionFailed) {
-          setVoiceStatus(t("voice_no_speech"));
-          speakText(t("voice_no_speech"));
-        }
+        if (!recognitionFailed) setVoiceError(t("voice_no_speech"));
       };
-      recognition.start();
+      activeRecognition.start();
     } catch (error) {
-      console.error("Could not start speech recognition.", error);
+      recognition = null;
       recognitionFailed = true;
-      setVoiceStatus(t("voice_mic_error"));
+      console.error("Could not start speech recognition.", error);
+      setVoiceError(microphoneErrorMessage(error));
     }
   };
 
-  if (voiceMicBtn) {
-    voiceMicBtn.addEventListener("click", () => {
-      stopSpeech();
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        stopCloudRecording(true);
-      } else if (useAutoDetectMic || !SpeechRec || recognitionFailed) {
-        startCloudRecording({ autoSubmit: true });
-      } else {
-        startSpeechRecognition();
+  const finishHoldAfterPermission = () => {
+    if (!holdToTalk || !globalMode || !voiceState.active) return;
+    closeGlobalVoiceAssistant();
+    showToast(t("voice_hold_again"));
+  };
+
+  const startSpeechRecognitionWithPermission = async () => {
+    if (!SpeechRec || recordingStarting || recognition) {
+      if (!SpeechRec) setVoiceError(t("voice_record_unsupported"));
+      return;
+    }
+    recordingStarting = true;
+    cancelRecordingStart = false;
+    setRecordButton(t("voice_requesting_mic"), true);
+    setVoiceStatus(t("voice_requesting_mic"), "requesting");
+    try {
+      mediaStream = await requestMicrophoneStream();
+      recordingStarting = false;
+      if (cancelRecordingStart || (globalMode && !voiceState.active) || (recordVoiceBtn && !recordVoiceBtn.isConnected)) {
+        releaseMediaStream();
+        finishHoldAfterPermission();
+        return;
       }
-    });
+      releaseMediaStream();
+      startSpeechRecognition();
+    } catch (error) {
+      recordingStarting = false;
+      releaseMediaStream();
+      setRecordButton(t("voice_record_audio"));
+      if (error?.name === "AbortError" && cancelRecordingStart) {
+        finishHoldAfterPermission();
+        return;
+      }
+      if (globalMode && !voiceState.active) return;
+      console.error("Could not request microphone permission for speech recognition.", error);
+      setVoiceError(microphoneErrorMessage(error));
+    }
+  };
+
+  const startVoiceInput = () => {
+    stopSpeech();
+    if (useAutoDetectMic || !SpeechRec) {
+      startCloudRecording({ autoSubmit: globalMode });
+    } else {
+      startSpeechRecognitionWithPermission();
+    }
+  };
+
+  const stopSpeechRecognition = () => {
+    if (!recognition) return;
+    if (globalMode) globalStopRequested = true;
+    intentionalStop = true;
+    try {
+      recognition.stop();
+    } catch (error) {
+      console.error("Could not stop speech recognition.", error);
+      if (globalMode) globalStopRequested = false;
+      setVoiceError(t("voice_mic_error"));
+    }
+  };
+
+  const stopGlobalInput = () => {
+    if (!voiceState.active || voiceState.requestInFlight || voiceState.state === "error") return;
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      stopCloudRecording(true);
+      return;
+    }
+    if (recordingStarting) {
+      cancelRecordingStart = true;
+      setVoiceStatus(t("voice_hold_again"), "requesting");
+      return;
+    }
+    if (recognition) {
+      stopSpeechRecognition();
+      return;
+    }
+    if (latestTranscript) {
+      submitTranscript(latestTranscript);
+      return;
+    }
+    showGlobalVoiceError(t("voice_record_too_short"));
+  };
+
+  const stopVoiceInput = () => {
+    if (recordingStarting) {
+      cancelRecordingStart = true;
+      setRecordButton(t("voice_record_audio"));
+      setVoiceStatus(t("voice_speak_or_type"), "error");
+    } else if (mediaRecorder && mediaRecorder.state === "recording") {
+      stopCloudRecording(true);
+    } else if (recognition) {
+      stopSpeechRecognition();
+    } else {
+      startVoiceInput();
+    }
+  };
+
+  if (globalMode) {
+    voiceState.cancel = () => {
+      cancelRecordingStart = true;
+      transcriptionAbortController?.abort();
+      stopCloudRecording(false);
+      stopRec();
+    };
+    voiceState.toggle = () => {
+      if (voiceState.state === "processing") return;
+      if (voiceState.state === "answer" || voiceState.state === "confirmation") {
+        openVoiceModal("ask");
+        return;
+      }
+      if (recordingStarting || recognition || (mediaRecorder && mediaRecorder.state === "recording")) {
+        stopGlobalInput();
+      } else {
+        startGlobalInput();
+      }
+    };
+    voiceState.stop = stopGlobalInput;
   }
 
-  if (useAutoDetectMic) {
-    startCloudRecording({ autoSubmit: true });
-  } else if (SpeechRec) {
-    startSpeechRecognition();
-  }
+  voiceMicBtn?.addEventListener("click", stopVoiceInput);
+  recordVoiceBtn?.addEventListener("click", stopVoiceInput);
+
+  const startGlobalInput = () => {
+    if (!voiceState.active || voiceState.requestInFlight) return;
+    transcriptSubmitted = false;
+    latestTranscript = "";
+    if (useAutoDetectMic || !SpeechRec) startCloudRecording({ autoSubmit: true });
+    else startSpeechRecognitionWithPermission();
+  };
+
+  if (globalMode) startGlobalInput();
+  else startVoiceInput();
 }
 
 async function createTodo(title, due_date = "Soon", where = "To confirm", frequency = "One-time", tags = [], options = {}) {
@@ -3593,9 +4379,6 @@ function bindDynamicHandlers() {
 
   const tapSpeakBtn = document.getElementById("tapSpeakBtn");
   if (tapSpeakBtn) tapSpeakBtn.addEventListener("click", () => openVoiceModal("ask"));
-
-  const askAnotherBtn = document.getElementById("askAnotherVoiceBtn");
-  if (askAnotherBtn) askAnotherBtn.addEventListener("click", () => openVoiceModal("ask"));
 
   const askTextForm = document.getElementById("askTextForm");
   if (askTextForm) {
@@ -3978,9 +4761,94 @@ function bindDynamicHandlers() {
 }
 
 // Persistent Bottom Nav & Backdrop Click
-document.querySelectorAll(".bottom-nav .nav-tab").forEach((btn) => {
+document.querySelectorAll(".bottom-nav .nav-tab:not(.nav-mic-tab)").forEach((btn) => {
   btn.addEventListener("click", () => navigate(btn.getAttribute("data-route")));
 });
+const navMic = document.getElementById("navMic");
+let navMicGesture = null;
+let suppressNavMicClick = false;
+let suppressNavMicClickTimer = null;
+
+const suppressNextNavMicClick = () => {
+  suppressNavMicClick = true;
+  clearTimeout(suppressNavMicClickTimer);
+  suppressNavMicClickTimer = setTimeout(() => {
+    suppressNavMicClick = false;
+  }, 1000);
+};
+
+const clearNavMicClickSuppression = () => {
+  suppressNavMicClick = false;
+  clearTimeout(suppressNavMicClickTimer);
+};
+
+const cancelNavMicGesture = () => {
+  if (!navMicGesture) return;
+  clearTimeout(navMicGesture.timer);
+  const wasLongPress = navMicGesture.longPressed;
+  navMicGesture = null;
+  navMic.classList.remove("is-holding");
+  if (wasLongPress) {
+    suppressNextNavMicClick();
+    closeGlobalVoiceAssistant();
+  }
+};
+
+navMic.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary || event.button !== 0 || navMicGesture) return;
+  clearNavMicClickSuppression();
+  const gesture = { pointerId: event.pointerId, longPressed: false, timer: null };
+  navMicGesture = gesture;
+  navMic.classList.add("is-holding");
+  try {
+    navMic.setPointerCapture(event.pointerId);
+  } catch (error) {
+    if (error.name !== "NotFoundError") {
+      console.error("Could not capture the microphone button pointer.", error);
+    }
+  }
+  gesture.timer = setTimeout(() => {
+    if (navMicGesture !== gesture) return;
+    gesture.longPressed = true;
+    dismissMicGestureHint();
+    if (typeof navigator.vibrate === "function") {
+      try {
+        navigator.vibrate(18);
+      } catch (error) {
+        console.error("Microphone haptic feedback is unavailable.", error);
+      }
+    }
+    toggleGlobalVoiceAssistant(true, { holdToTalk: true });
+  }, 500);
+});
+
+navMic.addEventListener("pointerup", (event) => {
+  if (!navMicGesture || navMicGesture.pointerId !== event.pointerId) return;
+  const gesture = navMicGesture;
+  clearTimeout(gesture.timer);
+  navMicGesture = null;
+  navMic.classList.remove("is-holding");
+  if (gesture.longPressed) {
+    suppressNextNavMicClick();
+    appState.voiceAssistant.stop?.();
+  }
+});
+
+navMic.addEventListener("pointercancel", cancelNavMicGesture);
+navMic.addEventListener("lostpointercapture", cancelNavMicGesture);
+navMic.addEventListener("contextmenu", (event) => event.preventDefault());
+navMic.addEventListener("click", (event) => {
+  if (suppressNavMicClick && event.detail > 0) {
+    event.preventDefault();
+    clearNavMicClickSuppression();
+    return;
+  }
+  clearNavMicClickSuppression();
+  if (appState.voiceAssistant.active) closeGlobalVoiceAssistant();
+  navigate("home");
+});
+document.getElementById("dismissMicGestureHint").addEventListener("click", dismissMicGestureHint);
+window.addEventListener("blur", cancelNavMicGesture);
 
 document.getElementById("modalBackdrop").addEventListener("click", (e) => {
   if (e.target.id === "modalBackdrop") closeModal();

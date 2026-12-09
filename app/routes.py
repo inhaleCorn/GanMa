@@ -90,6 +90,76 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         """To-dos to send to the app: hides recurring ones not due within a month, then translates."""
         return translate_todos_payload(visible_todos(state.get("todos", [])), language=state.get("language", "en"))
 
+    def _safe_page_context(value: Any) -> dict[str, Any] | None:
+        if not isinstance(value, dict):
+            return None
+        allowed_routes = {"home", "todos", "others", "benefits", "profile", "ask", "scan", "letter-result", "hotlines"}
+        route = value.get("route")
+        if not isinstance(route, str) or route not in allowed_routes:
+            return None
+
+        def clean_item(item: Any) -> dict[str, str] | None:
+            if not isinstance(item, dict):
+                return None
+            allowed_fields = ("title", "category", "amount", "date", "where", "summary", "status")
+            return {
+                key: field[:240]
+                for key in allowed_fields
+                if isinstance((field := item.get(key)), str) and field.strip()
+            }
+
+        context: dict[str, Any] = {"route": route}
+        text_size = value.get("text_size")
+        if isinstance(text_size, str) and text_size in {"normal", "large", "extraLarge"}:
+            context["text_size"] = text_size
+        if isinstance(value.get("filter"), str):
+            context["filter"] = value["filter"][:32]
+        if isinstance(value.get("summary"), str):
+            context["summary"] = value["summary"][:600]
+        selected_item = clean_item(value.get("selected_item"))
+        if selected_item:
+            context["selected_item"] = selected_item
+        if isinstance(value.get("items"), list):
+            items = [clean for item in value["items"][:6] if (clean := clean_item(item))]
+            if items:
+                context["items"] = items
+        return context
+
+    def _safe_letter_context(value: Any) -> dict[str, Any] | None:
+        if not isinstance(value, dict):
+            return None
+        allowed_fields = ("sender", "dated", "letter_type", "in_short", "steps", "important", "scam_check", "key_info", "suggested_todo")
+        context = {key: value[key] for key in allowed_fields if key in value}
+        if isinstance(context.get("steps"), list):
+            context["steps"] = [step[:300] for step in context["steps"][:6] if isinstance(step, str)]
+        if isinstance(context.get("key_info"), list):
+            context["key_info"] = [
+                {"label": item["label"][:100], "value": item["value"][:200]}
+                for item in context["key_info"][:6]
+                if isinstance(item, dict) and isinstance(item.get("label"), str) and isinstance(item.get("value"), str)
+            ]
+        if isinstance(context.get("scam_check"), dict):
+            context["scam_check"] = {
+                key: context["scam_check"][key][:300]
+                for key in ("status", "label", "note")
+                if isinstance(context["scam_check"].get(key), str)
+            }
+        if isinstance(context.get("suggested_todo"), dict):
+            suggestion = context["suggested_todo"]
+            clean_suggestion = {
+                key: suggestion[key][:160 if key == "title" else 120]
+                for key in ("title", "due_date", "where", "frequency")
+                if isinstance(suggestion.get(key), str)
+            }
+            tags = suggestion.get("tags")
+            if isinstance(tags, list):
+                clean_suggestion["tags"] = [tag[:40] for tag in tags[:8] if isinstance(tag, str)]
+            context["suggested_todo"] = clean_suggestion
+        for key in ("sender", "dated", "letter_type", "in_short", "important"):
+            if isinstance(context.get(key), str):
+                context[key] = context[key][:600]
+        return context
+
     def _localized_state(state: dict[str, Any]) -> dict[str, Any]:
         lang = state.get("language", "en")
         state["evaluated_benefits"] = evaluate_benefits(state.get("profile", {}), language=lang)
@@ -219,6 +289,43 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         updated = store.update_profile(body, user_id=user_id)
         lang = store.get_state(user_id=user_id).get("language", "en")
         return JSONResponse({"profile": updated, "evaluated_benefits": evaluate_benefits(updated, language=lang)})
+
+    async def parse_todo(request: Request) -> JSONResponse:
+        body = await _read_json(request)
+        raw_text = str(body.get("text") or "").strip()
+        if not raw_text or len(raw_text) > 500:
+            return JSONResponse({"error": "Enter a to-do in 1 to 500 characters."}, status_code=400)
+
+        user_id = _current_user_id(request)
+        state = store.get_state(user_id=user_id)
+        language = normalize_lang(str(body.get("language") or state.get("language") or "en"))
+        raw_today = str(body.get("today") or "").strip()
+        try:
+            reference_date = date.fromisoformat(raw_today) if raw_today else date.today()
+        except ValueError:
+            return JSONResponse({"error": "Use a local date in YYYY-MM-DD format."}, status_code=400)
+
+        parsed = parse_todo_text(raw_text, language=language, reference_date=reference_date)
+        unspecified_due_dates = {"Soon", "近期", "Tidak lama lagi", "விரைவில்"}
+        unspecified_locations = {"To confirm", "待确认", "Untuk disahkan", "உறுதிப்படுத்த வேண்டும்"}
+        parsed_due = str(parsed.get("due_date") or "").strip()
+        parsed_where = str(parsed.get("where") or "").strip()
+        if parsed_due in unspecified_due_dates:
+            parsed_due = ""
+        if parsed_where in unspecified_locations:
+            parsed_where = ""
+        if parsed_where == "The Polyclinic":
+            parsed_where = "Polyclinic"
+
+        return JSONResponse({
+            "todo": {
+                "title": str(parsed.get("title") or "").strip(),
+                "due_date": parsed_due,
+                "where": parsed_where,
+                "frequency": str(parsed.get("frequency") or "One-time"),
+                "tags": parsed.get("tags") if isinstance(parsed.get("tags"), list) else [],
+            }
+        })
 
     async def add_todo(request: Request) -> JSONResponse:
         body = await _read_json(request)
@@ -356,7 +463,8 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         state = store.get_state(user_id=user_id)
         question = str(body.get("question", "")).strip()
         language = str(body.get("language") or state.get("language", "en"))
-        letter_context = body.get("letter_context") if isinstance(body.get("letter_context"), dict) else None
+        letter_context = _safe_letter_context(body.get("letter_context"))
+        page_context = _safe_page_context(body.get("page_context"))
         result = answer_question(
             question=question,
             profile=state["profile"],
@@ -364,9 +472,10 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
             todos=state["todos"],
             language=language,
             letter_context=letter_context,
+            page_context=page_context,
         )
         action = result.get("action")
-        if isinstance(action, dict) and action.get("type") == "add_todo":
+        if body.get("defer_actions") is not True and isinstance(action, dict) and action.get("type") == "add_todo":
             todo_spec = action.get("todo") or {}
             title = str(todo_spec.get("title", "")).strip()
             if title:
@@ -478,6 +587,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         Route("/api/benefits", get_benefits, methods=["GET"]),
         Route("/api/language", set_language, methods=["POST"]),
         Route("/api/profile", update_profile, methods=["PUT"]),
+        Route("/api/todos/parse", parse_todo, methods=["POST"]),
         Route("/api/todos", add_todo, methods=["POST"]),
         Route("/api/todos/{todo_id}/done", toggle_todo_done, methods=["POST"]),
         Route("/api/todos/{todo_id}/remind", toggle_todo_remind, methods=["POST"]),
