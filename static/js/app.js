@@ -255,8 +255,7 @@ const I18N = {
     upload_photo_file: "Upload Photo File",
     camera_ready: "Point at the letter and tap Snap Photo.",
     choose_photos: "Choose from my photos",
-    try_sample_label: "Recent scanned letters",
-    scan_history_empty: "No scanned letters yet. Take a photo or choose a file above to save and view your scan records here.",
+    try_sample_label: "Or try a sample letter right now:",
     scan_history_delete: "Delete scan record",
     scan_history_deleted: "Removed scan record",
     review_scanned_letter: "Review scanned letter",
@@ -557,8 +556,7 @@ const I18N = {
     upload_photo_file: "上传照片文件",
     camera_ready: "对准信件后点击“立即拍照”。",
     choose_photos: "从相册选择",
-    try_sample_label: "已扫描的信件记录",
-    scan_history_empty: "暂无扫描记录。上方拍照或选择文件后，您的信件记录会保存在这里方便随时查看。",
+    try_sample_label: "或者立即试用一封示例信件：",
     scan_history_delete: "删除扫描记录",
     scan_history_deleted: "已删除扫描记录",
     review_scanned_letter: "查看并跟进信件",
@@ -859,8 +857,7 @@ const I18N = {
     upload_photo_file: "Muat Naik Fail Gambar",
     camera_ready: "Halakan ke surat dan tekan Tangkap Gambar.",
     choose_photos: "Pilih dari gambar saya",
-    try_sample_label: "Rekod surat yang diimbas",
-    scan_history_empty: "Belum ada rekod imbasan. Ambil foto atau pilih fail di atas untuk menyimpan rekod surat anda di sini.",
+    try_sample_label: "Atau cuba surat contoh sekarang:",
     scan_history_delete: "Padam rekod imbasan",
     scan_history_deleted: "Rekod imbasan dipadam",
     review_scanned_letter: "Semak dan susulan surat",
@@ -1161,8 +1158,7 @@ const I18N = {
     upload_photo_file: "படக் கோப்பைப் பதிவேற்று",
     camera_ready: "கடிதத்தைக் காட்டி புகைப்படம் எடு என்பதைத் தட்டவும்.",
     choose_photos: "படங்களில் இருந்து தேர்வு செய்",
-    try_sample_label: "ஸ்கேன் செய்த கடிதப் பதிவுகள்",
-    scan_history_empty: "இன்னும் ஸ்கேன் பதிவுகள் இல்லை. மேலே புகைப்படம் எடுக்கவும் அல்லது கோப்பைத் தேர்ந்தெடுக்கவும்; உங்கள் பதிவுகள் இங்கே சேமிக்கப்படும்.",
+    try_sample_label: "அல்லது கீழே உள்ள மாதிரி கடிதத்தை முயற்சிக்கவும்:",
     scan_history_delete: "ஸ்கேன் பதிவை நீக்கு",
     scan_history_deleted: "ஸ்கேன் பதிவு நீக்கப்பட்டது",
     review_scanned_letter: "கடிதத்தைச் சரிபார்த்து தொடர் நடவடிக்கை எடு",
@@ -2575,16 +2571,6 @@ function renderHome() {
       </button>
       <h2 class="tap-talk-title">${escapeHtml(t("tap_to_speak"))}</h2>
       <p class="hero-caption">${escapeHtml(t("voice_hint_examples"))}</p>
-      <div class="home-quick-actions">
-        <button class="home-quick-btn home-quick-scan" type="button" data-nav="scan">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span>${escapeHtml(t("scan_letter"))}</span>
-        </button>
-        <button class="home-quick-btn home-quick-help" type="button" data-nav="hotlines">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          <span>${escapeHtml(t("talk_person"))}</span>
-        </button>
-      </div>
     </div>
   `;
 }
@@ -2850,7 +2836,7 @@ function renderBenefits() {
   };
 
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
     <div class="title-row">
       <h1 class="page-title">${escapeHtml(t("my_benefits"))}</h1>
       <button class="speaker-btn" type="button" data-speak="${escapeHtml(spoken)}" aria-label="${escapeHtml(t("read_to_me"))}">
@@ -2953,7 +2939,7 @@ function renderProfile() {
   const spoken = `${t("my_profile")}. ${profile.name}, ${trData(profile.tier)}, ${trData(profile.gender)}, ${t("age")} ${profile.age}, ${trData(profile.marital_status)}, ${trData(profile.occupation)}, ${trData(profile.home)}. ${t("my_health")}: ${(profile.health || []).map(trData).join(", ")}.`;
 
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
 
     <div class="profile-header">
       <div class="avatar-circle">${escapeHtml(profile.initials || "TE")}</div>
@@ -3096,7 +3082,7 @@ function renderAsk() {
 
 function renderScan() {
   return `
-    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: true })}
+    ${renderSubHeader({ backRoute: "others", labelKey: "back", showHome: false })}
     <div class="title-row">
       <h1 class="page-title">${escapeHtml(t("scan_letter"))}</h1>
       <button class="speaker-btn" type="button" data-speak="${escapeHtml(t("scan_letter") + ". " + t("scan_sub"))}" aria-label="${escapeHtml(t("read_to_me"))}">
@@ -3138,40 +3124,25 @@ function renderScan() {
     <input class="hidden-input" id="cameraFileInput" type="file" accept="image/*" capture="environment" />
     <input class="hidden-input" id="galleryFileInput" type="file" accept="image/*,.pdf" />
 
-    <div class="scan-history-section">
+    <div class="sample-strip">
       <div class="sample-strip-label">${escapeHtml(t("try_sample_label"))}</div>
-      ${(() => {
-        const history = appState.data.scanned_history || [];
-        if (!history.length) {
-          return `<div class="card"><p class="card-sub" style="margin:0;">${escapeHtml(t("scan_history_empty"))}</p></div>`;
-        }
-        return `<div class="scan-history-list">
-          ${history
-            .map((rec) => {
-              const status = rec.scam_check?.status || "caution";
-              const badgeLabel = rec.scam_check?.label || t("safety_check");
-              const thumbHtml = rec.preview_data_url
-                ? `<img class="scan-history-thumb" src="${escapeHtml(rec.preview_data_url)}" alt="${escapeHtml(t("photo_of_letter"))}" />`
-                : `<span class="scan-history-thumb" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>`;
-              return `
-                <div class="scan-history-card">
-                  <button class="scan-history-open-btn" type="button" data-open-scan-id="${escapeHtml(rec.id)}">
-                    ${thumbHtml}
-                    <span class="scan-history-meta">
-                      <div class="scan-history-title">${escapeHtml(trData(rec.sender || rec.filename || t("review_scanned_letter")))}</div>
-                      <div class="scan-history-sub"><span>${escapeHtml(trData(rec.letter_type || ""))}</span>${rec.scanned_at ? ` · <span>${escapeHtml(trData(rec.scanned_at))}</span>` : ""}</div>
-                      <span class="scan-status-pill ${escapeHtml(status)}">${escapeHtml(trData(badgeLabel))}</span>
-                    </span>
-                  </button>
-                  <button class="todo-delete-btn" type="button" data-delete-scan-id="${escapeHtml(rec.id)}" aria-label="${escapeHtml(t("scan_history_delete"))}" title="${escapeHtml(t("scan_history_delete"))}">
-                    ${trashIconSvg(16)}
-                  </button>
-                </div>`;
-            })
-            .join("")}
-        </div>`;
-      })()}
+      <div class="example-thumb-grid">
+        ${(appState.samples || [])
+          .map(
+            (sample) => `
+          <button class="example-thumb-card" type="button" data-sample-letter="${escapeHtml(sample.id)}">
+            <div class="example-mini-doc" aria-hidden="true">
+              <div class="example-mini-bar" style="width:55%;background:${sample.id === "scam" ? "#e8a5a5" : "#b8d6c9"};"></div>
+              <div class="example-mini-bar" style="width:90%;"></div>
+              <div class="example-mini-bar" style="width:72%;"></div>
+            </div>
+            <span class="example-thumb-title">${escapeHtml(sample.label)}</span>
+          </button>`
+          )
+          .join("")}
+      </div>
     </div>
+
   `;
 }
 
@@ -3209,7 +3180,7 @@ function renderLetterResult() {
   const readText = buildLetterSpeechText(letter);
 
   return `
-    ${renderSubHeader({ navRoute: "scan", labelKey: "scan_another", showHome: true })}
+    ${renderSubHeader({ navRoute: "scan", labelKey: "scan_another", showHome: false })}
     <h1 class="page-title" style="margin-bottom:12px;">${escapeHtml(t("what_says"))}</h1>
     ${appState.translatingLetter ? `<div class="scam-banner safe" style="margin-bottom:10px;font-weight:700;">⏳ ${escapeHtml(t("translating_letter"))}</div>` : ""}
     ${appState.letterTranslationFailed && !appState.translatingLetter ? `<div class="scam-banner caution" role="status" style="margin-bottom:10px;">
@@ -5555,6 +5526,10 @@ function bindDynamicHandlers() {
       appState.scannedPhotoUrl = (appState.scannedLetter && appState.scannedLetter.preview_data_url) || rec.preview_data_url || null;
       if (appState.route === "letter-result") render();
     });
+  });
+
+  document.querySelectorAll("[data-sample-letter]").forEach((el) => {
+    el.addEventListener("click", () => scanSampleLetter(el.getAttribute("data-sample-letter")));
   });
 
   document.querySelectorAll("[data-delete-scan-id]").forEach((el) => {

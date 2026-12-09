@@ -1964,7 +1964,9 @@ def test_letter_tts_clarity_and_mic_js_fixes(tmp_path: Path) -> None:
     assert "activeRecognition.continuous = Boolean(globalMode && holdToTalk)" in js_text
     assert "voiceRecordProgressWrap" in js_text
     assert "historyPayload" in js_text
-    assert "home-quick-actions" in js_text
+    assert "home-quick-actions" not in js_text
+    assert 'data-nav="scan"' in js_text
+    assert 'data-nav="hotlines"' in js_text
 
 
 def test_milestone_2_multi_turn_general_info_and_normalization(tmp_path: Path, monkeypatch) -> None:
@@ -2368,10 +2370,12 @@ def test_offline_photo_ocr_scan_history_and_clean_todo_deletion(tmp_path: Path, 
     assert deleted_todo.status_code == 200
     assert all(t["id"] != todo_id for t in deleted_todo.json()["todos"])
 
-    # 3. Scan UI replaces sample strip with scanned history and Todo cards wrap unbroken text cleanly
+    # 3. Scan UI keeps sample letters beside upload controls without rendering recent scans
     js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
-    assert "scan-history-section" in js_text
-    assert 'data-sample-letter' not in js_text
+    assert "scan-history-section" not in js_text
+    assert "example-thumb-grid" in js_text
+    assert 'data-sample-letter="${escapeHtml(sample.id)}"' in js_text
+    assert 'document.querySelectorAll("[data-sample-letter]")' in js_text
     assert "todo-title-wrap" in js_text
     css_text = (Path(__file__).resolve().parent.parent / "static" / "css" / "styles.css").read_text(encoding="utf-8")
     assert "overflow-wrap: anywhere" in css_text

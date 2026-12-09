@@ -2535,50 +2535,6 @@ html[data-text-size="extraLarge"] .voice-todo-fields {
   font-size: 0.9375rem;
 }
 
-/* ---------- Home 1-Tap Senior Shortcuts & Voice Countdown ---------- */
-.home-quick-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-  margin-top: 18px;
-}
-
-.home-quick-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 54px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1.5px solid var(--border-warm-neutral);
-  background: var(--surface-warm-cream);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.96875rem;
-  font-weight: 800;
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.12s ease, background 0.15s ease;
-}
-
-.home-quick-btn:active {
-  transform: scale(0.98);
-}
-
-.home-quick-scan {
-  border-color: var(--pink-border);
-  background: var(--pink-soft);
-  color: var(--pink-dark);
-}
-
-.home-quick-help {
-  border-color: var(--mint-border);
-  background: var(--mint-soft);
-  color: var(--green-dark);
-}
-
 .voice-progress-wrap {
   display: flex;
   align-items: center;
