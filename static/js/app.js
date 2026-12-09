@@ -263,6 +263,7 @@ const I18N = {
     reading_letter: "Reading letter...",
     reading_your_letter: "Reading your letter...",
     translating_letter: "Translating letter into English...",
+    letter_translate_failed: "Sorry, this letter couldn't be translated right now, so it's shown in its original language.",
     scan_sample_err: "Could not scan sample letter.",
     scan_upload_err: "Could not read letter.",
     upload_failed: "Upload failed.",
@@ -564,6 +565,7 @@ const I18N = {
     reading_letter: "正在阅读信件...",
     reading_your_letter: "正在识别您的信件...",
     translating_letter: "正在将信件内容翻译为中文...",
+    letter_translate_failed: "抱歉，这封信暂时无法翻译，现以原文显示。",
     scan_sample_err: "无法读取示例信件。",
     scan_upload_err: "无法识别该信件。",
     upload_failed: "上传失败。",
@@ -865,6 +867,7 @@ const I18N = {
     reading_letter: "Membaca surat...",
     reading_your_letter: "Membaca surat anda...",
     translating_letter: "Menterjemah surat ke Bahasa Melayu...",
+    letter_translate_failed: "Maaf, surat ini tidak dapat diterjemahkan sekarang, jadi ia dipaparkan dalam bahasa asalnya.",
     scan_sample_err: "Tidak dapat mengimbas surat contoh.",
     scan_upload_err: "Tidak dapat membaca surat.",
     upload_failed: "Muat naik gagal.",
@@ -1166,6 +1169,7 @@ const I18N = {
     reading_letter: "கடிதம் படிக்கப்படுகிறது...",
     reading_your_letter: "உங்கள் கடிதம் படிக்கப்படுகிறது...",
     translating_letter: "கடிதத்தைத் தமிழில் மொழிபெயர்க்கிறது...",
+    letter_translate_failed: "மன்னிக்கவும், இந்தக் கடிதத்தை இப்போது மொழிபெயர்க்க முடியவில்லை, எனவே அதன் மூல மொழியில் காட்டப்படுகிறது.",
     scan_sample_err: "மாதிரி கடிதத்தை ஸ்கேன் செய்ய முடியவில்லை.",
     scan_upload_err: "கடிதத்தைப் படிக்க முடியவில்லை.",
     upload_failed: "பதிவேற்றம் தோல்வி.",
@@ -1635,6 +1639,10 @@ const appState = {
   scannedLetter: null,
   scannedPhotoUrl: null,
   translatingLetter: false,
+  // The letter as first scanned: every language switch translates from this, never from a translation.
+  letterOriginal: null,
+  // True while the original is shown because translation failed (shows a retry banner).
+  letterTranslationFailed: false,
   switchingLanguage: false,
   letterLangCache: Object.create(null),
   autoTrCache: { en: Object.create(null), zh: Object.create(null), ms: Object.create(null), ta: Object.create(null) },
@@ -1953,6 +1961,8 @@ function applyCachedAutoTranslationsToDom(root, lang) {
 
 function scheduleAdaptivePageTranslate(lang, customRoot = null) {
   if (!customRoot && (appState.translatingLetter || appState.switchingLanguage)) return;
+  // Showing an untranslated original on purpose: swapping single phrases would recreate mixed text.
+  if (!customRoot && appState.route === "letter-result" && appState.letterTranslationFailed) return;
   const root = customRoot || document.getElementById("screenContainer");
   if (!root) return;
   const cache = appState.autoTrCache[lang] || (appState.autoTrCache[lang] = Object.create(null));
@@ -3169,20 +3179,20 @@ function buildLetterSpeechText(letter) {
   const scam = letter.scam_check || { status: "safe", label: t("safety_check"), note: "" };
   const parts = [];
   if (scam.status === "warning") {
-    parts.push(t("letter_speech_warning", { label: trData(scam.label || t("safety_check")) }));
+    parts.push(t("letter_speech_warning", { label: letterFieldText(scam.label || t("safety_check")) }));
   }
   if (letter.sender) {
-    parts.push(t("letter_speech_from", { sender: trData(letter.sender) }));
+    parts.push(t("letter_speech_from", { sender: letterFieldText(letter.sender) }));
   }
   if (letter.in_short) {
-    parts.push(t("letter_speech_main", { summary: trData(letter.in_short) }));
+    parts.push(t("letter_speech_main", { summary: letterFieldText(letter.in_short) }));
   }
   if (letter.important) {
-    parts.push(t("letter_speech_important", { important: trData(letter.important) }));
+    parts.push(t("letter_speech_important", { important: letterFieldText(letter.important) }));
   }
   const steps = Array.isArray(letter.steps) ? letter.steps.filter(Boolean) : [];
   if (steps.length) {
-    const stepLines = steps.map((st, idx) => t("letter_speech_step", { num: idx + 1, step: trData(st) }));
+    const stepLines = steps.map((st, idx) => t("letter_speech_step", { num: idx + 1, step: letterFieldText(st) }));
     parts.push(`${t("letter_speech_steps_intro")}\n${stepLines.join("\n")}`);
   }
   return parts.join("\n\n");
@@ -3202,6 +3212,10 @@ function renderLetterResult() {
     ${renderSubHeader({ navRoute: "scan", labelKey: "scan_another", showHome: true })}
     <h1 class="page-title" style="margin-bottom:12px;">${escapeHtml(t("what_says"))}</h1>
     ${appState.translatingLetter ? `<div class="scam-banner safe" style="margin-bottom:10px;font-weight:700;">⏳ ${escapeHtml(t("translating_letter"))}</div>` : ""}
+    ${appState.letterTranslationFailed && !appState.translatingLetter ? `<div class="scam-banner caution" role="status" style="margin-bottom:10px;">
+      <div style="font-weight:700;">${escapeHtml(t("letter_translate_failed"))}</div>
+      <button class="btn-sm-outline" type="button" id="retryLetterTranslateBtn" style="margin-top:8px;">${escapeHtml(t("voice_try_again"))}</button>
+    </div>` : ""}
 
     <div class="result-doc-header">
       <button class="result-thumb-btn" type="button" id="thumbPreviewBtn" aria-label="${escapeHtml(t("see_photo"))}">
@@ -3212,14 +3226,14 @@ function renderLetterResult() {
         }
       </button>
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:800;font-size:1.0625rem;color:var(--text);">${escapeHtml(trData(letter.sender))}</div>
-        <div class="card-sub"><span>${escapeHtml(trData(letter.letter_type))}</span> · <span>${escapeHtml(trData(letter.dated))}</span></div>
+        <div style="font-weight:800;font-size:1.0625rem;color:var(--text);">${escapeHtml(letterFieldText(letter.sender))}</div>
+        <div class="card-sub"><span>${escapeHtml(letterFieldText(letter.letter_type))}</span> · <span>${escapeHtml(letterFieldText(letter.dated))}</span></div>
       </div>
     </div>
 
     <div class="scam-banner ${escapeHtml(scam.status || "caution")}">
-      <div style="font-weight:900;font-size:1rem;">${scam.status === "warning" ? "⚠ " : scam.status === "safe" ? "✓ " : "ⓘ "}<span>${escapeHtml(trData(scam.label || t("safety_check")))}</span></div>
-      ${scam.note ? `<div style="font-size:0.875rem;margin-top:4px;">${escapeHtml(trData(scam.note))}</div>` : ""}
+      <div style="font-weight:900;font-size:1rem;">${scam.status === "warning" ? "⚠ " : scam.status === "safe" ? "✓ " : "ⓘ "}<span>${escapeHtml(letterFieldText(scam.label || t("safety_check")))}</span></div>
+      ${scam.note ? `<div style="font-size:0.875rem;margin-top:4px;">${escapeHtml(letterFieldText(scam.note))}</div>` : ""}
     </div>
 
     <div class="simple-words-card">
@@ -3229,7 +3243,7 @@ function renderLetterResult() {
           ${speakerIconSvg()}
         </button>
       </div>
-      <p style="font-size:1.0625rem;margin:0;">${escapeHtml(trData(letter.in_short))}</p>
+      <p style="font-size:1.0625rem;margin:0;">${escapeHtml(letterFieldText(letter.in_short))}</p>
     </div>
 
     <div class="card">
@@ -3237,21 +3251,21 @@ function renderLetterResult() {
       <div class="meta-grid-2" style="margin:0 0 10px;">
         <div>
           <div class="meta-label">${escapeHtml(t("from_label"))}</div>
-          <div class="meta-val">${escapeHtml(trData(letter.sender))}</div>
+          <div class="meta-val">${escapeHtml(letterFieldText(letter.sender))}</div>
         </div>
         <div>
           <div class="meta-label">${escapeHtml(t("dated_label"))}</div>
-          <div class="meta-val">${escapeHtml(trData(letter.dated))}</div>
+          <div class="meta-val">${escapeHtml(letterFieldText(letter.dated))}</div>
         </div>
       </div>
       <div class="meta-label">${escapeHtml(t("letter_type_label"))}</div>
-      <div class="meta-val">${escapeHtml(trData(letter.letter_type))}</div>
+      <div class="meta-val">${escapeHtml(letterFieldText(letter.letter_type))}</div>
       ${
         keyInfo.length
           ? `<div class="meta-grid-2" style="margin-top:10px;">
                ${keyInfo
                  .map(
-                   (k) => `<div><div class="meta-label">${escapeHtml(trData(k.label))}</div><div class="meta-val" style="font-size:0.9375rem;">${escapeHtml(trData(k.value))}</div></div>`
+                   (k) => `<div><div class="meta-label">${escapeHtml(letterFieldText(k.label))}</div><div class="meta-val" style="font-size:0.9375rem;">${escapeHtml(letterFieldText(k.value))}</div></div>`
                  )
                  .join("")}
              </div>`
@@ -3266,7 +3280,7 @@ function renderLetterResult() {
           (st, idx) => `
         <div class="step-item">
           <span class="step-num">${idx + 1}</span>
-          <div>${escapeHtml(trData(st))}</div>
+          <div>${escapeHtml(letterFieldText(st))}</div>
         </div>`
         )
         .join("")}
@@ -3274,7 +3288,7 @@ function renderLetterResult() {
 
     <div class="important-box">
       <span style="color:var(--pink);font-weight:900;font-size:1.25rem;">ⓘ</span>
-      <div><strong>${escapeHtml(t("important_label"))}</strong> ${escapeHtml(trData(letter.important))}</div>
+      <div><strong>${escapeHtml(t("important_label"))}</strong> ${escapeHtml(letterFieldText(letter.important))}</div>
     </div>
 
     <button class="btn-primary" style="margin-bottom:10px;" type="button" id="addLetterTodoBtn">
@@ -3841,43 +3855,84 @@ function storeCachedLetterForLang(letter, language, value) {
   appState.letterLangCache[`${key}|${language}`] = value;
 }
 
+const LETTER_TRANSLATE_TIMEOUT_MS = 45000;
+
+/**
+ * Make `letter` the current scan result and the original that later language switches translate from.
+ * cacheAsOriginal=false for history entries: the app receives those already adapted to the current
+ * language, so they mustn't be cached as the original (the server looks up the stored original by id).
+ */
+function setScannedLetterOriginal(letter, { cacheAsOriginal = true } = {}) {
+  appState.letterOriginal = letter;
+  appState.scannedLetter = letter;
+  appState.letterTranslationFailed = false;
+  appState.translatingLetter = false;
+  if (letter && cacheAsOriginal) {
+    storeCachedLetterForLang(letter, letter.source_language || appState.data.language || "en", letter);
+  }
+}
+
+/**
+ * Show the scanned letter in `language`. Always sends the original (not the version on
+ * screen) so translations never stack. Only complete translations are cached; if the
+ * server can't translate the whole letter, or the request fails, the original is shown
+ * with a retry banner instead of a mix of languages.
+ */
+async function translateScannedLetter(language) {
+  const source = appState.letterOriginal || appState.scannedLetter;
+  if (!source) return;
+  const cached = getCachedLetterForLang(source, language);
+  if (cached) {
+    appState.scannedLetter = cached;
+    appState.letterTranslationFailed = false;
+    appState.translatingLetter = false;
+    return;
+  }
+  appState.translatingLetter = true;
+  appState.letterTranslationFailed = false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LETTER_TRANSLATE_TIMEOUT_MS);
+  try {
+    const res = await fetch("/api/translate-letter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ letter: source, language }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`translate-letter ${res.status}`);
+    const next = await res.json();
+    if ((appState.data.language || "en") !== language) return; // switched again meanwhile
+    appState.scannedLetter = next;
+    if (next.translation_status === "unavailable") {
+      appState.letterTranslationFailed = true;
+    } else {
+      storeCachedLetterForLang(source, language, next);
+    }
+  } catch (_) {
+    if ((appState.data.language || "en") === language) {
+      appState.scannedLetter = source;
+      appState.letterTranslationFailed = true;
+    }
+  } finally {
+    clearTimeout(timer);
+    appState.translatingLetter = false;
+  }
+}
+
+/** Letter text for the result screen: shown exactly as written when we're showing an untranslated original. */
+function letterFieldText(value) {
+  return appState.letterTranslationFailed ? String(value ?? "") : trData(value);
+}
+
 async function applyLanguageChange(language) {
   stopSpeech();
-  const prevLang = appState.data.language || "en";
   appState.data.language = language;
   appState.switchingLanguage = true;
   document.documentElement.lang = language;
 
   let letterPromise = Promise.resolve();
   if (appState.scannedLetter) {
-    storeCachedLetterForLang(appState.scannedLetter, prevLang, appState.scannedLetter);
-    const cachedLetter = getCachedLetterForLang(appState.scannedLetter, language);
-    if (cachedLetter) {
-      appState.scannedLetter = cachedLetter;
-      appState.translatingLetter = false;
-    } else {
-      appState.translatingLetter = true;
-      const sourceLetter = appState.scannedLetter;
-      const famKey = ensureLetterFamilyKey(sourceLetter);
-      letterPromise = fetch("/api/translate-letter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ letter: sourceLetter, language }),
-      })
-        .then(async (trRes) => {
-          if (trRes.ok) {
-            const next = await trRes.json();
-            next._cacheGroup = famKey;
-            storeCachedLetterForLang(next, language, next);
-            appState.scannedLetter = next;
-          }
-        })
-        .catch(() => {})
-        .finally(() => {
-          appState.translatingLetter = false;
-          render();
-        });
-    }
+    letterPromise = translateScannedLetter(language).finally(() => render());
   }
   render();
 
@@ -4828,7 +4883,7 @@ async function scanSampleLetter(sampleId) {
     });
     const data = await res.json();
     if (res.ok) {
-      appState.scannedLetter = data;
+      setScannedLetterOriginal(data);
       appState.scannedPhotoUrl = null;
       navigate("letter-result");
     }
@@ -4923,9 +4978,7 @@ async function scanUploadedFile(file) {
     const res = await fetch("/api/scan-letter", { method: "POST", body: form });
     const data = await res.json();
     if (res.ok) {
-      appState.scannedLetter = data;
-      appState.translatingLetter = false;
-      storeCachedLetterForLang(data, appState.data.language || "en", data);
+      setScannedLetterOriginal(data);
       if (Array.isArray(data.scanned_history)) {
         appState.data.scanned_history = data.scanned_history;
       }
@@ -5493,32 +5546,13 @@ function bindDynamicHandlers() {
       const rec = (appState.data.scanned_history || []).find((x) => x.id === scanId);
       if (!rec) return;
       const targetLang = appState.data.language || "en";
-      const cached = getCachedLetterForLang(rec, targetLang);
-      if (cached) {
-        appState.translatingLetter = false;
-        appState.scannedLetter = cached;
-        appState.scannedPhotoUrl = cached.preview_data_url || rec.preview_data_url || null;
-        navigate("letter-result");
-        return;
-      }
-      appState.scannedLetter = rec;
+      // The server translates from its stored original of this scan (looked up by id).
+      setScannedLetterOriginal(rec, { cacheAsOriginal: false });
       appState.scannedPhotoUrl = rec.preview_data_url || null;
-      appState.translatingLetter = true;
+      const pending = translateScannedLetter(targetLang);
       navigate("letter-result");
-      try {
-        const trRes = await fetch("/api/translate-letter", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ letter: rec, language: targetLang }),
-        });
-        if (trRes.ok) {
-          const nextLetter = await trRes.json();
-          storeCachedLetterForLang(rec, targetLang, nextLetter);
-          appState.scannedLetter = nextLetter;
-          appState.scannedPhotoUrl = nextLetter.preview_data_url || rec.preview_data_url || null;
-        }
-      } catch (_) {}
-      appState.translatingLetter = false;
+      await pending;
+      appState.scannedPhotoUrl = (appState.scannedLetter && appState.scannedLetter.preview_data_url) || rec.preview_data_url || null;
       if (appState.route === "letter-result") render();
     });
   });
@@ -5585,6 +5619,17 @@ function bindDynamicHandlers() {
     `);
     document.getElementById("closeLetterPhotoBtn").addEventListener("click", closeModal);
   };
+
+  const retryLetterTranslateBtn = document.getElementById("retryLetterTranslateBtn");
+  if (retryLetterTranslateBtn) {
+    retryLetterTranslateBtn.addEventListener("click", async () => {
+      retryLetterTranslateBtn.disabled = true;
+      const pending = translateScannedLetter(appState.data.language || "en");
+      render();
+      await pending;
+      render();
+    });
+  }
 
   const thumbPreviewBtn = document.getElementById("thumbPreviewBtn");
   if (thumbPreviewBtn && appState.scannedLetter) {

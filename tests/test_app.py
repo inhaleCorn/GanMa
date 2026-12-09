@@ -2586,8 +2586,8 @@ def test_letter_full_autotranslate_cache_history_and_fixed_header(tmp_path: Path
     assert "position: sticky" in css_text
     js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
     assert "Promise.all([langPromise, letterPromise, askPromise])" in js_text
-    assert "trData(letter.in_short)" in js_text
-    assert "trData(k.label)" in js_text
+    assert "letterFieldText(letter.in_short)" in js_text
+    assert "letterFieldText(k.label)" in js_text
     assert "translating_letter" in js_text
     assert "letterLangCache" in js_text
 
@@ -2781,7 +2781,7 @@ def test_adaptive_translate_texts_endpoint_and_dom_sweep(tmp_path: Path, monkeyp
     )
     assert repaired["key_info"][0]["label"] == "电表读数：4,218 千瓦时"
     html_res = client.get("/")
-    assert "/static/js/app.js?v=19" in html_res.text
+    assert "/static/js/app.js?v=20" in html_res.text
 
     # 5. Selected non-English UI language governs prompts, feedback, and newly added To-Do tasks
     client.post("/api/language", json={"language": "zh"})
@@ -2817,3 +2817,225 @@ def test_adaptive_translate_texts_endpoint_and_dom_sweep(tmp_path: Path, monkeyp
 
 
 
+
+
+# ---------------------------------------------------------------------------
+# Letter language switching: always from the original, never a mix of languages
+# ---------------------------------------------------------------------------
+
+SP_BILL = {
+    "sender": "SP Group",
+    "dated": "3 Dec 2026",
+    "letter_type": "Electricity Bill",
+    "in_short": "This is your electricity bill for last month. Please pay $72.48 by 20 Dec 2026 to avoid late charges.",
+    "steps": [
+        "Pay the bill online through the SP app or at any AXS station.",
+        "Keep the receipt after you pay.",
+        "Call SP Group if the amount looks wrong.",
+    ],
+    "important": "Pay before 20 Dec 2026 to avoid a late payment charge.",
+    "scam_check": {"status": "safe", "label": "Looks Official", "note": "Only pay through the SP app, AXS or your bank."},
+    "key_info": [
+        {"label": "Account Number", "value": "8812-3344-55"},
+        {"label": "Total Amount Due", "value": "$72.48"},
+    ],
+    "source_language": "en",
+}
+
+_LETTER_TEXT_KEYS = ("letter_type", "in_short", "important", "steps", "scam_check", "key_info")
+
+
+def _letter_text(letter: dict) -> dict:
+    return {k: letter.get(k) for k in _LETTER_TEXT_KEYS}
+
+
+def _fake_google_client(handler):
+    """A fake Gemini client the app treats like the real one (it checks the class's module)."""
+    from types import SimpleNamespace
+
+    calls: list[str] = []
+
+    class Models:
+        def generate_content(self, *, model, contents, **_kwargs):
+            calls.append(model)
+            return handler(model, contents)
+
+    class FakeClient:
+        models = Models()
+
+    FakeClient.__module__ = "google.genai.client"
+    return FakeClient(), calls, SimpleNamespace
+
+
+def test_offline_language_switches_never_mix_or_stack(tmp_path: Path, monkeypatch) -> None:
+    import app.assistant
+
+    client = _client(tmp_path)
+    app.assistant._LETTER_TRANSLATION_CACHE.clear()
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+
+    # Exactly what app.js used to do: send back whatever is on screen each time.
+    on_screen = SP_BILL
+    for lang in ("zh", "ms", "ta", "en"):
+        on_screen = client.post("/api/translate-letter", json={"letter": on_screen, "language": lang}).json()
+        if on_screen["translation_status"] == "translated":
+            assert app.assistant._letter_matches_target_lang(on_screen, lang), lang
+        else:
+            # Can't translate the whole letter offline: the untouched original, not a mix
+            assert on_screen["translation_status"] in ("unavailable", "original"), lang
+            assert _letter_text(on_screen) == _letter_text(SP_BILL), lang
+        assert "步骤" not in str(on_screen["steps"]) and "Langkah" not in str(on_screen["steps"])
+
+    # Back in the original language: exactly the original
+    assert on_screen["translation_status"] == "original"
+    assert _letter_text(on_screen) == _letter_text(SP_BILL)
+
+
+def test_scanned_letter_translations_start_from_stored_original(tmp_path: Path, monkeypatch) -> None:
+    import io
+    from PIL import Image
+    import app.assistant
+
+    client = _client(tmp_path)
+    app.assistant._LETTER_TRANSLATION_CACHE.clear()
+    app.assistant._LETTER_ORIGINALS.clear()
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    monkeypatch.setattr(
+        app.assistant,
+        "_ocr_image_bytes",
+        lambda _b: "Nanyang Polyclinic\nAppointment Notice\nDate: 28 Dec 2026\nFast for 8 hours before blood test.",
+    )
+    buf = io.BytesIO()
+    Image.new("RGB", (240, 160), (245, 245, 245)).save(buf, format="JPEG")
+    scan = client.post(
+        "/api/scan-letter", files={"file": ("letter.jpg", buf.getvalue(), "image/jpeg")}, data={"language": "en"}
+    ).json()
+    assert scan["source_language"] == "en"
+    assert client.get("/api/state").json()["scanned_history"][0]["source_language"] == "en"
+
+    zh = client.post("/api/translate-letter", json={"letter": scan, "language": "zh"}).json()
+    assert zh["translation_status"] == "translated"
+    assert "2026年12月28日" in zh["important"]  # dates written the Chinese way
+    # Chained from the Chinese copy (and the server has forgotten its in-memory originals):
+    app.assistant._LETTER_ORIGINALS.clear()
+    ms = client.post("/api/translate-letter", json={"letter": zh, "language": "ms"}).json()
+    assert ms["translation_status"] == "translated"
+    assert not any("\u4e00" <= ch <= "\u9fff" for ch in str(_letter_text(ms)))
+    back = client.post("/api/translate-letter", json={"letter": ms, "language": "en"}).json()
+    assert back["translation_status"] == "original"
+    assert _letter_text(back) == _letter_text(scan)
+
+
+def test_partial_gemini_letter_translation_is_not_shown_or_cached(tmp_path: Path, monkeypatch) -> None:
+    import copy
+    import json
+    import app.assistant
+
+    client = _client(tmp_path)
+    app.assistant._LETTER_TRANSLATION_CACHE.clear()
+    partial = copy.deepcopy(SP_BILL)
+    partial.update({
+        "letter_type": "电费账单",
+        "in_short": "这是您上个月的电费账单。请在2026年12月20日前缴付$72.48，以免产生滞纳金。",
+        "important": "请在2026年12月20日前缴付，以免被收取滞纳金。",
+        "scam_check": {"status": "safe", "label": "看似正式通知", "note": "只通过SP应用、AXS或银行付款。"},
+    })  # steps left in English, as LLMs sometimes do
+
+    def handler(model, contents):
+        if "Input JSON" in str(contents):
+            from types import SimpleNamespace
+            return SimpleNamespace(text=json.dumps(partial, ensure_ascii=False))
+        raise RuntimeError("timeout")  # the follow-up repair call fails too
+
+    fake, calls, _ = _fake_google_client(handler)
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: fake)
+
+    first = client.post("/api/translate-letter", json={"letter": SP_BILL, "language": "zh"}).json()
+    assert first["translation_status"] == "unavailable"
+    assert _letter_text(first) == _letter_text(SP_BILL)  # the clean original, not a mix
+    used = len(calls)
+    assert used >= 1
+
+    # Not cached: the next switch asks Gemini again instead of replaying the bad result
+    client.post("/api/translate-letter", json={"letter": SP_BILL, "language": "zh"})
+    assert len(calls) > used
+
+
+def test_gemini_letter_translation_errors_show_original_quickly(tmp_path: Path, monkeypatch) -> None:
+    import app.assistant
+
+    client = _client(tmp_path)
+    app.assistant._LETTER_TRANSLATION_CACHE.clear()
+
+    def handler(model, contents):
+        raise RuntimeError("429 RESOURCE_EXHAUSTED: quota exceeded")
+
+    fake, calls, _ = _fake_google_client(handler)
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: fake)
+    app.assistant._MODEL_COOLDOWN_UNTIL.clear()
+
+    res = client.post("/api/translate-letter", json={"letter": SP_BILL, "language": "ta"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["translation_status"] == "unavailable"
+    assert _letter_text(body) == _letter_text(SP_BILL)
+    assert len(calls) <= 2  # capped, so a switch can't hang for minutes
+    app.assistant._MODEL_COOLDOWN_UNTIL.clear()
+
+
+def test_complete_gemini_letter_translation_is_cached_and_reversible(tmp_path: Path, monkeypatch) -> None:
+    import copy
+    import json
+    import app.assistant
+
+    client = _client(tmp_path)
+    app.assistant._LETTER_TRANSLATION_CACHE.clear()
+    full = copy.deepcopy(SP_BILL)
+    full.update({
+        "letter_type": "电费账单",
+        "in_short": "这是您上个月的电费账单。请在2026年12月20日前缴付$72.48，以免产生滞纳金。",
+        "steps": ["通过SP应用或任何AXS缴费站在线缴付账单。", "付款后请保留收据。", "如果金额有误，请致电SP集团。"],
+        "important": "请在2026年12月20日前缴付，以免被收取滞纳金。",
+        "scam_check": {"status": "safe", "label": "看似正式通知", "note": "只通过SP应用、AXS或银行付款。"},
+        "key_info": [{"label": "账户号码", "value": "8812-3344-55"}, {"label": "应付总额", "value": "$72.48"}],
+    })
+
+    def handler(model, contents):
+        from types import SimpleNamespace
+        return SimpleNamespace(text=json.dumps(full, ensure_ascii=False))
+
+    fake, calls, _ = _fake_google_client(handler)
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: fake)
+
+    zh = client.post("/api/translate-letter", json={"letter": SP_BILL, "language": "zh"}).json()
+    assert zh["translation_status"] == "translated"
+    assert zh["steps"][1] == "付款后请保留收据。"
+    assert zh["scam_check"]["note"] == "只通过SP应用、AXS或银行付款。"  # the letter's own advice kept
+    n = len(calls)
+    again = client.post("/api/translate-letter", json={"letter": SP_BILL, "language": "zh"}).json()
+    assert len(calls) == n and again["in_short"] == zh["in_short"]
+    back = client.post("/api/translate-letter", json={"letter": zh, "language": "en"}).json()
+    assert len(calls) == n
+    assert back["translation_status"] == "original"
+    assert _letter_text(back) == _letter_text(SP_BILL)
+
+
+def test_letter_language_check_details() -> None:
+    import app.assistant
+
+    # Malay words ending in -ing ("penting" = important) are not untranslated English
+    assert not app.assistant._text_needs_localization("Tarikh penting: 28 Disember 2026.", "ms")
+    assert app.assistant._text_needs_localization("Please keep the receipt after paying.", "ms")
+    zh = app.assistant._parse_text_letter("Toa Payoh Polyclinic\nAppointment Notice\nDate: 28 Dec 2026", "x.jpg", "zh")
+    assert "2026年12月28日" in zh["in_short"]
+    assert "28 Dec 2026" not in zh["in_short"]
+
+
+def test_frontend_letter_switch_uses_original_and_shows_failures() -> None:
+    js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "async function translateScannedLetter(language)" in js_text
+    assert "appState.letterOriginal || appState.scannedLetter" in js_text
+    assert 'next.translation_status === "unavailable"' in js_text
+    assert "retryLetterTranslateBtn" in js_text
+    assert js_text.count("letter_translate_failed:") == 4  # en, zh, ms, ta
+    assert "storeCachedLetterForLang(appState.scannedLetter, prevLang" not in js_text

@@ -244,8 +244,19 @@ def _is_transient_gemini_error(exc: Exception) -> bool:
     )
 
 
-def _generate_content_with_fallback(client: Any, *, contents: Any) -> Any:
-    """Call primary Gemini model and automatically fail over on transient 503/429/404 spikes."""
+def _generate_content_with_fallback(
+    client: Any,
+    *,
+    contents: Any,
+    max_models: int | None = None,
+    json_mode: bool = False,
+) -> Any:
+    """Call primary Gemini model and automatically fail over on transient 503/429/404 spikes.
+
+    max_models caps how many models are tried (each can wait up to the client timeout),
+    so a user-facing action can't hang for minutes. json_mode asks a real Gemini
+    client for strict JSON output.
+    """
     primary = _gemini_model()
     candidates = [primary, *(m for m in _GEMINI_FALLBACK_MODELS if m != primary)]
     is_real_client = str(getattr(type(client), "__module__", "")).startswith("google.")
@@ -254,6 +265,11 @@ def _generate_content_with_fallback(client: Any, *, contents: Any) -> Any:
         active = [m for m in candidates if _MODEL_COOLDOWN_UNTIL.get(m, 0.0) <= now]
         if active:
             candidates = active
+    if max_models:
+        candidates = candidates[:max_models]
+    extra: dict[str, Any] = {}
+    if json_mode and is_real_client:
+        extra["config"] = {"response_mime_type": "application/json"}
 
     last_exc: Exception | None = None
     for idx, model_name in enumerate(candidates):
@@ -261,6 +277,7 @@ def _generate_content_with_fallback(client: Any, *, contents: Any) -> Any:
             return client.models.generate_content(
                 model=model_name,
                 contents=contents,
+                **extra,
             )
         except Exception as exc:
             last_exc = exc
@@ -3692,6 +3709,14 @@ def _translate_letter_snippet_offline(text: str, lang: str) -> str:
     return re.sub(r"\s{2,}", " ", snippet).strip()
 
 
+# Common Malay words that end like English "-ing" words; not a sign of untranslated English.
+_MALAY_ING_WORDS = frozenset({
+    "penting", "sering", "asing", "kering", "kuning", "kucing", "anjing", "dinding", "kambing",
+    "pusing", "runding", "banding", "bersaing", "gunting", "piring", "miring", "genting",
+    "keliling", "seimbang", "tanding", "bertanding", "berunding", "membanding",
+})
+
+
 def _text_needs_localization(text: str, lang: str) -> bool:
     clean = (text or "").strip()
     if not clean:
@@ -3738,7 +3763,9 @@ def _text_needs_localization(text: str, lang: str) -> bool:
             if clean.lower() in {"hospital", "polyclinic", "clinic", "dental"}:
                 return False
             return True
-        return bool(re.search(r"\b[a-z]{3,}(?:ing|tion|ment|ness|able|ible)\b", clean, re.IGNORECASE))
+        # English-looking endings, ignoring Malay words that happen to end the same way ("penting" = important).
+        english_shaped = re.findall(r"\b[a-z]{3,}(?:ing|tion|ment|ness|able|ible)\b", clean, re.IGNORECASE)
+        return any(w.lower() not in _MALAY_ING_WORDS for w in english_shaped)
     if lang == "en":
         return bool(
             re.search(
@@ -3752,7 +3779,7 @@ def _text_needs_localization(text: str, lang: str) -> bool:
     return False
 
 
-def _repair_mixed_letter_fields(letter: dict[str, Any], lang: str) -> dict[str, Any]:
+def _repair_mixed_letter_fields(letter: dict[str, Any], lang: str, max_models: int | None = None) -> dict[str, Any]:
     """Translate any leftover mixed-language fields in a Gemini letter payload in one batch."""
     out = copy.deepcopy(letter)
     to_fix: list[str] = []
@@ -3778,7 +3805,7 @@ def _repair_mixed_letter_fields(letter: dict[str, Any], lang: str) -> dict[str, 
                 to_fix.append(v)
     if not to_fix:
         return out
-    tr_map = translate_texts_batch(to_fix, language=lang)
+    tr_map = translate_texts_batch(to_fix, language=lang, max_models=max_models)
     for k in ("dated", "letter_type", "in_short", "important"):
         v = str(out.get(k) or "").strip()
         if v in tr_map:
@@ -3924,10 +3951,10 @@ def localize_letter_record(letter: dict[str, Any], language: str = "en") -> dict
             if mapped_note:
                 sc["note"] = mapped_note
             else:
-                tr_note = _translate_letter_snippet_offline(note_raw, lang)
-                if _text_needs_localization(tr_note, lang):
-                    tr_note = _lookup_group_translation("Double-check phone numbers and official .gov.sg websites.", _LETTER_SENTENCE_GROUPS, lang) or tr_note
-                sc["note"] = tr_note
+                # Keep the letter's own advice even if it can't be fully translated offline;
+                # swapping in a generic line would hide what the letter actually says.
+                # translate_letter_payload then rejects the incomplete translation.
+                sc["note"] = _translate_letter_snippet_offline(note_raw, lang)
         out["scam_check"] = sc
 
     if isinstance(out.get("key_info"), list):
@@ -3993,7 +4020,7 @@ def _letter_cache_sig(letter: dict[str, Any]) -> str:
 
 def _with_preserved_media(result: dict[str, Any], source: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(result)
-    for media_key in ("id", "preview_data_url", "image_meta", "preview_text"):
+    for media_key in ("id", "scan_history_id", "preview_data_url", "image_meta", "preview_text"):
         if source.get(media_key) and not out.get(media_key):
             out[media_key] = source[media_key]
     if source.get("preview_data_url"):
@@ -4003,8 +4030,69 @@ def _with_preserved_media(result: dict[str, Any], source: dict[str, Any]) -> dic
     return out
 
 
-def translate_letter_payload(letter: dict[str, Any], language: str = "en") -> dict[str, Any]:
-    """Re-translate an active letter result when the user switches language (cached + full-field)."""
+# Keys the app adds to a letter that are bookkeeping, not letter content.
+_LETTER_META_KEYS = ("translation_status", "translation_language", "source_language", "_cacheGroup")
+
+# Translated letter (by signature) -> the original it was translated from, so every
+# language switch starts from the original instead of stacking translations.
+_LETTER_ORIGINALS: dict[str, dict[str, Any]] = {}
+_LETTER_ORIGINALS_MAX = 500
+
+# A language switch gives up on Gemini (and shows the original) after this long.
+_LETTER_TRANSLATE_BUDGET_SECONDS = 20.0
+
+
+def _letter_content(letter: dict[str, Any]) -> dict[str, Any]:
+    """The letter without bookkeeping keys or the (large) photo preview."""
+    return {k: v for k, v in letter.items() if k not in _LETTER_META_KEYS and k != "preview_data_url"}
+
+
+def _letter_source_language(letter: dict[str, Any]) -> str:
+    """Language the letter's text is written in: as recorded at scan time, else detected."""
+    recorded = str(letter.get("source_language") or "").strip().lower()
+    if recorded:
+        return normalize_lang(recorded)
+    sample = " ".join([str(letter.get("in_short") or ""), *[str(st) for st in (letter.get("steps") or [])]])
+    return detect_text_language(sample, fallback="en")
+
+
+def _remember_original(translated: dict[str, Any], original: dict[str, Any]) -> None:
+    if len(_LETTER_ORIGINALS) >= _LETTER_ORIGINALS_MAX:
+        _LETTER_ORIGINALS.pop(next(iter(_LETTER_ORIGINALS)))
+    _LETTER_ORIGINALS[_letter_cache_sig(translated)] = copy.deepcopy(original)
+
+
+def _finish_letter(
+    result: dict[str, Any],
+    status: str,
+    lang: str,
+    source_lang: str,
+    incoming: dict[str, Any],
+    original: dict[str, Any],
+) -> dict[str, Any]:
+    """Attach media + translation status ("original", "translated" or "unavailable")."""
+    out = _with_preserved_media(_with_preserved_media(result, incoming), original)
+    out["source_language"] = source_lang
+    out["translation_status"] = status
+    out["translation_language"] = lang
+    if status == "translated":
+        _remember_original(out, original)
+    return out
+
+
+def translate_letter_payload(
+    letter: dict[str, Any],
+    language: str = "en",
+    original: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Translate a scanned letter for a language switch.
+
+    Always translates from the letter's original (passed in, or remembered from an
+    earlier translation), never from a previous translation, so switching back and
+    forth can't stack languages. A result is only used (and cached) if every section
+    is in the target language. Otherwise the original is returned unchanged with
+    translation_status "unavailable", so the app can say so instead of showing a mix.
+    """
     lang = normalize_lang(language)
     sample_id = letter.get("id")
     if sample_id and sample_id in SAMPLE_LETTERS:
@@ -4031,66 +4119,79 @@ def translate_letter_payload(letter: dict[str, Any], language: str = "en") -> di
                 translated["key_info"][1]["value"] = size_label
         return translated
 
+    remembered = _LETTER_ORIGINALS.get(_letter_cache_sig(letter))
+    if isinstance(original, dict) and original:
+        source, recorded = original, original.get("source_language")
+    elif remembered is not None:
+        # The incoming letter is one of our translations; its source_language names the original's language.
+        source, recorded = remembered, letter.get("source_language")
+    else:
+        source = letter
+        # A translated copy we no longer remember: its text isn't in source_language, so detect instead.
+        recorded = None if letter.get("translation_status") == "translated" else letter.get("source_language")
+    source_lang = _letter_source_language({**source, "source_language": recorded})
+    src = _letter_content(source)
+
+    def finish(result: dict[str, Any], status: str) -> dict[str, Any]:
+        return _finish_letter(result, status, lang, source_lang, letter, src)
+
+    if source_lang == lang:
+        return finish(src, "original")
+
     client = _get_gemini_client()
-    sig = _letter_cache_sig(letter)
-    cache_key = (sig, lang, client is not None)
+    cache_key = (_letter_cache_sig(src), lang, client is not None)
     cached = _LETTER_TRANSLATION_CACHE.get(cache_key)
     if cached is not None:
-        return _with_preserved_media(cached, letter)
+        return finish(cached, "translated")
 
     if client is not None:
-        # Fast path: if every section is already cleanly in target language, skip remote call
-        if _letter_matches_target_lang(letter, lang):
-            return localize_letter_record(letter, lang)
+        started = time.monotonic()
         try:
             lang_desc = LANGUAGE_NAMES.get(lang, LANGUAGE_NAMES["en"])
-            copy_letter = {k: v for k, v in letter.items() if k != "preview_data_url"}
             prompt = (
                 f"CRITICAL: Translate ALL user-facing text fields in this scanned letter JSON strictly into {lang_desc}.\n"
                 "Do NOT leave sentences, greetings (like 'Hello uncle/aunty'), document types (like 'Electricity Bill'), "
                 "steps, key_info labels (like 'Account Number', 'Total Amount Due', 'Due Date'), important notes, or scam_check notes in English or another language.\n"
                 "Keep image resolution strings like '320 × 200 px · PNG', account numbers, currency values (e.g. $72.48), phone numbers, URLs, and 'scam_check.status' accurate.\n"
                 "Return ONLY valid JSON with the same structure.\n"
-                f"Input JSON: {json.dumps(copy_letter, ensure_ascii=False)}"
+                f"Input JSON: {json.dumps(src, ensure_ascii=False)}"
             )
-            response = _generate_content_with_fallback(
-                client,
-                contents=prompt,
-            )
+            response = _generate_content_with_fallback(client, contents=prompt, max_models=2, json_mode=True)
             parsed = json.loads(_clean_json_block(_extract_response_text(response)))
             if isinstance(parsed, dict) and parsed.get("in_short"):
                 polished = localize_letter_record(parsed, lang)
                 is_real_client = str(getattr(type(client), "__module__", "")).startswith("google.")
-                if is_real_client and not _letter_matches_target_lang(polished, lang):
-                    polished = _repair_mixed_letter_fields(polished, lang)
-                if _letter_matches_target_lang(polished, lang) or is_real_client:
-                    src_guess = detect_text_language(str(letter.get("in_short") or ""), fallback="en")
-                    stripped_out = {k: v for k, v in polished.items() if k != "preview_data_url"}
-                    _LETTER_TRANSLATION_CACHE[cache_key] = copy.deepcopy(stripped_out)
-                    if src_guess != lang:
-                        _LETTER_TRANSLATION_CACHE.setdefault(
-                            (_letter_cache_sig(stripped_out), src_guess, True),
-                            copy.deepcopy(copy_letter),
-                        )
-                    return _with_preserved_media(polished, letter)
+                if (
+                    is_real_client
+                    and not _letter_matches_target_lang(polished, lang)
+                    and time.monotonic() - started < _LETTER_TRANSLATE_BUDGET_SECONDS
+                ):
+                    polished = _repair_mixed_letter_fields(polished, lang, max_models=1)
+                if _letter_matches_target_lang(polished, lang):
+                    _LETTER_TRANSLATION_CACHE[cache_key] = copy.deepcopy(_letter_content(polished))
+                    return finish(polished, "translated")
+                logger.warning("Gemini letter translation into %s was incomplete; not using it.", lang)
         except Exception as exc:
             logger.warning("Gemini letter translation failed: %s", exc)
 
-    if letter.get("preview_text"):
-        translated = _parse_text_letter(
-            str(letter["preview_text"]),
-            str(letter.get("sender") or "Scanned Letter"),
-            lang,
+    # Offline: only use a dictionary translation if it covers the whole letter.
+    candidates: list[dict[str, Any]] = []
+    if src.get("preview_text"):
+        candidates.append(
+            _parse_text_letter(str(src["preview_text"]), str(src.get("sender") or "Scanned Letter"), lang)
         )
-        return _with_preserved_media(translated, letter)
+    candidates.append(localize_letter_record(src, lang))
+    for candidate in candidates:
+        if _letter_matches_target_lang(candidate, lang):
+            return finish(candidate, "translated")
 
-    return localize_letter_record(letter, lang)
+    return finish(src, "unavailable")
 
 
 _ADAPTIVE_TEXT_CACHE: dict[tuple[str, str], str] = {}
 
 
-def translate_texts_batch(texts: list[str], language: str = "en") -> dict[str, str]:
+def translate_texts_batch(texts: list[str], language: str = "en", max_models: int | None = None) -> dict[str, str]:
     """Adaptively translate arbitrary page snippets into target language (dictionary + cached Gemini batch)."""
     lang = normalize_lang(language)
     results: dict[str, str] = {}
@@ -4154,7 +4255,7 @@ def translate_texts_batch(texts: list[str], language: str = "en") -> dict[str, s
                 "3. Return ONLY a valid JSON object mapping each exact string key ('0', '1', ...) to its translated string.\n"
                 f"Input: {json.dumps(payload_map, ensure_ascii=False)}"
             )
-            response = _generate_content_with_fallback(client, contents=prompt)
+            response = _generate_content_with_fallback(client, contents=prompt, max_models=max_models)
             parsed = json.loads(_clean_json_block(_extract_response_text(response)))
             if isinstance(parsed, dict):
                 for i, src_text in enumerate(pending_idx):
@@ -4502,15 +4603,19 @@ def _parse_text_letter(text: str, filename: str, language: str = "en") -> dict[s
         ],
     }
 
+    def _show_dates(text: str) -> str:
+        """Write dates the target language's way ("28 Dec 2026" -> "2026年12月28日") in on-screen text."""
+        return _localize_dates_in_text(text, lang) if lang != "en" and text else text
+
     return {
         "sender": sender,
-        "dated": dated,
+        "dated": _show_dates(dated),
         "letter_type": letter_type,
-        "in_short": summary_lines or {"en": "Text extracted from your letter.", "zh": "已识别您信件中的文字。", "ms": "Teks berjaya dibaca daripada surat anda.", "ta": "உங்கள் கடிதத்திலிருந்து எழுத்துக்கள் படிக்கப்பட்டன."}[lang],
+        "in_short": _show_dates(summary_lines) or {"en": "Text extracted from your letter.", "zh": "已识别您信件中的文字。", "ms": "Teks berjaya dibaca daripada surat anda.", "ta": "உங்கள் கடிதத்திலிருந்து எழுத்துக்கள் படிக்கப்பட்டன."}[lang],
         "steps": steps_by_lang[lang],
-        "important": important,
+        "important": _show_dates(important),
         "scam_check": scam_check,
-        "key_info": key_info,
+        "key_info": [{**k, "value": _show_dates(str(k.get("value") or ""))} for k in key_info],
         "suggested_todo": {
             "title": todo_title,
             "due_date": dated if resolved_due or dated_raw else {"en": "Soon", "zh": "近期", "ms": "Tidak lama lagi", "ta": "விரைவில்"}[lang],
