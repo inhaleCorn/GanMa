@@ -191,6 +191,7 @@ SEED_DATA: dict[str, Any] = {
             {"name": "Samaritans of Singapore", "description": "Feeling down and need to talk · 24 hours", "number": "1767"},
         ],
     },
+    "scanned_history": [],
 }
 
 
@@ -215,6 +216,8 @@ def _normalize_loaded_state(raw: Any) -> dict[str, Any]:
         data["benefits"] = copy.deepcopy(SEED_DATA["benefits"])
     if "hotlines" not in data or not isinstance(data["hotlines"], dict):
         data["hotlines"] = copy.deepcopy(SEED_DATA["hotlines"])
+    if "scanned_history" not in data or not isinstance(data["scanned_history"], list):
+        data["scanned_history"] = []
     if "language" not in data:
         data["language"] = "en"
     return data
@@ -753,6 +756,51 @@ class Store:
             self.repository.save_user_state(user_id, data)
             return True
 
+    def add_scan_history(
+        self,
+        letter: dict[str, Any],
+        filename: str = "",
+        user_id: str = "default",
+    ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        """Record a scanned/uploaded letter breakdown and thumbnail in per-user history."""
+        now_label = datetime.now().strftime("%d %b %Y, %I:%M %p").lstrip("0")
+        record = {
+            "id": f"scan-{uuid.uuid4().hex[:8]}",
+            "filename": str(filename or letter.get("sender") or "Scanned photo")[:140],
+            "scanned_at": now_label,
+            "sender": str(letter.get("sender") or "Uploaded Letter")[:160],
+            "dated": str(letter.get("dated") or "Today")[:80],
+            "letter_type": str(letter.get("letter_type") or "Scanned Letter")[:120],
+            "in_short": str(letter.get("in_short") or "")[:1000],
+            "steps": list(letter.get("steps") or [])[:5],
+            "important": str(letter.get("important") or "")[:500],
+            "scam_check": dict(letter.get("scam_check") or {}),
+            "key_info": list(letter.get("key_info") or [])[:6],
+            "suggested_todo": dict(letter.get("suggested_todo") or {}),
+            "preview_text": str(letter.get("preview_text") or "")[:2000],
+            "preview_data_url": letter.get("preview_data_url"),
+            "image_meta": letter.get("image_meta"),
+        }
+        with _LOCK:
+            data = self.repository.load_user_state(user_id)
+            history = list(data.get("scanned_history") or [])
+            history.insert(0, record)
+            data["scanned_history"] = history[:20]
+            self.repository.save_user_state(user_id, data)
+            return record, copy.deepcopy(data["scanned_history"])
+
+    def delete_scan_history(self, scan_id: str, user_id: str = "default") -> list[dict[str, Any]] | None:
+        """Delete a tracked scanned-letter record by id, returning the updated history or None if not found."""
+        with _LOCK:
+            data = self.repository.load_user_state(user_id)
+            history = list(data.get("scanned_history") or [])
+            filtered = [item for item in history if item.get("id") != scan_id]
+            if len(filtered) == len(history):
+                return None
+            data["scanned_history"] = filtered
+            self.repository.save_user_state(user_id, data)
+            return copy.deepcopy(filtered)
+
     def claim_due_push_reminders(self, now: float | None = None) -> list[dict[str, Any]]:
         """Find reminders that are due, mark them as sent, and return what to send.
 
@@ -798,6 +846,51 @@ class Store:
                 return False
             self.repository.save_user_state(user_id, data)
             return True
+
+    def add_scan_history(
+        self,
+        letter: dict[str, Any],
+        filename: str = "",
+        user_id: str = "default",
+    ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        """Record a scanned/uploaded letter breakdown and thumbnail in per-user history."""
+        now_label = datetime.now().strftime("%d %b %Y, %I:%M %p").lstrip("0")
+        record = {
+            "id": f"scan-{uuid.uuid4().hex[:8]}",
+            "filename": str(filename or letter.get("sender") or "Scanned photo")[:140],
+            "scanned_at": now_label,
+            "sender": str(letter.get("sender") or "Uploaded Letter")[:160],
+            "dated": str(letter.get("dated") or "Today")[:80],
+            "letter_type": str(letter.get("letter_type") or "Scanned Letter")[:120],
+            "in_short": str(letter.get("in_short") or "")[:1000],
+            "steps": list(letter.get("steps") or [])[:5],
+            "important": str(letter.get("important") or "")[:500],
+            "scam_check": dict(letter.get("scam_check") or {}),
+            "key_info": list(letter.get("key_info") or [])[:6],
+            "suggested_todo": dict(letter.get("suggested_todo") or {}),
+            "preview_text": str(letter.get("preview_text") or "")[:2000],
+            "preview_data_url": letter.get("preview_data_url"),
+            "image_meta": letter.get("image_meta"),
+        }
+        with _LOCK:
+            data = self.repository.load_user_state(user_id)
+            history = list(data.get("scanned_history") or [])
+            history.insert(0, record)
+            data["scanned_history"] = history[:20]
+            self.repository.save_user_state(user_id, data)
+            return record, copy.deepcopy(data["scanned_history"])
+
+    def delete_scan_history(self, scan_id: str, user_id: str = "default") -> list[dict[str, Any]] | None:
+        """Delete a tracked scanned-letter record by id, returning the updated history or None if not found."""
+        with _LOCK:
+            data = self.repository.load_user_state(user_id)
+            history = list(data.get("scanned_history") or [])
+            filtered = [item for item in history if item.get("id") != scan_id]
+            if len(filtered) == len(history):
+                return None
+            data["scanned_history"] = filtered
+            self.repository.save_user_state(user_id, data)
+            return copy.deepcopy(filtered)
 
 
 # ---------------------------------------------------------------------------

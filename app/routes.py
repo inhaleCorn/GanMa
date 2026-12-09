@@ -24,9 +24,12 @@ from app.assistant import (
     TranscriptionNotConfiguredError,
     analyze_letter,
     answer_question,
+    detect_text_language,
+    localize_letter_record,
     parse_todo_text,
     transcribe_audio,
     translate_letter_payload,
+    translate_texts_batch,
     translate_todos_payload,
 )
 from app.auth import (
@@ -160,12 +163,37 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
                 context[key] = context[key][:600]
         return context
 
+    def _safe_history(value: Any) -> list[dict[str, str]] | None:
+        if not isinstance(value, list):
+            return None
+        cleaned: list[dict[str, str]] = []
+        for turn in value[-6:]:
+            if not isinstance(turn, dict):
+                continue
+            q = turn.get("question")
+            if not isinstance(q, str) or not q.strip():
+                continue
+            entry: dict[str, str] = {"question": q.strip()[:200]}
+            heading = turn.get("heading")
+            if isinstance(heading, str) and heading.strip():
+                entry["heading"] = heading.strip()[:160]
+            summary = turn.get("summary")
+            if isinstance(summary, str) and summary.strip():
+                entry["summary"] = summary.strip()[:300]
+            cleaned.append(entry)
+        return cleaned or None
+
     def _localized_state(state: dict[str, Any]) -> dict[str, Any]:
         lang = state.get("language", "en")
         state["evaluated_benefits"] = evaluate_benefits(state.get("profile", {}), language=lang)
         state["hotlines"] = annotate_hotlines(localize_hotlines(state.get("hotlines", {}), language=lang), language=lang)
         state["sample_letters"] = localize_sample_list(SAMPLE_LETTERS, language=lang)
         state["todos"] = _client_todos(state)
+        norm_lang = normalize_lang(lang)
+        state["scanned_history"] = [
+            localize_letter_record(entry, norm_lang) if isinstance(entry, dict) else entry
+            for entry in (state.get("scanned_history") or [])
+        ]
         state["voice_auto_detect"] = bool(os.getenv("GEMINI_API_KEY", "").strip())
         state["auth_config"] = get_auth_config()
         return state
@@ -280,6 +308,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
                 "hotlines": localized["hotlines"],
                 "sample_letters": localized["sample_letters"],
                 "todos": localized["todos"],
+                "scanned_history": localized["scanned_history"],
             }
         )
 
@@ -306,13 +335,13 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
             return JSONResponse({"error": "Use a local date in YYYY-MM-DD format."}, status_code=400)
 
         parsed = parse_todo_text(raw_text, language=language, reference_date=reference_date)
-        unspecified_due_dates = {"Soon", "近期", "Tidak lama lagi", "விரைவில்"}
-        unspecified_locations = {"To confirm", "待确认", "Untuk disahkan", "உறுதிப்படுத்த வேண்டும்"}
+        unspecified_due_dates = {"Soon", "近期", "Tidak lama lagi", "விரைவில்", "जल्द ही", "Not specified", "Unstated", "N/A", "TBD"}
+        unspecified_locations = {"To confirm", "待确认", "Untuk disahkan", "உறுதிப்படுத்த வேண்டும்", "पुष्टि करनी है", "Not specified", "Unstated", "N/A", "TBD"}
         parsed_due = str(parsed.get("due_date") or "").strip()
         parsed_where = str(parsed.get("where") or "").strip()
-        if parsed_due in unspecified_due_dates:
+        if parsed_due in unspecified_due_dates or parsed_due.lower() in {"soon", "not specified", "unstated", "n/a", "tbd"}:
             parsed_due = ""
-        if parsed_where in unspecified_locations:
+        if parsed_where in unspecified_locations or parsed_where.lower() in {"to confirm", "not specified", "unstated", "n/a", "tbd"}:
             parsed_where = ""
         if parsed_where == "The Polyclinic":
             parsed_where = "Polyclinic"
@@ -364,7 +393,14 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         except ValueError as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
         state = store.get_state(user_id=user_id)
-        return JSONResponse({"todo": item, "todos": _client_todos(state)}, status_code=201)
+        todos_localized = _client_todos(state)
+        state_lang = normalize_lang(state.get("language", "en"))
+        need_resp_loc = state_lang != "en" or detect_text_language(item.get("title", ""), fallback=state_lang) != state_lang
+        localized_item = (
+            next((t for t in todos_localized if t.get("id") == item.get("id")), None)
+            or translate_todos_payload([item], language=state_lang)[0]
+        ) if need_resp_loc else item
+        return JSONResponse({"todo": localized_item, "todos": todos_localized}, status_code=201)
 
     async def toggle_todo_done(request: Request) -> JSONResponse:
         user_id = _current_user_id(request)
@@ -465,14 +501,19 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         language = str(body.get("language") or state.get("language", "en"))
         letter_context = _safe_letter_context(body.get("letter_context"))
         page_context = _safe_page_context(body.get("page_context"))
+        history = _safe_history(body.get("history"))
+        force_language = bool(body.get("force_language"))
+        localized_todos = translate_todos_payload(state["todos"], language=language)
         result = answer_question(
             question=question,
             profile=state["profile"],
             benefits=state["benefits"],
-            todos=state["todos"],
+            todos=localized_todos,
             language=language,
             letter_context=letter_context,
             page_context=page_context,
+            history=history,
+            force_language=force_language,
         )
         action = result.get("action")
         if body.get("defer_actions") is not True and isinstance(action, dict) and action.get("type") == "add_todo":
@@ -520,8 +561,10 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
 
         raw_lang = str(form.get("language") or "auto").strip().lower()
         language = "auto" if raw_lang == "auto" else normalize_lang(raw_lang)
+        raw_ui_lang = str(form.get("ui_language") or "").strip().lower()
+        ui_language = normalize_lang(raw_ui_lang) if raw_ui_lang else None
         try:
-            transcript = transcribe_audio(audio_bytes, mime_type, language)
+            transcript = transcribe_audio(audio_bytes, mime_type, language, ui_language=ui_language)
         except TranscriptionNotConfiguredError as exc:
             return JSONResponse({"error": str(exc)}, status_code=503)
         except Exception:
@@ -533,7 +576,8 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         return JSONResponse({"text": transcript})
 
     async def scan_letter(request: Request) -> JSONResponse:
-        state = store.get_state()
+        user_id = _current_user_id(request)
+        state = store.get_state(user_id=user_id)
         language = state.get("language", "en")
         content_type_header = request.headers.get("content-type", "")
 
@@ -547,15 +591,19 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
                 return JSONResponse(result)
             if upload is not None and hasattr(upload, "read"):
                 file_bytes = await upload.read()
+                upload_name = getattr(upload, "filename", "letter.jpg")
                 try:
                     result = analyze_letter(
                         file_bytes=file_bytes,
-                        filename=getattr(upload, "filename", "letter.jpg"),
+                        filename=upload_name,
                         content_type=getattr(upload, "content_type", "image/jpeg"),
                         language=language,
                     )
                 except ValueError as exc:
                     return JSONResponse({"error": str(exc)}, status_code=400)
+                record, updated_history = store.add_scan_history(result, filename=upload_name, user_id=user_id)
+                result["scan_history_id"] = record["id"]
+                result["scanned_history"] = updated_history
                 return JSONResponse(result)
             return JSONResponse({"error": "Please upload a photo/PDF or pick a sample letter."}, status_code=400)
 
@@ -572,8 +620,26 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         letter = body.get("letter")
         if not isinstance(letter, dict):
             return JSONResponse({"error": "Missing letter payload."}, status_code=400)
-        lang = str(body.get("language") or store.get_state().get("language", "en"))
+        state = store.get_state(user_id=_current_user_id(request))
+        lang = str(body.get("language") or state.get("language", "en"))
         return JSONResponse(translate_letter_payload(letter, language=lang))
+
+    async def translate_texts(request: Request) -> JSONResponse:
+        body = await _read_json(request)
+        texts = body.get("texts")
+        if not isinstance(texts, list):
+            return JSONResponse({"error": "Missing texts list."}, status_code=400)
+        state = store.get_state(user_id=_current_user_id(request))
+        lang = str(body.get("language") or state.get("language", "en"))
+        return JSONResponse({"translations": translate_texts_batch(texts, language=lang)})
+
+    async def delete_scan_history_item(request: Request) -> JSONResponse:
+        user_id = _current_user_id(request)
+        scan_id = request.path_params["scan_id"]
+        updated = store.delete_scan_history(scan_id, user_id=user_id)
+        if updated is None:
+            return JSONResponse({"error": "Scan record not found"}, status_code=404)
+        return JSONResponse({"scanned_history": updated})
 
     routes = [
         Route("/", index, methods=["GET"]),
@@ -588,6 +654,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         Route("/api/language", set_language, methods=["POST"]),
         Route("/api/profile", update_profile, methods=["PUT"]),
         Route("/api/todos/parse", parse_todo, methods=["POST"]),
+        Route("/api/extract-todo", parse_todo, methods=["POST"]),
         Route("/api/todos", add_todo, methods=["POST"]),
         Route("/api/todos/{todo_id}/done", toggle_todo_done, methods=["POST"]),
         Route("/api/todos/{todo_id}/remind", toggle_todo_remind, methods=["POST"]),
@@ -600,7 +667,9 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         Route("/api/ask", ask, methods=["POST"]),
         Route("/api/transcribe-voice", transcribe_voice, methods=["POST"]),
         Route("/api/scan-letter", scan_letter, methods=["POST"]),
+        Route("/api/scan-history/{scan_id}", delete_scan_history_item, methods=["DELETE"]),
         Route("/api/translate-letter", translate_letter, methods=["POST"]),
+        Route("/api/translate-texts", translate_texts, methods=["POST"]),
         Mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static"),
     ]
     @contextlib.asynccontextmanager

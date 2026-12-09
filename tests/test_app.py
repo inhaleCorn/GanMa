@@ -2,11 +2,29 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
+import pytest
 from starlette.testclient import TestClient
 
 from app.routes import create_app
+
+
+@pytest.fixture(autouse=True)
+def _isolate_gemini_env():
+    """Keep tests deterministic offline even if main.py loads .env during the test run."""
+    saved = {k: os.environ.get(k) for k in ("GEMINI_API_KEY", "GEMINI_MODEL")}
+    os.environ.pop("GEMINI_API_KEY", None)
+    os.environ.pop("GEMINI_MODEL", None)
+    try:
+        yield
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
 
 
 def _client(tmp_path: Path) -> TestClient:
@@ -1769,3 +1787,1033 @@ def test_push_with_old_key_is_treated_as_gone(monkeypatch) -> None:
     monkeypatch.setattr(pywebpush, "webpush", fake_webpush)
     sub = {"endpoint": "https://example.invalid/push/1", "keys": {"p256dh": "a", "auth": "b"}}
     assert push.send_web_push(sub, {"title": "t"}) == "gone"
+
+
+def test_english_does_not_drift_to_chinese_and_stt_hint(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    # Minority CJK in an otherwise English sentence must stay English; true Chinese still detects as zh
+    assert app.assistant.detect_text_language("Can you remind me to go 大巴窑 clinic tomorrow?", fallback="en") == "en"
+    assert app.assistant.detect_text_language("我能领什么福利？", fallback="en") == "zh"
+    assert app.assistant.detect_text_language("看牙医", fallback="en") == "zh"
+
+    # Gemini accidentally returning Chinese for an English query is rejected in favor of clean English
+    class DriftingModels:
+        def generate_content(self, *, model: str, contents: object):
+            return SimpleNamespace(
+                text=json.dumps({
+                    "heading": "您可以享有的福利",
+                    "items": [{"lead": "CHAS", "text": "建国一代卡"}],
+                    "spoken_summary": "您可以享有建国一代卡。",
+                    "action": None,
+                }, ensure_ascii=False)
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=DriftingModels()))
+    client = _client(tmp_path)
+    res = client.post("/api/ask", json={"question": "What benefits can I get?", "language": "en"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["detected_language"] == "en"
+    assert body["source"] == "assistant"
+    assert "Here’s what you can get" in body["heading"]
+
+    parsed_en = app.assistant.parse_todo_text("Collect medicine tomorrow at 10am", language="en")
+    assert parsed_en["title"] == "Collect medicine"
+
+    # /api/transcribe-voice passes ui_language hint to guard English/Singlish & GanMa from turning into Chinese
+    seen_prompts: list[str] = []
+
+    class TranscribeModels:
+        def generate_content(self, *, model: str, contents: list[object]):
+            seen_prompts.append(str(contents[0]))
+            return SimpleNamespace(text="GanMa open scan")
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=TranscribeModels()))
+    tr = client.post(
+        "/api/transcribe-voice",
+        files={"audio": ("ask.webm", b"audio bytes", "audio/webm")},
+        data={"language": "auto", "ui_language": "en"},
+    )
+    assert tr.status_code == 200
+    assert tr.json() == {"text": "GanMa open scan"}
+    assert "app is currently in English" in seen_prompts[0]
+    assert "Hindi" in seen_prompts[0]
+
+
+def test_malay_tamil_hindi_task_format_parity(tmp_path: Path, monkeypatch) -> None:
+    from datetime import datetime, timedelta
+    from types import SimpleNamespace
+    import json
+
+    import app.assistant
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    client = _client(tmp_path)
+    today = datetime.now().date()
+    expected_tomorrow = (today + timedelta(days=1)).strftime("%d %b %Y").lstrip("0")
+
+    # Malay conversational phrases without "saya ada..." + Malay month/time + frequency
+    ms_ask = client.post(
+        "/api/ask",
+        json={"question": "Esok pukul 3 petang pergi Poliklinik Toa Payoh untuk ambil ubat", "language": "ms"},
+    )
+    assert ms_ask.status_code == 200
+    assert ms_ask.json()["action"]["type"] == "add_todo"
+    assert ms_ask.json()["todo"]["due_date"] == f"{expected_tomorrow}, 3:00 PM"
+    assert ms_ask.json()["todo"]["where"] == "Poliklinik Toa Payoh"
+    assert "Ambil ubat" in ms_ask.json()["todo"]["title"]
+
+    ms_parse = client.post(
+        "/api/todos/parse",
+        json={"text": "Bayar bil elektrik setiap bulan di AXS", "language": "ms", "today": "2026-12-09"},
+    )
+    assert ms_parse.status_code == 200
+    assert ms_parse.json()["todo"] == {
+        "title": "Bayar bil elektrik",
+        "due_date": "",
+        "where": "AXS",
+        "frequency": "Monthly",
+        "tags": ["Bill"],
+    }
+
+    ms_date = client.post(
+        "/api/todos/parse",
+        json={"text": "Jumpa doktor gigi 15 Januari 2027 jam 9.30 pagi di Poliklinik Nanyang", "language": "ms", "today": "2026-12-09"},
+    )
+    assert ms_date.status_code == 200
+    assert ms_date.json()["todo"]["title"] == "Jumpa doktor gigi"
+    assert ms_date.json()["todo"]["due_date"] == "15 Jan 2027, 9:30 AM"
+    assert ms_date.json()["todo"]["where"] == "Poliklinik Nanyang"
+    assert ms_date.json()["todo"]["tags"] == ["Dental"]
+
+    # Tamil spoken phrasing, dotted clock time, and case-suffixed locations
+    ta_ask = client.post(
+        "/api/ask",
+        json={"question": "நாளை காலை 9.30 மணிக்கு மருத்துவமனைக்குச் செல்ல வேண்டும்", "language": "ta"},
+    )
+    assert ta_ask.status_code == 200
+    assert ta_ask.json()["action"]["type"] == "add_todo"
+    assert ta_ask.json()["todo"]["due_date"] == f"{expected_tomorrow}, 9:30 AM"
+    assert ta_ask.json()["todo"]["where"] == "மருத்துவமனை"
+
+    ta_parse = client.post(
+        "/api/todos/parse",
+        json={"text": "தினமும் காலை 8 மணிக்கு மாத்திரை சாப்பிட வேண்டும்", "language": "ta", "today": "2026-12-09"},
+    )
+    assert ta_parse.status_code == 200
+    assert ta_parse.json()["todo"]["due_date"] == "9 Dec 2026, 8:00 AM"
+    assert ta_parse.json()["todo"]["frequency"] == "Daily"
+    assert ta_parse.json()["todo"]["tags"] == ["Health"]
+
+    # Hindi conversational voice input produces the exact same structured task format
+    hi_ask = client.post(
+        "/api/ask",
+        json={"question": "कल शाम 3 बजे पॉलीक्लिनिक में दांतों का चेकअप है", "language": "en"},
+    )
+    assert hi_ask.status_code == 200
+    hi_body = hi_ask.json()
+    assert hi_body["detected_language"] == "hi"
+    assert hi_body["action"]["type"] == "add_todo"
+    assert hi_body["todo"]["due_date"] == f"{expected_tomorrow}, 3:00 PM"
+    assert hi_body["todo"]["where"] == "पॉलीक्लिनिक"
+    assert hi_body["todo"]["tags"] == ["Dental"]
+
+    hi_parse = client.post(
+        "/api/todos/parse",
+        json={"text": "हर दिन सुबह 8 बजे दवाई लेनी है", "language": "en", "today": "2026-12-09"},
+    )
+    assert hi_parse.status_code == 200
+    assert hi_parse.json()["todo"]["due_date"] == "9 Dec 2026, 8:00 AM"
+    assert hi_parse.json()["todo"]["frequency"] == "Daily"
+
+    # parse_todo_text uses Gemini even for short Chinese/Malay inputs (<= 3 space-separated tokens)
+    called_inputs: list[str] = []
+
+    class TodoModels:
+        def generate_content(self, *, model: str, contents: str):
+            called_inputs.append(contents)
+            return SimpleNamespace(
+                text=json.dumps({
+                    "title": "公园散步",
+                    "due_date": "10 Dec 2026",
+                    "where": "公园",
+                    "frequency": "One-time",
+                    "tags": [],
+                }, ensure_ascii=False)
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=TodoModels()))
+    zh_short = app.assistant.parse_todo_text("明天去公园散步", language="zh")
+    assert len(called_inputs) == 1
+    assert zh_short["title"] == "公园散步"
+
+
+def test_letter_tts_clarity_and_mic_js_fixes(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    js_text = client.get("/static/js/app.js").text
+    assert "buildLetterSpeechText" in js_text
+    assert "splitSpeechSegments" in js_text
+    assert "pickSpeechVoice" in js_text
+    assert "letter_speech_main" in js_text
+    assert 'formData.append("ui_language", appState.data.language || "en")' in js_text
+    assert "speakText(data.spoken_summary, null, data.detected_language" in js_text
+    assert "activeRecognition.continuous = Boolean(globalMode && holdToTalk)" in js_text
+    assert "voiceRecordProgressWrap" in js_text
+    assert "historyPayload" in js_text
+    assert "home-quick-actions" in js_text
+
+
+def test_milestone_2_multi_turn_general_info_and_normalization(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    client = _client(tmp_path)
+
+    # 1. /api/extract-todo alias works alongside /api/todos/parse
+    ex_res = client.post(
+        "/api/extract-todo",
+        json={"text": "Remind me to see the eye doctor tomorrow at 2pm", "language": "en", "today": "2026-12-09"},
+    )
+    assert ex_res.status_code == 200
+    assert ex_res.json()["todo"]["due_date"] == "10 Dec 2026, 2:00 PM"
+
+    # 2. normalize_lang inside analyze_letter & answer_question handles uppercase/unknown language safely
+    seen_letter_prompts: list[str] = []
+
+    class LetterModels:
+        def generate_content(self, *, model: str, contents: list[object]):
+            seen_letter_prompts.append(str(contents[0]))
+            return SimpleNamespace(
+                text=json.dumps({
+                    "sender": "Toa Payoh Polyclinic",
+                    "dated": "18 Dec 2026",
+                    "letter_type": "Appointment notice",
+                    "in_short": "Check-up on 15 Jan 2027.",
+                    "steps": ["Fast after 10pm."],
+                    "important": "Arrive 15 mins early.",
+                    "scam_check": {"status": "safe", "label": "Verified", "note": "Official."},
+                    "key_info": [{"label": "When", "value": "15 Jan 2027"}],
+                    "suggested_todo": {"title": "Check-up", "due_date": "15 Jan 2027", "where": "Toa Payoh Polyclinic", "frequency": "One-time", "tags": ["Health"]},
+                })
+            )
+
+    import io
+    from PIL import Image
+
+    img_buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (255, 255, 255)).save(img_buf, format="PNG")
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=LetterModels()))
+    app.assistant.analyze_letter(file_bytes=img_buf.getvalue(), filename="letter.png", content_type="image/png", language="ZH")
+    assert len(seen_letter_prompts) == 1
+    assert "Simplified Chinese" in seen_letter_prompts[0]
+
+    # 3. General everyday senior info queries stay Q&A without hijacking into todo or cluttering with benefits
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    for q, expected_kw in (
+        ("Where is the nearest polyclinic from my house?", "polyclinic"),
+        ("Where to find the TikTok app on my phone?", "tiktok"),
+        ("Grocery shopping list for pandan cake?", "pandan"),
+    ):
+        res = client.post("/api/ask", json={"question": q, "language": "en"})
+        assert res.status_code == 200
+        body = res.json()
+        assert body.get("action") is None
+        assert body.get("needs_repeat") is not True
+        assert body.get("ranked_benefits") == []
+        joined = (body["heading"] + " " + " ".join(i["text"] for i in body["items"])).lower()
+        assert expected_kw in joined
+
+    # 4. Multi-turn conversational history resolves follow-up offline and forwards turns to Gemini
+    followup_offline = client.post(
+        "/api/ask",
+        json={
+            "question": "What about dental?",
+            "language": "en",
+            "history": [{"question": "What benefits can I get?", "heading": "Here’s what you can get", "summary": "CHAS and CPF LIFE."}],
+        },
+    )
+    assert followup_offline.status_code == 200
+    assert "dental" in followup_offline.json()["heading"].lower()
+
+    captured_prompts: list[str] = []
+
+    class HistoryModels:
+        def generate_content(self, *, model: str, contents: str):
+            captured_prompts.append(contents)
+            return SimpleNamespace(
+                text=json.dumps({
+                    "heading": "CHAS Dental Subsidy",
+                    "items": [{"lead": "Dental", "text": "You get up to $256.50 off dental procedures."}],
+                    "spoken_summary": "You get CHAS dental subsidies.",
+                    "action": None,
+                })
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=HistoryModels()))
+    followup_ai = client.post(
+        "/api/ask",
+        json={
+            "question": "What about dental?",
+            "language": "en",
+            "history": [{"question": "What benefits can I get?", "heading": "Your benefits", "summary": "CHAS Pioneer card."}],
+        },
+    )
+    assert followup_ai.status_code == 200
+    assert len(captured_prompts) == 1
+    assert "What benefits can I get?" in captured_prompts[0]
+
+
+def test_natural_appointment_add_todo_fallback_force_language_and_progress_css(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    client = _client(tmp_path)
+
+    # 1. Natural appointment announcement falls back to add_todo even when Gemini returns action=None
+    class NullActionModels:
+        def generate_content(self, *, model: str, contents: str):
+            return SimpleNamespace(
+                text=json.dumps({
+                    "heading": "Dental Appointment Noted",
+                    "items": [{"lead": "Appointment", "text": "Dental appointment on 26 Dec 2026 at Nanyang Polyclinic."}],
+                    "spoken_summary": "Noted your dental appointment.",
+                    "action": None,
+                })
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=NullActionModels()))
+    appt_res = client.post(
+        "/api/ask",
+        json={
+            "question": "i have a dental appointment on 26 december 2026 at nanyang polyclinc",
+            "language": "en",
+        },
+    )
+    assert appt_res.status_code == 200
+    appt_data = appt_res.json()
+    assert appt_data["action"]["type"] == "add_todo"
+    assert appt_data["todo"]["due_date"] == "26 Dec 2026"
+    assert "nanyang" in appt_data["todo"]["where"].lower()
+    assert "dental" in appt_data["todo"]["title"].lower()
+
+    # 2. force_language=True obeys UI language switch even when previous spoken question is in another language
+    class TranslatedReplyModels:
+        def generate_content(self, *, model: str, contents: str):
+            assert "English" in contents
+            assert "switched the app language" in contents.lower()
+            return SimpleNamespace(
+                text=json.dumps({
+                    "heading": "Your Eligible Benefits",
+                    "items": [{"lead": "CHAS Pioneer", "text": "Subsidies at CHAS GP and dental clinics."}],
+                    "spoken_summary": "You can use CHAS Pioneer subsidies at clinics.",
+                    "action": None,
+                })
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=TranslatedReplyModels()))
+    forced_ai = client.post(
+        "/api/ask",
+        json={"question": "我能领什么福利？", "language": "en", "force_language": True, "defer_actions": True},
+    )
+    assert forced_ai.status_code == 200
+    forced_ai_data = forced_ai.json()
+    assert forced_ai_data["detected_language"] == "en"
+    assert "Benefits" in forced_ai_data["heading"]
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    forced_offline = client.post(
+        "/api/ask",
+        json={"question": "Where is the nearest polyclinic from my house?", "language": "zh", "force_language": True, "defer_actions": True},
+    )
+    assert forced_offline.status_code == 200
+    forced_offline_data = forced_offline.json()
+    assert forced_offline_data["detected_language"] == "zh"
+    assert any("\u4e00" <= ch <= "\u9fff" for ch in forced_offline_data["heading"])
+
+    # 3. CSS hides #voiceRecordProgressWrap when .hidden is set, and JS passes forceLanguage/deferActions on switch
+    css_text = (Path(__file__).resolve().parent.parent / "static" / "css" / "styles.css").read_text(encoding="utf-8")
+    assert ".voice-progress-wrap.hidden" in css_text
+    js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "forceLanguage: true" in js_text
+    assert "deferActions: true" in js_text
+
+
+def test_cantonese_hokkien_teochew_benefit_queries_never_hit_repeat(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+
+    import app.assistant
+
+    client = _client(tmp_path)
+
+    # 1. Offline dialect benefit phrases answer directly with benefits instead of "repeat" or bare navigation
+    for phrase in ("我有咩福利", "我有乜嘢著數", "我有啥好康", "可以攞咩錢", "wa u sim mi hok li"):
+        res = client.post("/api/ask", json={"question": phrase, "language": "en"})
+        assert res.status_code == 200
+        body = res.json()
+        assert body.get("needs_repeat") is not True
+        assert body.get("action") is None
+        assert len(body.get("ranked_benefits") or []) >= 1
+
+    # 2. Even if Gemini mistakenly marks a dialect question as needs_repeat=True, fallback rescues with benefits
+    class FalseRepeatModels:
+        def generate_content(self, *, model: str, contents: str):
+            return SimpleNamespace(
+                text=json.dumps({
+                    "heading": "不好意思，可以再说一次吗？",
+                    "items": [{"lead": "没听清", "text": "请再说一次。"}],
+                    "spoken_summary": "不好意思，请再说一次。",
+                    "needs_repeat": True,
+                    "action": None,
+                }, ensure_ascii=False)
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FalseRepeatModels()))
+    rescued = client.post("/api/ask", json={"question": "我有咩著數可以攞", "language": "en"})
+    assert rescued.status_code == 200
+    rescued_data = rescued.json()
+    assert rescued_data.get("needs_repeat") is not True
+    assert len(rescued_data.get("ranked_benefits") or []) >= 1
+    assert rescued_data["question"] == "我有咩著數可以攞"
+
+
+def test_scan_letter_photo_gemini_parsing_and_retry_message(tmp_path: Path, monkeypatch) -> None:
+    import io
+    import json
+    from types import SimpleNamespace
+    from PIL import Image
+
+    import app.assistant
+
+    client = _client(tmp_path)
+    buf = io.BytesIO()
+    Image.new("RGB", (200, 140), (240, 240, 240)).save(buf, format="JPEG")
+    img_bytes = buf.getvalue()
+
+    # 1. Gemini returning candidates-only parts + prose wrapper + "summary" alias still succeeds cleanly
+    class ProseWrappedVisionModels:
+        def generate_content(self, *, model: str, contents: list[object]):
+            payload = {
+                "sender": "National University Polyclinic",
+                "dated": "12 Dec 2026",
+                "letter_type": "Appointment notice",
+                "summary": "Your follow-up eye screening is scheduled at 9:30 AM.",
+                "steps": "Bring your NRIC and CHAS card 15 minutes earlier.",
+                "scam_check": {"status": "safe", "label": "Verified Clinic Notice", "note": "Matches polyclinic appointment format."},
+            }
+            return SimpleNamespace(
+                text="",
+                candidates=[SimpleNamespace(content=SimpleNamespace(parts=[SimpleNamespace(text=f"Here is your breakdown:\n```json\n{json.dumps(payload)}\n```")]))],
+            )
+
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=ProseWrappedVisionModels()))
+    ok_res = client.post(
+        "/api/scan-letter",
+        files={"file": ("photo_6102545609156924421_y.jpg", img_bytes, "image/jpeg")},
+        data={"language": "en"},
+    )
+    assert ok_res.status_code == 200
+    ok_data = ok_res.json()
+    assert ok_data["sender"] == "National University Polyclinic"
+    assert "eye screening" in ok_data["in_short"].lower()
+    assert ok_data["steps"] == ["Bring your NRIC and CHAS card 15 minutes earlier."]
+    assert ok_data["preview_data_url"].startswith("data:image/jpeg;base64,")
+
+    # 2. When Gemini client is configured yet vision fails, fallback does NOT falsely ask to add GEMINI_API_KEY
+    class FailingVisionModels:
+        def generate_content(self, *, model: str, contents: list[object]):
+            raise RuntimeError("Transient vision API failure")
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FailingVisionModels()))
+    fail_res = client.post(
+        "/api/scan-letter",
+        files={"file": ("photo_6102545609156924421_y.jpg", img_bytes, "image/jpeg")},
+        data={"language": "en"},
+    )
+    assert fail_res.status_code == 200
+    fail_data = fail_res.json()
+    assert "GEMINI_API_KEY" not in fail_data["in_short"]
+    assert "could not read" in fail_data["in_short"].lower()
+    assert fail_data["preview_data_url"].startswith("data:image/jpeg;base64,")
+
+
+def test_tamil_and_malay_spoken_tasks_extract_cleanly_and_auto_translate(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+
+    # 1. Exact long Tamil spoken appointment with Tamil number/month words & ASR clinic spelling
+    ta_speech = (
+        "எனது ஒழுங்கால் அறுவை சிகிச்சை தொடர்பாக 2000 இருபத்தாறாம் ஆண்டு "
+        "டிசம்பர் இருபத்தாறாம் தேதியன்று டொமாசெக் போலி கிளினிக் நான் மருத்துவரைச் சந்திக்க"
+    )
+    ta_parse = client.post("/api/todos/parse", json={"text": ta_speech, "language": "ta"})
+    assert ta_parse.status_code == 200
+    ta_todo = ta_parse.json()["todo"]
+    assert ta_todo["title"] == "அறுவை சிகிச்சை ஆலோசனை"
+    assert ta_todo["due_date"] == "26 Dec 2026"
+    assert ta_todo["where"] == "டொமாசெக் பாலிகிளினிக்"
+    assert ta_todo["frequency"] == "One-time"
+
+    ta_ask = client.post("/api/ask", json={"question": ta_speech, "language": "en"})
+    assert ta_ask.status_code == 200
+    assert ta_ask.json()["action"]["type"] == "add_todo"
+    added_ta = next(t for t in ta_ask.json()["todos"] if t["due_date"] == "26 Dec 2026")
+    assert added_ta["title"] == "Surgery consultation"
+    assert added_ta["where"] == "Temasek Polyclinic"
+
+    # Switching language auto-translates the added Tamil task cleanly across zh, ms, ta, en
+    zh_todos = client.post("/api/language", json={"language": "zh"}).json()["todos"]
+    zh_item = next(t for t in zh_todos if t["id"] == added_ta["id"])
+    assert zh_item["title"] == "手术咨询"
+    assert zh_item["where"] == "淡马锡综合诊疗所"
+
+    ms_todos = client.post("/api/language", json={"language": "ms"}).json()["todos"]
+    ms_item = next(t for t in ms_todos if t["id"] == added_ta["id"])
+    assert ms_item["title"] == "Konsultasi pembedahan"
+    assert ms_item["where"] == "Poliklinik Temasek"
+
+    # 2. Long conversational Malay spoken appointment extracts crisp fields & translates to en/zh/ta
+    ms_speech = (
+        "Saya ada temujanji doktor untuk pembedahan pada dua puluh enam Disember "
+        "dua ribu dua puluh enam di Poliklinik Temasek"
+    )
+    ms_parse = client.post("/api/todos/parse", json={"text": ms_speech, "language": "ms"})
+    assert ms_parse.status_code == 200
+    ms_todo = ms_parse.json()["todo"]
+    assert ms_todo["title"] == "Konsultasi pembedahan"
+    assert ms_todo["due_date"] == "26 Dec 2026"
+    assert ms_todo["where"] == "Poliklinik Temasek"
+
+    ms_ask = client.post("/api/ask", json={"question": ms_speech, "language": "ta"})
+    assert ms_ask.status_code == 200
+    assert ms_ask.json()["action"]["type"] == "add_todo"
+    ta_todos = client.post("/api/language", json={"language": "ta"}).json()["todos"]
+    added_ms = next(t for t in ta_todos if t["id"] == ms_ask.json()["todo"]["id"])
+    assert added_ms["title"] == "அறுவை சிகிச்சை ஆலோசனை"
+    assert added_ms["where"] == "டொமாசெக் பாலிகிளினிக்"
+
+
+def test_offline_photo_ocr_scan_history_and_clean_todo_deletion(tmp_path: Path, monkeypatch) -> None:
+    import io
+    from PIL import Image
+
+    import app.assistant
+
+    client = _client(tmp_path)
+
+    # 1. Offline image scan reads extracted OCR text (when OCR returns text) and tracks scan history
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    monkeypatch.setattr(
+        app.assistant,
+        "_ocr_image_bytes",
+        lambda _b: "Toa Payoh Polyclinic\nAppointment Notice\nDate: 28 Dec 2026\nFast for 8 hours before blood test.",
+    )
+    buf = io.BytesIO()
+    Image.new("RGB", (240, 160), (245, 245, 245)).save(buf, format="JPEG")
+    scan_res = client.post(
+        "/api/scan-letter",
+        files={"file": ("photo_6095848943393642776_y.jpg", buf.getvalue(), "image/jpeg")},
+        data={"language": "en"},
+    )
+    assert scan_res.status_code == 200
+    scan_body = scan_res.json()
+    assert scan_body["sender"] == "Toa Payoh Polyclinic"
+    assert scan_body["dated"] == "28 Dec 2026"
+    assert ".jpg" not in scan_body["suggested_todo"]["title"].lower()
+    assert "photo_6095848943393642776_y" not in scan_body["suggested_todo"]["title"].lower()
+    assert "GEMINI_API_KEY" not in scan_body["in_short"]
+    assert scan_body["scan_history_id"].startswith("scan-")
+    assert len(scan_body["scanned_history"]) == 1
+
+    # Persisted in /api/state and removable via DELETE /api/scan-history/{id}
+    state_history = client.get("/api/state").json()["scanned_history"]
+    assert len(state_history) == 1
+    assert state_history[0]["id"] == scan_body["scan_history_id"]
+
+    del_scan = client.delete(f"/api/scan-history/{scan_body['scan_history_id']}")
+    assert del_scan.status_code == 200
+    assert del_scan.json()["scanned_history"] == []
+
+    # 2. Blank fallback also avoids filename todo titles and allows task deletion
+    monkeypatch.setattr(app.assistant, "_ocr_image_bytes", lambda _b: "")
+    blank_res = client.post(
+        "/api/scan-letter",
+        files={"file": ("photo_6095848943393642776_y.jpg", buf.getvalue(), "image/jpeg")},
+        data={"language": "en"},
+    )
+    assert blank_res.status_code == 200
+    blank_data = blank_res.json()
+    assert "GEMINI_API_KEY" not in blank_data["in_short"]
+    assert ".jpg" not in blank_data["suggested_todo"]["title"].lower()
+
+    added_todo = client.post(
+        "/api/todos",
+        json={
+            "title": blank_data["suggested_todo"]["title"],
+            "due_date": blank_data["suggested_todo"]["due_date"],
+            "where": blank_data["suggested_todo"]["where"],
+        },
+    )
+    assert added_todo.status_code == 201
+    todo_id = added_todo.json()["todo"]["id"]
+    deleted_todo = client.delete(f"/api/todos/{todo_id}")
+    assert deleted_todo.status_code == 200
+    assert all(t["id"] != todo_id for t in deleted_todo.json()["todos"])
+
+    # 3. Scan UI replaces sample strip with scanned history and Todo cards wrap unbroken text cleanly
+    js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "scan-history-section" in js_text
+    assert 'data-sample-letter' not in js_text
+    assert "todo-title-wrap" in js_text
+    css_text = (Path(__file__).resolve().parent.parent / "static" / "css" / "styles.css").read_text(encoding="utf-8")
+    assert "overflow-wrap: anywhere" in css_text
+
+
+def test_ordinal_of_month_appointment_formats_and_letter_auto_translation(tmp_path: Path, monkeypatch) -> None:
+    import io
+    from PIL import Image
+    import app.assistant
+
+    client = _client(tmp_path)
+
+    # 1. "Appointment for knee surgery at Nanyang Polyclinic on the 27th of january" & multilingual equivalents
+    en_ask = client.post(
+        "/api/ask",
+        json={"question": "Appointment for knee surgery at Nanyang Polyclinic on the 27th of january", "language": "en"},
+    )
+    assert en_ask.status_code == 200
+    en_data = en_ask.json()
+    assert en_data["action"]["type"] == "add_todo"
+    assert en_data["todo"]["title"] == "Knee surgery"
+    assert en_data["todo"]["where"] == "Nanyang Polyclinic"
+    assert en_data["todo"]["due_date"] == "27 Jan 2027"
+    assert "Health" in en_data["todo"]["tags"]
+
+    for q, lang, expected_where in (
+        ("预约1月27日在南洋综合诊疗所做膝盖手术", "zh", "南洋综合诊疗所"),
+        ("Temujanji pembedahan lutut di Poliklinik Nanyang pada 27 Januari", "ms", "Poliklinik Nanyang"),
+        ("ஜனவரி 27 அன்று நன்யாங் பாலிகிளினிக்கில் முழங்கால் அறுவை சிகிச்சை சந்திப்பு", "ta", "நன்யாங் பாலிகிளினிக்"),
+    ):
+        resp = client.post("/api/ask", json={"question": q, "language": lang})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["action"]["type"] == "add_todo"
+        assert body["todo"]["due_date"] == "27 Jan 2027"
+        assert expected_where in body["todo"]["where"]
+        assert "27" not in body["todo"]["title"]
+
+    # 2. Scanned letter OCR + /api/translate-letter translates summary, sender, key_info, important & suggested_todo across zh/ms/ta
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    monkeypatch.setattr(
+        app.assistant,
+        "_ocr_image_bytes",
+        lambda _b: "Nanyang Polyclinic\nAppointment Notice\nDate: 28 Dec 2026\nFast for 8 hours before blood test.",
+    )
+    buf = io.BytesIO()
+    Image.new("RGB", (240, 160), (245, 245, 245)).save(buf, format="JPEG")
+    zh_scan = client.post(
+        "/api/scan-letter",
+        files={"file": ("letter.jpg", buf.getvalue(), "image/jpeg")},
+        data={"language": "zh"},
+    ).json()
+    assert zh_scan["sender"] == "南洋综合诊疗所"
+    assert any("\u4e00" <= ch <= "\u9fff" for ch in zh_scan["in_short"])
+    assert "重要日期" in zh_scan["important"]
+    assert zh_scan["suggested_todo"]["where"] == "南洋综合诊疗所"
+    assert zh_scan["suggested_todo"]["tags"] == ["健康"]
+
+    ms_tr = client.post("/api/translate-letter", json={"letter": zh_scan, "language": "ms"}).json()
+    assert ms_tr["sender"] == "Poliklinik Nanyang"
+    assert ms_tr["letter_type"] == "Notis janji temu"
+    assert "Tarikh penting:" in ms_tr["important"]
+    assert ms_tr["suggested_todo"]["where"] == "Poliklinik Nanyang"
+
+    ta_tr = client.post("/api/translate-letter", json={"letter": ms_tr, "language": "ta"}).json()
+    assert ta_tr["sender"] == "நன்யாங் பாலிகிளினிக்"
+    assert "முக்கிய தேதி:" in ta_tr["important"]
+    assert ta_tr["suggested_todo"]["where"] == "நன்யாங் பாலிகிளினிக்"
+
+    js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "smartParse: true" in js_text
+
+
+def test_hotlines_talk_to_person_autotranslates_across_all_languages(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+
+    zh_h = client.post("/api/language", json={"language": "zh"}).json()["hotlines"]
+    assert zh_h["emergency"][0]["name"] == "救护车 / 消防"
+    assert "am" not in zh_h["care_for_seniors"]["hours"].lower()
+    assert "pm" not in zh_h["care_for_seniors"]["hours"].lower()
+
+    ms_h = client.post("/api/language", json={"language": "ms"}).json()["hotlines"]
+    assert ms_h["emergency"][0]["name"] == "Ambulans / Bomba"
+    assert ms_h["non_emergency"]["name"] == "Ambulans bukan kecemasan"
+    assert "Bahasa Inggeris" in ms_h["care_for_seniors"]["description"]
+
+    ta_h = client.post("/api/language", json={"language": "ta"}).json()["hotlines"]
+    assert ta_h["emergency"][0]["name"] == "ஆம்புலன்ஸ் / தீயணைப்பு"
+    assert "ஆங்கிலம்" in ta_h["care_for_seniors"]["description"]
+    assert "am" not in ta_h["care_for_seniors"]["hours"].lower()
+    assert "pm" not in ta_h["care_for_seniors"]["hours"].lower()
+
+    en_h = client.post("/api/language", json={"language": "en"}).json()["hotlines"]
+    assert en_h["emergency"][0]["name"] == "Ambulance / Fire"
+
+    js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "trData(h.care_for_seniors.description)" in js_text
+    assert "trData(h.non_emergency.description)" in js_text
+    assert "trData(entry.hours)" in js_text
+
+
+def test_letter_full_autotranslate_cache_history_and_fixed_header(tmp_path: Path, monkeypatch) -> None:
+    import io
+    import json
+    from types import SimpleNamespace
+    from PIL import Image
+    import app.assistant
+
+    client = _client(tmp_path)
+    app.assistant._LETTER_TRANSLATION_CACHE.clear()
+
+    # 1. Offline OCR letter scan + /api/language scanned_history localization across zh/ms/ta
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+    monkeypatch.setattr(
+        app.assistant,
+        "_ocr_image_bytes",
+        lambda _b: "Toa Payoh Polyclinic\nAppointment Notice\nDate: 28 Dec 2026\nFast for 8 hours before blood test.",
+    )
+    buf = io.BytesIO()
+    Image.new("RGB", (240, 160), (245, 245, 245)).save(buf, format="JPEG")
+    zh_scan = client.post(
+        "/api/scan-letter",
+        files={"file": ("tpy_letter.jpg", buf.getvalue(), "image/jpeg")},
+        data={"language": "zh"},
+    ).json()
+    assert zh_scan["sender"] == "大巴窑综合诊疗所"
+    assert "大巴窑综合诊疗所" in zh_scan["in_short"]
+    assert "抽血检验" in zh_scan["in_short"]
+    assert "仔细阅读" in zh_scan["steps"][0]
+    assert [k["label"] for k in zh_scan["key_info"][:2]] == ["来自", "日期"]
+
+    ms_lang = client.post("/api/language", json={"language": "ms"}).json()
+    assert ms_lang["scanned_history"][0]["sender"] == "Poliklinik Toa Payoh"
+    assert [k["label"] for k in ms_lang["scanned_history"][0]["key_info"][:2]] == ["Daripada", "Tarikh"]
+
+    ta_lang = client.post("/api/language", json={"language": "ta"}).json()
+    assert ta_lang["scanned_history"][0]["sender"] == "தோ பாயோ பாலிகிளினிக்"
+    assert [k["label"] for k in ta_lang["scanned_history"][0]["key_info"][:2]] == ["அனுப்புநர்", "தேதி"]
+
+    # 2. Offline /api/translate-letter translates arbitrary letter without preview_text across all fields
+    arbitrary_letter = {
+        "sender": "Toa Payoh Polyclinic",
+        "dated": "18 Dec 2026",
+        "letter_type": "Appointment notice",
+        "in_short": "Blood test check-up at Toa Payoh Polyclinic on 28 Dec 2026.",
+        "steps": [
+            "Read the summary carefully and check the date or amount listed.",
+            "Bring your NRIC and this letter if you need to visit a counter.",
+        ],
+        "important": "Arrive 15 mins early.",
+        "scam_check": {"status": "safe", "label": "Looks Like Clinic Notice", "note": "Verify clinic phone number on HealthHub before calling."},
+        "key_info": [
+            {"label": "From", "value": "Toa Payoh Polyclinic"},
+            {"label": "Image", "value": "320 × 200 px · PNG"},
+        ],
+        "suggested_todo": {
+            "title": "Blood test",
+            "due_date": "28 Dec 2026",
+            "where": "Toa Payoh Polyclinic",
+            "frequency": "One-time",
+            "tags": ["Health"],
+        },
+    }
+    zh_arb = client.post("/api/translate-letter", json={"letter": arbitrary_letter, "language": "zh"}).json()
+    assert "大巴窑综合诊疗所" in zh_arb["in_short"]
+    assert any("\u4e00" <= ch <= "\u9fff" for ch in zh_arb["steps"][0])
+    assert "15 分钟" in zh_arb["important"]
+    assert zh_arb["key_info"][0]["label"] == "来自"
+    assert zh_arb["key_info"][1]["value"] == "320 × 200 px · PNG"
+
+    # 3. Cached Gemini translation makes repeat + reverse toggles instant without extra API calls
+    calls = 0
+
+    class MockModels:
+        def generate_content(self, *, model: str, contents: str):
+            nonlocal calls
+            calls += 1
+            return SimpleNamespace(
+                text=json.dumps(
+                    {
+                        "sender": "大巴窑综合诊疗所",
+                        "dated": "2026年12月18日",
+                        "letter_type": "预约通知",
+                        "in_short": "您于12月28日在大巴窑综合诊疗所有抽血检验预约。",
+                        "steps": ["检查前请空腹8小时。", "请携带身份证前往柜台登记。"],
+                        "important": "请提前15分钟到诊所。",
+                        "scam_check": {"status": "safe", "label": "看似诊所/医院通知", "note": "请核对官方电话。"},
+                        "key_info": [{"label": "来自", "value": "大巴窑综合诊疗所"}, {"label": "日期", "value": "2026年12月18日"}],
+                        "suggested_todo": {"title": "抽血检验", "due_date": "2026年12月28日", "where": "大巴窑综合诊疗所", "frequency": "一次性", "tags": ["健康"]},
+                    },
+                    ensure_ascii=False,
+                )
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=MockModels()))
+    first_tr = client.post("/api/translate-letter", json={"letter": arbitrary_letter, "language": "zh"}).json()
+    assert calls == 1
+    assert first_tr["in_short"].startswith("您于12月28日")
+
+    second_tr = client.post("/api/translate-letter", json={"letter": arbitrary_letter, "language": "zh"}).json()
+    assert calls == 1
+    assert second_tr["in_short"] == first_tr["in_short"]
+
+    back_en = client.post("/api/translate-letter", json={"letter": first_tr, "language": "en"}).json()
+    assert calls == 1
+    assert back_en["in_short"] == arbitrary_letter["in_short"]
+
+    # 4. Fixed single-row sub-header CSS and parallel frontend language switch
+    css_text = (Path(__file__).resolve().parent.parent / "static" / "css" / "styles.css").read_text(encoding="utf-8")
+    assert ".sub-header" in css_text
+    assert "flex-wrap: nowrap" in css_text
+    assert "position: sticky" in css_text
+    js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "Promise.all([langPromise, letterPromise, askPromise])" in js_text
+    assert "trData(letter.in_short)" in js_text
+    assert "trData(k.label)" in js_text
+    assert "translating_letter" in js_text
+    assert "letterLangCache" in js_text
+
+
+def test_utility_bill_letter_no_mixed_languages(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+    import app.assistant
+
+    client = _client(tmp_path)
+    app.assistant._LETTER_TRANSLATION_CACHE.clear()
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: None)
+
+    bill_letter = {
+        "sender": "EcoCurrent Power",
+        "dated": "OCT 12, 2026 - NOV 11, 2026",
+        "letter_type": "Electricity Bill",
+        "in_short": "Hello uncle/aunty, this is your electricity bill for last month. Your total electricity bill to pay is $72.48.",
+        "steps": [
+            "Read the summary carefully and check the date or amount listed.",
+        ],
+        "important": "Amount Due: $72.48",
+        "scam_check": {"status": "safe", "label": "Verify Billing Party", "note": "Pay only via official AXS, clinic counter, or verified PayNow UEN."},
+        "key_info": [
+            {"label": "Account Number", "value": "7492-8831-094"},
+            {"label": "Total Amount Due", "value": "$72.48"},
+            {"label": "Due Date", "value": "02-12, 2026"},
+        ],
+    }
+
+    # 1. Offline localization translates utility bill fields cleanly with no "Total 应付金额" or untranslated labels
+    zh_bill = client.post("/api/translate-letter", json={"letter": bill_letter, "language": "zh"}).json()
+    assert zh_bill["letter_type"] == "电费账单"
+    assert zh_bill["dated"] == "2026年10月12日 - 2026年11月11日"
+    assert [k["label"] for k in zh_bill["key_info"]] == ["账户号码", "应付总额", "截止付款日期"]
+    assert "Total 应付" not in str(zh_bill["key_info"])
+    assert "Hello uncle/aunty" not in zh_bill["in_short"]
+    assert "电费总额" in zh_bill["in_short"]
+    assert "$72.48" in zh_bill["in_short"]
+
+    ms_bill = client.post("/api/translate-letter", json={"letter": bill_letter, "language": "ms"}).json()
+    assert ms_bill["letter_type"] == "Bil Elektrik"
+    assert [k["label"] for k in ms_bill["key_info"]] == ["Nombor Akaun", "Jumlah Perlu Dibayar", "Tarikh Akhir Bayaran"]
+    assert "Hello uncle/aunty" not in ms_bill["in_short"]
+
+    ta_bill = client.post("/api/translate-letter", json={"letter": bill_letter, "language": "ta"}).json()
+    assert ta_bill["letter_type"] == "மின்சார கட்டண பில்"
+    assert [k["label"] for k in ta_bill["key_info"]] == ["கணக்கு எண்", "செலுத்த வேண்டிய மொத்தத் தொகை", "கடைசி தேதி"]
+
+    # 2. Mixed Gemini output (English in_short + English key_info alongside one Chinese step) is rejected cleanly
+    class MixedModels:
+        def generate_content(self, *, model: str, contents: str):
+            return SimpleNamespace(
+                text=json.dumps(
+                    {
+                        **bill_letter,
+                        "steps": ["请尽快缴付电费。"],
+                    },
+                    ensure_ascii=False,
+                )
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=MixedModels()))
+    fallback_zh = client.post("/api/translate-letter", json={"letter": bill_letter, "language": "zh"}).json()
+    assert "Hello uncle/aunty" not in fallback_zh["in_short"]
+    assert fallback_zh["letter_type"] == "电费账单"
+    assert [k["label"] for k in fallback_zh["key_info"]] == ["账户号码", "应付总额", "截止付款日期"]
+
+    # 3. Transient 503 UNAVAILABLE on primary model fails over to fallback model cleanly
+    seen_models: list[str] = []
+
+    class FailoverModels:
+        def generate_content(self, *, model: str, contents: str):
+            seen_models.append(model)
+            if model == "gemini-3.5-flash-lite":
+                raise RuntimeError("503 UNAVAILABLE. This model is currently experiencing high demand.")
+            return SimpleNamespace(
+                text=json.dumps(
+                    {
+                        "sender": "EcoCurrent Power",
+                        "dated": "2026年10月12日 - 2026年11月11日",
+                        "letter_type": "电费账单",
+                        "in_short": "这是您上个月的电费账单，共需缴付 $72.48。",
+                        "steps": ["请于截止日期前通过 AXS 或 PayNow 缴付电费。"],
+                        "important": "应付总额：$72.48，截止日期 2026年12月2日。",
+                        "scam_check": {"status": "safe", "label": "核实收款机构", "note": "请仅通过官方渠道付款。"},
+                        "key_info": [
+                            {"label": "账户号码", "value": "7492-8831-094"},
+                            {"label": "应付总额", "value": "$72.48"},
+                            {"label": "截止付款日期", "value": "02-12, 2026"},
+                        ],
+                    },
+                    ensure_ascii=False,
+                )
+            )
+
+    app.assistant._LETTER_TRANSLATION_CACHE.clear()
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=FailoverModels()))
+    res_failover = client.post("/api/translate-letter", json={"letter": bill_letter, "language": "zh"}).json()
+    assert seen_models == ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    assert res_failover["in_short"] == "这是您上个月的电费账单，共需缴付 $72.48。"
+    assert res_failover["letter_type"] == "电费账单"
+
+
+def test_adaptive_translate_texts_endpoint_and_dom_sweep(tmp_path: Path, monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+    import app.assistant
+
+    client = _client(tmp_path)
+    app.assistant._ADAPTIVE_TEXT_CACHE.clear()
+
+    # 1. Batch adaptive translation translates arbitrary page snippets (cached forward + reverse)
+    calls = 0
+
+    class BatchModels:
+        def generate_content(self, *, model: str, contents: str):
+            nonlocal calls
+            calls += 1
+            return SimpleNamespace(
+                text=json.dumps(
+                    {
+                        "0": "电表读数：4,218 千瓦时",
+                        "1": "联系大楼管理处办事处",
+                    },
+                    ensure_ascii=False,
+                )
+            )
+
+    monkeypatch.setattr(app.assistant, "_get_gemini_client", lambda: SimpleNamespace(models=BatchModels()))
+    payload_texts = [
+        "Meter Reading: 4,218 kWh",
+        "Contact Building Management Office",
+        "$72.48",
+        "Account Number",
+    ]
+    r1 = client.post("/api/translate-texts", json={"texts": payload_texts, "language": "zh"}).json()
+    assert calls == 1
+    assert r1["translations"]["Meter Reading: 4,218 kWh"] == "电表读数：4,218 千瓦时"
+    assert r1["translations"]["Contact Building Management Office"] == "联系大楼管理处办事处"
+    assert r1["translations"]["Account Number"] == "账户号码"
+    assert r1["translations"]["$72.48"] == "$72.48"
+
+    # Repeat call uses server cache (no second Gemini request)
+    r2 = client.post("/api/translate-texts", json={"texts": payload_texts[:2], "language": "zh"}).json()
+    assert calls == 1
+    assert r2["translations"]["Meter Reading: 4,218 kWh"] == "电表读数：4,218 千瓦时"
+
+    # Reverse switch back to English is also cached instantly
+    r_en = client.post("/api/translate-texts", json={"texts": ["电表读数：4,218 千瓦时"], "language": "en"}).json()
+    assert calls == 1
+    assert r_en["translations"]["电表读数：4,218 千瓦时"] == "Meter Reading: 4,218 kWh"
+
+    # 2. Frontend invokes adaptive DOM auto-translation across rendered screens
+    js_text = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "/api/translate-texts" in js_text
+    assert "scheduleAdaptivePageTranslate(activeLang)" in js_text
+    assert "applyCachedAutoTranslationsToDom" in js_text
+
+    # 3. Non-venue Chinese terms never turn into pinyin ("Zheng bill") and Malay connectors like "sampai" clean up in English
+    import app.i18n
+    assert "Zheng" not in app.i18n.tr_venue_text("正式Bill", "en")
+    assert "Zheng" not in app.assistant._translate_letter_snippet_offline("正式账单", "en")
+    cleaned = app.assistant.localize_letter_record(
+        {
+            "sender": "EcoCurrent Power",
+            "dated": "12 October 2026 sampai 11 November 2026",
+            "letter_type": "电费账单",
+            "in_short": "Aunty/Uncle, pay $72.48 by 2 December 2026.",
+            "steps": ["Check bill."],
+            "important": "$72.48",
+        },
+        "en",
+    )
+    assert cleaned["dated"] == "12 October 2026 to 11 November 2026"
+    assert cleaned["letter_type"] == "Electricity Bill"
+    assert "Zheng" not in cleaned["letter_type"]
+
+    # 4. Partial-mixed letter repair patches leftover mixed fields cleanly via translate_texts_batch
+    repaired = app.assistant._repair_mixed_letter_fields(
+        {
+            "sender": "EcoCurrent Power",
+            "dated": "OCT 12, 2026 - NOV 11, 2026",
+            "letter_type": "电费账单",
+            "in_short": "您需在截止日前缴付 $72.48。",
+            "steps": ["请于截止日期前付款。"],
+            "important": "$72.48",
+            "key_info": [{"label": "Meter Reading: 4,218 kWh", "value": "$72.48"}],
+        },
+        "zh",
+    )
+    assert repaired["key_info"][0]["label"] == "电表读数：4,218 千瓦时"
+    html_res = client.get("/")
+    assert "/static/js/app.js?v=19" in html_res.text
+
+    # 5. Selected non-English UI language governs prompts, feedback, and newly added To-Do tasks
+    client.post("/api/language", json={"language": "zh"})
+    zh_ask = client.post("/api/ask", json={"question": "Where is the nearest polyclinic?", "language": "zh"}).json()
+    assert zh_ask["detected_language"] == "zh"
+    assert any("\u4e00" <= ch <= "\u9fff" for ch in zh_ask["spoken_summary"])
+
+    zh_unclear = client.post("/api/ask", json={"question": "purple toaster xyz", "language": "zh"}).json()
+    assert zh_unclear["detected_language"] == "zh"
+    assert zh_unclear["needs_repeat"] is True
+    assert any("\u4e00" <= ch <= "\u9fff" for ch in zh_unclear["heading"])
+
+    zh_parsed = app.assistant.parse_todo_text("Appointment for dental check-up at Nanyang Polyclinic tomorrow", language="zh")
+    assert any("\u4e00" <= ch <= "\u9fff" for ch in zh_parsed["title"])
+    assert "南洋" in zh_parsed["where"]
+
+    created_res = client.post(
+        "/api/todos",
+        json={"title": "Buy groceries", "due_date": "Tomorrow", "where": "Toa Payoh Polyclinic", "smart_parse": False},
+    ).json()
+    assert created_res["todo"]["title"] == "买菜"
+    assert created_res["todo"]["where"] == "大巴窑综合诊疗所"
+
+    # Modals & voice confirmation panes also trigger adaptive translation
+    assert "scheduleAdaptivePageTranslate(modalLang, content)" in js_text
+
+
+
+
+
+
+
+
+
+

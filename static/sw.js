@@ -1,10 +1,10 @@
 /* GanMa?! Service Worker — Offline Shell & To-Do Reminder Notifications */
 
-const CACHE_NAME = "ganma-pwa-v14";
+const CACHE_NAME = "ganma-pwa-v19";
 const APP_SHELL = [
   "/",
-  "/static/css/styles.css",
-  "/static/js/app.js",
+  "/static/css/styles.css?v=19",
+  "/static/js/app.js?v=19",
   "/static/assets/illustrations/peranakan-shophouse.png",
   "/static/assets/florals/peranakan-floral-border.png",
   "/static/assets/florals/peranakan-floral-left.png",

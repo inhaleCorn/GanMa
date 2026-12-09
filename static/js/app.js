@@ -255,9 +255,14 @@ const I18N = {
     upload_photo_file: "Upload Photo File",
     camera_ready: "Point at the letter and tap Snap Photo.",
     choose_photos: "Choose from my photos",
-    try_sample_label: "Or try a sample letter right now:",
+    try_sample_label: "Recent scanned letters",
+    scan_history_empty: "No scanned letters yet. Take a photo or choose a file above to save and view your scan records here.",
+    scan_history_delete: "Delete scan record",
+    scan_history_deleted: "Removed scan record",
+    review_scanned_letter: "Review scanned letter",
     reading_letter: "Reading letter...",
     reading_your_letter: "Reading your letter...",
+    translating_letter: "Translating letter into English...",
     scan_sample_err: "Could not scan sample letter.",
     scan_upload_err: "Could not read letter.",
     upload_failed: "Upload failed.",
@@ -288,6 +293,14 @@ const I18N = {
     call_confirm_prefix: "Call {name}?",
     call_now: "Call Now",
     cancel: "Cancel",
+    letter_speech_from: "Letter from {sender}.",
+    letter_speech_warning: "Warning. {label}.",
+    letter_speech_main: "Main point: {summary}",
+    letter_speech_important: "Important: {important}",
+    letter_speech_steps_intro: "What you need to do:",
+    letter_speech_step: "Step {num}: {step}",
+    voice_permission_help: "Tip: Tap the lock or 'AA' icon in your browser bar, allow Microphone, then tap Record voice — or type below.",
+    voice_countdown_left: "Listening ({sec}s left) — stop talking when done",
   },
   zh: {
     nav_todos: "待办清单",
@@ -543,9 +556,14 @@ const I18N = {
     upload_photo_file: "上传照片文件",
     camera_ready: "对准信件后点击“立即拍照”。",
     choose_photos: "从相册选择",
-    try_sample_label: "或者立即试用一封示例信件：",
+    try_sample_label: "已扫描的信件记录",
+    scan_history_empty: "暂无扫描记录。上方拍照或选择文件后，您的信件记录会保存在这里方便随时查看。",
+    scan_history_delete: "删除扫描记录",
+    scan_history_deleted: "已删除扫描记录",
+    review_scanned_letter: "查看并跟进信件",
     reading_letter: "正在阅读信件...",
     reading_your_letter: "正在识别您的信件...",
+    translating_letter: "正在将信件内容翻译为中文...",
     scan_sample_err: "无法读取示例信件。",
     scan_upload_err: "无法识别该信件。",
     upload_failed: "上传失败。",
@@ -576,6 +594,14 @@ const I18N = {
     call_confirm_prefix: "要拨打 {name} 吗？",
     call_now: "立即拨打",
     cancel: "取消",
+    letter_speech_from: "来自{sender}的信件。",
+    letter_speech_warning: "请注意！{label}。",
+    letter_speech_main: "重点说明：{summary}",
+    letter_speech_important: "重要提醒：{important}",
+    letter_speech_steps_intro: "您需要做的步骤：",
+    letter_speech_step: "第{num}步：{step}",
+    voice_permission_help: "提示：点击浏览器地址栏的锁形或“AA”图标，允许使用麦克风后再点“录制语音”，也可以在上方直接打字。",
+    voice_countdown_left: "正在聆听（剩余 {sec} 秒）— 说完停下即可自动识别",
   },
   ms: {
     nav_todos: "Senarai Tugas",
@@ -831,9 +857,14 @@ const I18N = {
     upload_photo_file: "Muat Naik Fail Gambar",
     camera_ready: "Halakan ke surat dan tekan Tangkap Gambar.",
     choose_photos: "Pilih dari gambar saya",
-    try_sample_label: "Atau cuba surat contoh sekarang:",
+    try_sample_label: "Rekod surat yang diimbas",
+    scan_history_empty: "Belum ada rekod imbasan. Ambil foto atau pilih fail di atas untuk menyimpan rekod surat anda di sini.",
+    scan_history_delete: "Padam rekod imbasan",
+    scan_history_deleted: "Rekod imbasan dipadam",
+    review_scanned_letter: "Semak dan susulan surat",
     reading_letter: "Membaca surat...",
     reading_your_letter: "Membaca surat anda...",
+    translating_letter: "Menterjemah surat ke Bahasa Melayu...",
     scan_sample_err: "Tidak dapat mengimbas surat contoh.",
     scan_upload_err: "Tidak dapat membaca surat.",
     upload_failed: "Muat naik gagal.",
@@ -864,6 +895,14 @@ const I18N = {
     call_confirm_prefix: "Hubungi {name}?",
     call_now: "Hubungi Sekarang",
     cancel: "Batal",
+    letter_speech_from: "Surat daripada {sender}.",
+    letter_speech_warning: "Amaran. {label}.",
+    letter_speech_main: "Isi utama: {summary}",
+    letter_speech_important: "Penting: {important}",
+    letter_speech_steps_intro: "Apa yang perlu dibuat:",
+    letter_speech_step: "Langkah {num}: {step}",
+    voice_permission_help: "Petua: Tekan ikon kunci atau 'AA' di bar pelayar, benarkan Mikrofon, kemudian cuba lagi — atau taip di atas.",
+    voice_countdown_left: "Mendengar ({sec}s lagi) — berhenti bercakap apabila selesai",
   },
   ta: {
     nav_todos: "செய்ய வேண்டியவை",
@@ -1119,9 +1158,14 @@ const I18N = {
     upload_photo_file: "படக் கோப்பைப் பதிவேற்று",
     camera_ready: "கடிதத்தைக் காட்டி புகைப்படம் எடு என்பதைத் தட்டவும்.",
     choose_photos: "படங்களில் இருந்து தேர்வு செய்",
-    try_sample_label: "அல்லது கீழே உள்ள மாதிரி கடிதத்தை முயற்சிக்கவும்:",
+    try_sample_label: "ஸ்கேன் செய்த கடிதப் பதிவுகள்",
+    scan_history_empty: "இன்னும் ஸ்கேன் பதிவுகள் இல்லை. மேலே புகைப்படம் எடுக்கவும் அல்லது கோப்பைத் தேர்ந்தெடுக்கவும்; உங்கள் பதிவுகள் இங்கே சேமிக்கப்படும்.",
+    scan_history_delete: "ஸ்கேன் பதிவை நீக்கு",
+    scan_history_deleted: "ஸ்கேன் பதிவு நீக்கப்பட்டது",
+    review_scanned_letter: "கடிதத்தைச் சரிபார்த்து தொடர் நடவடிக்கை எடு",
     reading_letter: "கடிதம் படிக்கப்படுகிறது...",
     reading_your_letter: "உங்கள் கடிதம் படிக்கப்படுகிறது...",
+    translating_letter: "கடிதத்தைத் தமிழில் மொழிபெயர்க்கிறது...",
     scan_sample_err: "மாதிரி கடிதத்தை ஸ்கேன் செய்ய முடியவில்லை.",
     scan_upload_err: "கடிதத்தைப் படிக்க முடியவில்லை.",
     upload_failed: "பதிவேற்றம் தோல்வி.",
@@ -1152,6 +1196,14 @@ const I18N = {
     call_confirm_prefix: "{name}-ஐ அழைக்கவா?",
     call_now: "இப்போது அழை",
     cancel: "ரத்து செய்",
+    letter_speech_from: "{sender} அனுப்பிய கடிதம்.",
+    letter_speech_warning: "எச்சரிக்கை. {label}.",
+    letter_speech_main: "முக்கிய தகவல்: {summary}",
+    letter_speech_important: "முக்கியம்: {important}",
+    letter_speech_steps_intro: "நீங்கள் செய்ய வேண்டியவை:",
+    letter_speech_step: "படி {num}: {step}",
+    voice_permission_help: "குறிப்பு: உலாவி முகவரிப் பட்டியில் உள்ள பூட்டு அல்லது 'AA' ஐகானைத் தட்டி மைக்ரோபோனை அனுமதிக்கவும், அல்லது மேலே தட்டச்சு செய்யவும்.",
+    voice_countdown_left: "கேட்கிறது ({sec} வினாடிகள்) — பேசி முடித்ததும் நிறுத்துங்கள்",
   },
 };
 
@@ -1199,6 +1251,77 @@ const DATA_TERM_MAP = {
     "To confirm": "待确认",
     "Uncle Teo": "张伯伯",
     "Auntie Mei Ling": "陈阿姨",
+    "Ambulance / Fire": "救护车 / 消防",
+    "Police": "警察",
+    "Non-emergency ambulance": "非紧急救护车",
+    "Not urgent, but need a ride to hospital": "情况不紧急，但需要送往医院",
+    "AIC & Silver Generation Office": "护联中心（AIC）与银发族办事处",
+    "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "协助居家护理、疗养、乐龄中心及各项补助。提供英语、华语、马来语、淡米尔语服务。",
+    "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "周一至周五 上午8:30–晚上8:30 · 周六 上午8:30–下午4:00",
+    "CPF Board": "公积金局（CPF）",
+    "CPF LIFE payouts": "CPF LIFE 终身入息查询",
+    "CHAS": "社保援助计划（CHAS）",
+    "CHAS card, clinic subsidies": "CHAS卡与诊所津贴",
+    "GovBenefits": "政府补助热线（GovBenefits）",
+    "GST Voucher, Pioneer Generation": "消费税补助券、建国一代配套",
+    "CDC Vouchers": "社理会邻里购物券（CDC）",
+    "Claiming and using vouchers": "购物券领取与使用说明",
+    "ComCare": "社区关怀基金（ComCare）",
+    "Short of money for daily needs": "日常开销面对困难时求助",
+    "ScamShield Helpline": "反诈骗热线（ScamShield）",
+    "Not sure if a call or message is a scam": "不确定电话或短信是不是诈骗",
+    "Samaritans of Singapore": "新加坡援人协会（SOS）",
+    "Feeling down and need to talk · 24 hours": "心情低落需要倾诉 · 24小时服务",
+    "24 hours, every day": "每天24小时",
+    "Mon–Fri 8.30am–5.30pm · Closed on public holidays": "周一至周五 上午8:30–下午5:30 · 公共假期休息",
+    "Mon–Fri 8.30am–6pm · Closed on public holidays": "周一至周五 上午8:30–傍晚6:00 · 公共假期休息",
+    "Every day 8am–6pm · Closed on public holidays": "每天 上午8:00–傍晚6:00 · 公共假期休息",
+    "Every day 7am–midnight": "每天 上午7:00–午夜12:00",
+    "From": "来自",
+    "Dated": "日期",
+    "Type of letter": "信件类型",
+    "Amount": "金额",
+    "File": "文件",
+    "Image": "图片",
+    "When": "时间",
+    "Time": "时间",
+    "Location": "地点",
+    "Contact": "联系方式",
+    "Deadline": "截止日期",
+    "Scanned Letter": "扫描信件",
+    "Official letter": "正式信件",
+    "Notice": "通知",
+    "Appointment notice": "预约通知",
+    "Benefit notice": "福利补助通知",
+    "Potential Scam Warning": "疑似诈骗警示",
+    "Verify Before Acting": "行动前请核实",
+    "Verify Sender": "请核实寄件人",
+    "Looks Like Clinic Notice": "看似诊所/医院通知",
+    "High Scam Risk — Do Not Click": "高风险诈骗——切勿点击",
+    "Verify Billing Party": "核实收款机构",
+    "Benefit / Voucher Notice": "福利与购物券通知",
+    "Manual Verification Recommended": "建议人工核对确认",
+    "Verified": "已核实",
+    "Double-check phone numbers and official .gov.sg websites.": "请仔细核对联系电话和官方 .gov.sg 网站。",
+    "Read the summary carefully and check the date or amount listed.": "仔细阅读摘要并核对日期或金额。",
+    "Bring your NRIC and this letter if you need to visit a counter.": "如需前往柜台办理，请携带身份证和此信件。",
+    "Tap 'Add to To-Do' below if you want a reminder.": "如需提醒，可点击下方“加入待办”。",
+    "Check any deadline or official phone number shown on the letter.": "请核对信件上的截止日期和官方联系电话。",
+    "Account Number": "账户号码",
+    "Total Amount Due": "应付总额",
+    "Total Amount": "总金额",
+    "Amount Due": "应付金额",
+    "Due Date": "截止付款日期",
+    "Billing Period": "账单周期",
+    "Statement Date": "账单日期",
+    "Current Charges": "本期费用",
+    "Subtotal": "小计",
+    "Electricity Bill": "电费账单",
+    "Water Bill": "水费账单",
+    "Utility Bill": "水电费账单",
+    "Utilities Bill": "水电费账单",
+    "Medical Bill": "医疗账单",
+    "Hospital Bill": "医院账单",
   },
   ms: {
     "Pioneer Generation": "Generasi Perintis",
@@ -1243,6 +1366,77 @@ const DATA_TERM_MAP = {
     "To confirm": "Untuk disahkan",
     "Uncle Teo": "Pak Cik Teo",
     "Auntie Mei Ling": "Mak Cik Mei Ling",
+    "Ambulance / Fire": "Ambulans / Bomba",
+    "Police": "Polis",
+    "Non-emergency ambulance": "Ambulans bukan kecemasan",
+    "Not urgent, but need a ride to hospital": "Tidak kecemasan, tetapi perlu ke hospital",
+    "AIC & Silver Generation Office": "AIC & Pejabat Generasi Perak",
+    "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "Bantuan penjagaan di rumah, kejururawatan, pusat warga emas & skim bantuan. Bahasa Inggeris, Cina, Melayu, Tamil.",
+    "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "Isn–Jum 8.30 pagi–8.30 malam · Sab 8.30 pagi–4 petang",
+    "CPF Board": "Lembaga CPF",
+    "CPF LIFE payouts": "Bayaran CPF LIFE",
+    "CHAS": "CHAS",
+    "CHAS card, clinic subsidies": "Kad CHAS & subsidi klinik",
+    "GovBenefits": "GovBenefits",
+    "GST Voucher, Pioneer Generation": "Baucar GST & Generasi Perintis",
+    "CDC Vouchers": "Baucar CDC",
+    "Claiming and using vouchers": "Cara menuntut & guna baucar",
+    "ComCare": "ComCare",
+    "Short of money for daily needs": "Kekurangan wang untuk keperluan harian",
+    "ScamShield Helpline": "Talian ScamShield",
+    "Not sure if a call or message is a scam": "Tidak pasti sama ada panggilan atau mesej itu penipuan",
+    "Samaritans of Singapore": "Samaritans of Singapore (SOS)",
+    "Feeling down and need to talk · 24 hours": "Berasa murung dan perlukan teman berbual · 24 jam",
+    "24 hours, every day": "24 jam, setiap hari",
+    "Mon–Fri 8.30am–5.30pm · Closed on public holidays": "Isn–Jum 8.30 pagi–5.30 petang · Tutup pada cuti umum",
+    "Mon–Fri 8.30am–6pm · Closed on public holidays": "Isn–Jum 8.30 pagi–6 petang · Tutup pada cuti umum",
+    "Every day 8am–6pm · Closed on public holidays": "Setiap hari 8 pagi–6 petang · Tutup pada cuti umum",
+    "Every day 7am–midnight": "Setiap hari 7 pagi–12 tengah malam",
+    "From": "Daripada",
+    "Dated": "Tarikh",
+    "Type of letter": "Jenis surat",
+    "Amount": "Jumlah",
+    "File": "Fail",
+    "Image": "Gambar",
+    "When": "Bila",
+    "Time": "Masa",
+    "Location": "Lokasi",
+    "Contact": "Hubungan",
+    "Deadline": "Tarikh akhir",
+    "Scanned Letter": "Surat Diimbas",
+    "Official letter": "Surat rasmi",
+    "Notice": "Notis",
+    "Appointment notice": "Notis janji temu",
+    "Benefit notice": "Notis bantuan",
+    "Potential Scam Warning": "Amaran Penipuan",
+    "Verify Before Acting": "Sahkan Sebelum Bertindak",
+    "Verify Sender": "Sahkan Pengirim",
+    "Looks Like Clinic Notice": "Kelihatan Seperti Notis Klinik",
+    "High Scam Risk — Do Not Click": "Risiko Penipuan Tinggi — Jangan Tekan",
+    "Verify Billing Party": "Sahkan Pihak Bil",
+    "Benefit / Voucher Notice": "Notis Bantuan / Baucar",
+    "Manual Verification Recommended": "Semakan Manual Disyorkan",
+    "Verified": "Disahkan",
+    "Double-check phone numbers and official .gov.sg websites.": "Semak semula nombor telefon dan laman web rasmi .gov.sg.",
+    "Read the summary carefully and check the date or amount listed.": "Baca ringkasan dengan teliti dan semak tarikh atau jumlah tertera.",
+    "Bring your NRIC and this letter if you need to visit a counter.": "Bawa NRIC dan surat ini jika perlu ke kaunter.",
+    "Tap 'Add to To-Do' below if you want a reminder.": "Tekan 'Tambah ke Senarai Tugas' di bawah jika mahu peringatan.",
+    "Check any deadline or official phone number shown on the letter.": "Semak tarikh akhir dan nombor rasmi pada surat.",
+    "Account Number": "Nombor Akaun",
+    "Total Amount Due": "Jumlah Perlu Dibayar",
+    "Total Amount": "Jumlah Keseluruhan",
+    "Amount Due": "Jumlah Perlu Dibayar",
+    "Due Date": "Tarikh Akhir Bayaran",
+    "Billing Period": "Tempoh Bil",
+    "Statement Date": "Tarikh Penyata",
+    "Current Charges": "Caj Semasa",
+    "Subtotal": "Jumlah Kecil",
+    "Electricity Bill": "Bil Elektrik",
+    "Water Bill": "Bil Air",
+    "Utility Bill": "Bil Utiliti",
+    "Utilities Bill": "Bil Utiliti",
+    "Medical Bill": "Bil Perubatan",
+    "Hospital Bill": "Bil Hospital",
   },
   ta: {
     "Pioneer Generation": "முன்னோடி தலைமுறை",
@@ -1285,6 +1479,77 @@ const DATA_TERM_MAP = {
     "To confirm": "உறுதிப்படுத்த வேண்டும்",
     "Uncle Teo": "மாமா தியோ",
     "Auntie Mei Ling": "அத்தை மெய் லிங்",
+    "Ambulance / Fire": "ஆம்புலன்ஸ் / தீயணைப்பு",
+    "Police": "காவல்துறை",
+    "Non-emergency ambulance": "அவசரமில்லாத ஆம்புலன்ஸ்",
+    "Not urgent, but need a ride to hospital": "அவசரமில்லை, ஆனால் மருத்துவமனைக்குச் செல்ல வேண்டும்",
+    "AIC & Silver Generation Office": "AIC & மூத்தோர் தலைமுறை அலுவலகம்",
+    "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "வீட்டுப் பராமரிப்பு, செவிலியர் உதவி, மூத்தோர் மையங்கள் மற்றும் திட்டங்களுக்கான உதவி. ஆங்கிலம், சீனம், மலாய், தமிழ்.",
+    "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "திங்கள்–வெள்ளி காலை 8.30–இரவு 8.30 · சனி காலை 8.30–மாலை 4",
+    "CPF Board": "CPF வாரியம்",
+    "CPF LIFE payouts": "CPF LIFE தொகை விவரம்",
+    "CHAS": "CHAS",
+    "CHAS card, clinic subsidies": "CHAS அட்டை, கிளினிக் மானியம்",
+    "GovBenefits": "GovBenefits",
+    "GST Voucher, Pioneer Generation": "GST வவுச்சர், முன்னோடி தலைமுறை",
+    "CDC Vouchers": "CDC வவுச்சர்கள்",
+    "Claiming and using vouchers": "வவுச்சர் பெறுதல் & பயன்படுத்துதல்",
+    "ComCare": "ComCare",
+    "Short of money for daily needs": "தினசரி செலவுகளுக்குப் பண உதவி",
+    "ScamShield Helpline": "ScamShield உதவி எண்",
+    "Not sure if a call or message is a scam": "அழைப்பு அல்லது செய்தி மோசடியா எனச் சரிபார்க்க",
+    "Samaritans of Singapore": "சிங்கப்பூர் சமாரிட்டன்ஸ் (SOS)",
+    "Feeling down and need to talk · 24 hours": "மனவருத்தமாக இருந்தால் பேசலாம் · 24 மணி நேரம்",
+    "24 hours, every day": "தினமும் 24 மணி நேரம்",
+    "Mon–Fri 8.30am–5.30pm · Closed on public holidays": "திங்கள்–வெள்ளி காலை 8.30–மாலை 5.30 · பொது விடுமுறையில் மூடப்படும்",
+    "Mon–Fri 8.30am–6pm · Closed on public holidays": "திங்கள்–வெள்ளி காலை 8.30–மாலை 6 · பொது விடுமுறையில் மூடப்படும்",
+    "Every day 8am–6pm · Closed on public holidays": "தினமும் காலை 8–மாலை 6 · பொது விடுமுறையில் மூடப்படும்",
+    "Every day 7am–midnight": "தினமும் காலை 7–நள்ளிரவு 12",
+    "From": "அனுப்புநர்",
+    "Dated": "தேதி",
+    "Type of letter": "கடித வகை",
+    "Amount": "தொகை",
+    "File": "கோப்பு",
+    "Image": "படம்",
+    "When": "எப்போது",
+    "Time": "நேரம்",
+    "Location": "இடம்",
+    "Contact": "தொடர்பு",
+    "Deadline": "கடைசி தேதி",
+    "Scanned Letter": "ஸ்கேன் செய்த கடிதம்",
+    "Official letter": "அதிகாரப்பூர்வ கடிதம்",
+    "Notice": "அறிவிப்பு",
+    "Appointment notice": "மருத்துவ சந்திப்பு",
+    "Benefit notice": "சலுகை அறிவிப்பு",
+    "Potential Scam Warning": "மோசடி எச்சரிக்கை",
+    "Verify Before Acting": "செயல்படும் முன் சரிபார்க்கவும்",
+    "Verify Sender": "அனுப்புநரைச் சரிபார்க்கவும்",
+    "Looks Like Clinic Notice": "கிளினிக் அறிவிப்பு போல் உள்ளது",
+    "High Scam Risk — Do Not Click": "அதிக மோசடி ஆபத்து — கிளிக் செய்யாதீர்கள்",
+    "Verify Billing Party": "பில் அனுப்புநரைச் சரிபார்க்கவும்",
+    "Benefit / Voucher Notice": "சலுகை / வவுச்சர் அறிவிப்பு",
+    "Manual Verification Recommended": "கைமுறை சரிபார்ப்பு பரிந்துரைக்கப்படுகிறது",
+    "Verified": "சரிபார்க்கப்பட்டது",
+    "Double-check phone numbers and official .gov.sg websites.": "தொலைபேசி எண்கள் மற்றும் அதிகாரப்பூர்வ .gov.sg இணையதளங்களைச் சரிபார்க்கவும்.",
+    "Read the summary carefully and check the date or amount listed.": "சுருக்கத்தைப் படித்து தேதி அல்லது தொகையைச் சரிபார்க்கவும்.",
+    "Bring your NRIC and this letter if you need to visit a counter.": "நேரில் செல்ல நேர்ந்தால் NRIC மற்றும் இக்கடிதத்தை எடுத்துச் செல்லவும்.",
+    "Tap 'Add to To-Do' below if you want a reminder.": "நினைவூட்டலுக்குக் கீழே உள்ள 'செய்ய வேண்டியதில் சேர்' என்பதைத் தட்டவும்.",
+    "Check any deadline or official phone number shown on the letter.": "கடிதத்தில் உள்ள கடைசி தேதி மற்றும் அதிகாரப்பூர்வ எண்ணைச் சரிபார்க்கவும்.",
+    "Account Number": "கணக்கு எண்",
+    "Total Amount Due": "செலுத்த வேண்டிய மொத்தத் தொகை",
+    "Total Amount": "மொத்தத் தொகை",
+    "Amount Due": "செலுத்த வேண்டிய தொகை",
+    "Due Date": "கடைசி தேதி",
+    "Billing Period": "கட்டண காலம்",
+    "Statement Date": "அறிக்கை தேதி",
+    "Current Charges": "தற்போதைய கட்டணம்",
+    "Subtotal": "கூட்டுத்தொகை",
+    "Electricity Bill": "மின்சார கட்டண பில்",
+    "Water Bill": "தண்ணீர் கட்டண பில்",
+    "Utility Bill": "பயன்பாட்டு கட்டண பில்",
+    "Utilities Bill": "பயன்பாட்டு கட்டண பில்",
+    "Medical Bill": "மருத்துவ கட்டண பில்",
+    "Hospital Bill": "மருத்துவமனை பில்",
   },
 };
 
@@ -1369,6 +1634,13 @@ const appState = {
   askHistory: [],
   scannedLetter: null,
   scannedPhotoUrl: null,
+  translatingLetter: false,
+  switchingLanguage: false,
+  letterLangCache: Object.create(null),
+  autoTrCache: { en: Object.create(null), zh: Object.create(null), ms: Object.create(null), ta: Object.create(null) },
+  autoTrAttempted: Object.create(null),
+  _autoTrSeq: 0,
+  _letterSeq: 0,
   speaking: false,
   voiceAssistant: {
     active: false,
@@ -1598,10 +1870,134 @@ function trData(val) {
   const lang = appState.data.language || "en";
   const str = String(val ?? "");
   if (!str) return str;
+  const cached = appState.autoTrCache && appState.autoTrCache[lang] && appState.autoTrCache[lang][str];
+  if (cached) return cached;
+  const enKey = REVERSE_DATA_TERM_MAP[str] || str;
   if (lang === "en") {
-    return REVERSE_DATA_TERM_MAP[str] || str;
+    return (appState.autoTrCache && appState.autoTrCache.en && appState.autoTrCache.en[str]) || enKey;
   }
-  return (DATA_TERM_MAP[lang] && DATA_TERM_MAP[lang][str]) || str;
+  return (DATA_TERM_MAP[lang] && (DATA_TERM_MAP[lang][enKey] || DATA_TERM_MAP[lang][str])) || str;
+}
+
+function getAdaptiveTextNodes(root) {
+  if (!root) return [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      if (parent.closest("script, style, select, option, .brand-title, .lang-select, .a11y-btn, [data-no-autotranslate]")) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  const nodes = [];
+  let cur;
+  while ((cur = walker.nextNode())) nodes.push(cur);
+  return nodes;
+}
+
+function needsAdaptiveTranslation(raw, lang) {
+  const text = String(raw || "").trim();
+  if (!text || text.length < 2) return false;
+  if (/^[\d\s.,:%+\-/$£€¥()·•×|@#]+$/.test(text)) return false;
+  if (/^\d+\s*[×x]\s*\d+\s*px\b/i.test(text)) return false;
+  if (/^(?:https?:\/\/|mailto:|tel:|\+?\d[\d\s\-()]{5,})/i.test(text)) return false;
+  if (/^(?:GanMa\?!|Singpass|HealthHub|ScamShield)$/i.test(text)) return false;
+  if (/English,\s*华语,\s*Melayu,\s*தமிழ்/i.test(text)) return false;
+  if (/^[A-Za-z0-9_.\-]+\.(?:jpe?g|png|webp|gif|pdf)$/i.test(text)) return false;
+
+  const hasCjk = /[\u4e00-\u9fff]/.test(text);
+  const hasTa = /[\u0b80-\u0bff]/.test(text);
+  const hasHi = /[\u0900-\u097f]/.test(text);
+  if (lang === "en") {
+    if (hasCjk || hasTa || hasHi) return true;
+    return /\b(?:temujanji|janji\s+temu|poliklinik|klinik|tarikh|akaun|jumlah|bil|surat|semak|sila|bawa|anda|percuma|bantuan|perubatan|elektrik|bayaran|hospital|minggu|bulan|hari|esok|sampai|hingga|daripada|kepada)\b/i.test(text);
+  }
+  if (lang === "ms") {
+    if (hasCjk || hasTa || hasHi) return true;
+    if (/^(?:hospital|poliklinik|klinik|dental|bil|doktor)$/i.test(text)) return false;
+    return /\b(?:the|a|an|my|your|his|her|our|their|you|this|that|these|those|for|with|from|and|or|but|if|to|of|in|on|at|by|is|are|was|were|be|been|will|would|should|can|must|go|buy|take|eat|drink|call|ask|see|visit|check|tap|click|read|bring|make|get|give|keep|pay|need|bill|electricity|water|gas|account|number|total|amount|due|date|appointment|clinic|hospital|polyclinic|doctor|dentist|medicine|blood|test|surgery|knee|heart|eye|grocery|groceries|market|park|notice|letter|summary|reminder|benefits|profile|health|help|hotline|contact|hello|uncle|aunt(?:y|ie)|last|next|soon|today|tomorrow|tonight|month|week|year|day|hour|minute|every|before|after|please|welcome|morning|afternoon|evening|night|upcoming|completed|active|age|gender|married|single|retired|male|female|confirm)\b/i.test(text)
+      || /\b[a-z]{3,}(?:ing|tion|ment|ness|able|ible)\b/i.test(text);
+  }
+  const stripped = text
+    .replace(/\b(?:NRIC|CHAS|CPF|CDC|OTP|SMS|PIN|GST|AXS|UEN|SP|DBS|OCBC|UOB|NHG|NUP|SGH|TTSH|NUH|CGH|KKH|AIC|SOS|HDB|MOH|PayNow|HealthHub|ScamShield|Singpass|TikTok|WhatsApp|AM|PM|PNG|JPEG|JPG|PDF|QR|px|gov\.sg)\b/gi, "")
+    .replace(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/gi, "");
+  if (/[A-Za-z]{2,}/.test(stripped)) return true;
+  if (lang === "zh" && (hasTa || hasHi)) return true;
+  if (lang === "ta" && (hasCjk || hasHi)) return true;
+  return false;
+}
+
+function applyCachedAutoTranslationsToDom(root, lang) {
+  const cache = appState.autoTrCache && appState.autoTrCache[lang];
+  if (!root || !cache) return;
+  for (const node of getAdaptiveTextNodes(root)) {
+    const raw = node.nodeValue || "";
+    const trimmed = raw.trim();
+    const mapped = cache[trimmed];
+    if (mapped && mapped !== trimmed) {
+      const lead = raw.match(/^\s*/)[0];
+      const trail = raw.match(/\s*$/)[0];
+      node.nodeValue = `${lead}${mapped}${trail}`;
+    }
+  }
+  root.querySelectorAll("[data-speak]").forEach((btn) => {
+    const orig = (btn.getAttribute("data-speak") || "").trim();
+    if (orig && cache[orig] && cache[orig] !== orig) {
+      btn.setAttribute("data-speak", cache[orig]);
+    }
+  });
+}
+
+function scheduleAdaptivePageTranslate(lang, customRoot = null) {
+  if (!customRoot && (appState.translatingLetter || appState.switchingLanguage)) return;
+  const root = customRoot || document.getElementById("screenContainer");
+  if (!root) return;
+  const cache = appState.autoTrCache[lang] || (appState.autoTrCache[lang] = Object.create(null));
+  const pending = [];
+  const seen = new Set();
+
+  for (const node of getAdaptiveTextNodes(root)) {
+    const trimmed = (node.nodeValue || "").trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    if (cache[trimmed] || appState.autoTrAttempted[`${lang}|${trimmed}`]) continue;
+    if (needsAdaptiveTranslation(trimmed, lang)) {
+      pending.push(trimmed);
+      if (pending.length >= 50) break;
+    }
+  }
+  if (!pending.length) return;
+
+  pending.forEach((txt) => {
+    appState.autoTrAttempted[`${lang}|${txt}`] = true;
+  });
+
+  fetch("/api/translate-texts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ texts: pending, language: lang }),
+  })
+    .then(async (res) => {
+      if (!res.ok) return;
+      const data = await res.json();
+      const map = (data && data.translations) || {};
+      let updated = false;
+      for (const [src, tr] of Object.entries(map)) {
+        if (typeof tr === "string" && tr.trim() && tr.trim() !== src) {
+          cache[src] = tr.trim();
+          updated = true;
+        }
+      }
+      if (updated && (appState.data.language || "en") === lang) {
+        applyCachedAutoTranslationsToDom(root, lang);
+        const mainRoot = document.getElementById("screenContainer");
+        if (mainRoot && mainRoot !== root) applyCachedAutoTranslationsToDom(mainRoot, lang);
+      }
+    })
+    .catch(() => {});
 }
 
 function escapeHtml(value) {
@@ -1621,12 +2017,81 @@ function showToast(msg, durationMs = 2600) {
   showToast._timer = setTimeout(() => el.classList.add("hidden"), durationMs);
 }
 
+let speechSessionId = 0;
+let speechQueueTimer = null;
+let activeSpeakBtn = null;
+
 function stopSpeech() {
+  speechSessionId += 1;
+  clearTimeout(speechQueueTimer);
+  speechQueueTimer = null;
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
   appState.speaking = false;
+  activeSpeakBtn = null;
   document.querySelectorAll(".speaker-btn").forEach((b) => b.classList.remove("speaking"));
+}
+
+function pickSpeechVoice(targetLang) {
+  if (!("speechSynthesis" in window) || typeof window.speechSynthesis.getVoices !== "function") return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+  const prefs = {
+    en: ["en-sg", "en-gb", "en-au", "en-us", "en"],
+    zh: ["zh-sg", "zh-cn", "zh-tw", "zh-hk", "zh"],
+    ms: ["ms-my", "ms-sg", "id-id", "ms", "id"],
+    ta: ["ta-in", "ta-sg", "ta-my", "ta"],
+    hi: ["hi-in", "hi"],
+  }[targetLang] || ["en-sg", "en-us", "en"];
+
+  for (const pref of prefs) {
+    const exactLocal = voices.find((v) => v.lang && v.lang.toLowerCase() === pref && v.localService);
+    if (exactLocal) return exactLocal;
+    const exact = voices.find((v) => v.lang && v.lang.toLowerCase() === pref);
+    if (exact) return exact;
+    const prefixMatch = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(pref));
+    if (prefixMatch) return prefixMatch;
+  }
+  return null;
+}
+
+function splitSpeechSegments(text) {
+  const clean = String(text || "").replace(/\r\n/g, "\n").trim();
+  if (!clean) return [];
+  const blocks = clean.split(/\n+/).map((b) => b.trim()).filter(Boolean);
+  const chunks = [];
+  blocks.forEach((block, blockIdx) => {
+    const sentences = block
+      .split(/(?<=[.!?。！？।])\s+|(?<=[。！？।])/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const parts = sentences.length ? sentences : [block];
+    parts.forEach((part, partIdx) => {
+      if (part.length <= 160) {
+        chunks.push({ text: part, pauseMs: partIdx === parts.length - 1 && blockIdx < blocks.length - 1 ? 360 : 180 });
+      } else {
+        const subParts = part.split(/(?<=[,;，；:：])\s*/).map((s) => s.trim()).filter(Boolean);
+        let buf = "";
+        subParts.forEach((sub, subIdx) => {
+          const next = buf ? `${buf} ${sub}` : sub;
+          if (next.length > 160 && buf) {
+            chunks.push({ text: buf, pauseMs: 140 });
+            buf = sub;
+          } else {
+            buf = next;
+          }
+          if (subIdx === subParts.length - 1 && buf) {
+            chunks.push({
+              text: buf,
+              pauseMs: partIdx === parts.length - 1 && blockIdx < blocks.length - 1 ? 360 : 180,
+            });
+          }
+        });
+      }
+    });
+  });
+  return chunks;
 }
 
 function speakText(text, btnEl, overrideLang = null) {
@@ -1634,21 +2099,56 @@ function speakText(text, btnEl, overrideLang = null) {
     showToast(t("voice_unsupported"));
     return;
   }
-  if (appState.speaking) {
+  const cleanText = String(text || "").trim();
+  if (!cleanText) return;
+  if (appState.speaking && (!btnEl || btnEl === activeSpeakBtn)) {
     stopSpeech();
     return;
   }
   stopSpeech();
-  const utter = new SpeechSynthesisUtterance(text);
-  const langMap = { en: "en-SG", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
-  const targetLang = overrideLang || (btnEl && btnEl.getAttribute("data-speak-lang")) || appState.data.language || "en";
-  utter.lang = langMap[targetLang] || "en-SG";
-  utter.rate = 0.92;
+
+  const langMap = { en: "en-SG", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN", hi: "hi-IN" };
+  const resolvedBtn = btnEl && typeof btnEl === "object" && btnEl.classList ? btnEl : null;
+  const targetLang = overrideLang || (resolvedBtn && resolvedBtn.getAttribute("data-speak-lang")) || appState.data.language || "en";
+  const bcp47 = langMap[targetLang] || "en-SG";
+  const voice = pickSpeechVoice(targetLang);
+  const rate = targetLang === "zh" ? 0.90 : 0.94;
+  const chunks = splitSpeechSegments(cleanText);
+  if (!chunks.length) return;
+
+  const sessionId = speechSessionId;
   appState.speaking = true;
-  if (btnEl) btnEl.classList.add("speaking");
-  utter.onend = () => stopSpeech();
-  utter.onerror = () => stopSpeech();
-  window.speechSynthesis.speak(utter);
+  activeSpeakBtn = resolvedBtn;
+  if (resolvedBtn) resolvedBtn.classList.add("speaking");
+
+  let index = 0;
+  const speakNext = () => {
+    if (sessionId !== speechSessionId) return;
+    if (index >= chunks.length) {
+      stopSpeech();
+      return;
+    }
+    const item = chunks[index];
+    index += 1;
+    const utter = new SpeechSynthesisUtterance(item.text);
+    utter.lang = bcp47;
+    if (voice) utter.voice = voice;
+    utter.rate = rate;
+    utter.pitch = 1.0;
+    utter.onend = () => {
+      if (sessionId !== speechSessionId) return;
+      if (index >= chunks.length) {
+        stopSpeech();
+      } else {
+        speechQueueTimer = setTimeout(speakNext, item.pauseMs);
+      }
+    };
+    utter.onerror = () => {
+      if (sessionId === speechSessionId) stopSpeech();
+    };
+    window.speechSynthesis.speak(utter);
+  };
+  speakNext();
 }
 
 function navigate(route, pushHistory = true) {
@@ -2065,6 +2565,16 @@ function renderHome() {
       </button>
       <h2 class="tap-talk-title">${escapeHtml(t("tap_to_speak"))}</h2>
       <p class="hero-caption">${escapeHtml(t("voice_hint_examples"))}</p>
+      <div class="home-quick-actions">
+        <button class="home-quick-btn home-quick-scan" type="button" data-nav="scan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>${escapeHtml(t("scan_letter"))}</span>
+        </button>
+        <button class="home-quick-btn home-quick-help" type="button" data-nav="hotlines">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>${escapeHtml(t("talk_person"))}</span>
+        </button>
+      </div>
     </div>
   `;
 }
@@ -2109,9 +2619,9 @@ function renderTodos() {
               (item) => `
       <div class="card ${item.reminded ? "card-pink-tint" : ""}">
         <div class="card-header-flex" style="justify-content:space-between;">
-          <div style="display:flex;gap:12px;align-items:flex-start;">
+          <div style="display:flex;gap:12px;align-items:flex-start;min-width:0;flex:1;">
             <button class="todo-check-box" type="button" data-done-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t("mark_done"))}"></button>
-            <div>
+            <div class="todo-title-wrap">
               <h2 class="card-title">${escapeHtml(trData(item.title))}</h2>
               <p class="card-sub" style="${item.reminded ? "color:var(--pink-dark);font-weight:700;" : ""}">${escapeHtml(trData(item.frequency || "One-time"))}${item.reminded && item.remind_at ? ` · 🔔 ${escapeHtml(trData(item.remind_at))}` : ""}</p>
             </div>
@@ -2495,12 +3005,12 @@ function renderAsk() {
     ${renderSubHeader({ navRoute: "home", labelKey: "home", showHome: false })}
 
     <div class="user-chat-row">
-      <div class="user-chat-bubble">${escapeHtml(res.question)}</div>
+      <div class="user-chat-bubble">${escapeHtml(trData(res.question))}</div>
     </div>
 
     <div class="assistant-reply-card">
       <div class="title-row" style="align-items:center;margin-bottom:8px;">
-        <h2 class="answer-heading" style="margin:0;">${escapeHtml(res.heading)}</h2>
+        <h2 class="answer-heading" style="margin:0;">${escapeHtml(trData(res.heading))}</h2>
         <button class="speaker-btn" style="width:40px;height:40px;" type="button" data-speak="${escapeHtml(res.spoken_summary || res.heading)}" data-speak-lang="${escapeHtml(res.detected_language || "")}" aria-label="${escapeHtml(t("read_to_me"))}">
           ${speakerIconSvg()}
         </button>
@@ -2512,7 +3022,7 @@ function renderAsk() {
           <div class="step-item">
             <span class="step-num">${i + 1}</span>
             <div>
-              <strong>${escapeHtml(item.lead)}</strong> — ${escapeHtml(item.text)}
+              <strong>${escapeHtml(trData(item.lead))}</strong> — <span>${escapeHtml(trData(item.text))}</span>
               ${
                 item.link_label && item.link_route
                   ? ` <button class="inline-link" type="button" data-nav="${escapeHtml(item.link_route)}">${escapeHtml(item.link_label)}</button>`
@@ -2618,25 +3128,64 @@ function renderScan() {
     <input class="hidden-input" id="cameraFileInput" type="file" accept="image/*" capture="environment" />
     <input class="hidden-input" id="galleryFileInput" type="file" accept="image/*,.pdf" />
 
-    <div class="sample-strip">
+    <div class="scan-history-section">
       <div class="sample-strip-label">${escapeHtml(t("try_sample_label"))}</div>
-      <div class="example-thumb-grid">
-        ${appState.samples
-          .map(
-            (s) => `
-          <button class="example-thumb-card" type="button" data-sample-letter="${escapeHtml(s.id)}">
-            <div class="example-mini-doc" aria-hidden="true">
-              <div class="example-mini-bar" style="width:55%;background:${s.id === "scam" ? "#e8a5a5" : "#b8d6c9"};"></div>
-              <div class="example-mini-bar" style="width:90%;"></div>
-              <div class="example-mini-bar" style="width:72%;"></div>
-            </div>
-            <span class="example-thumb-title">${escapeHtml(s.label)}</span>
-          </button>`
-          )
-          .join("")}
-      </div>
+      ${(() => {
+        const history = appState.data.scanned_history || [];
+        if (!history.length) {
+          return `<div class="card"><p class="card-sub" style="margin:0;">${escapeHtml(t("scan_history_empty"))}</p></div>`;
+        }
+        return `<div class="scan-history-list">
+          ${history
+            .map((rec) => {
+              const status = rec.scam_check?.status || "caution";
+              const badgeLabel = rec.scam_check?.label || t("safety_check");
+              const thumbHtml = rec.preview_data_url
+                ? `<img class="scan-history-thumb" src="${escapeHtml(rec.preview_data_url)}" alt="${escapeHtml(t("photo_of_letter"))}" />`
+                : `<span class="scan-history-thumb" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>`;
+              return `
+                <div class="scan-history-card">
+                  <button class="scan-history-open-btn" type="button" data-open-scan-id="${escapeHtml(rec.id)}">
+                    ${thumbHtml}
+                    <span class="scan-history-meta">
+                      <div class="scan-history-title">${escapeHtml(trData(rec.sender || rec.filename || t("review_scanned_letter")))}</div>
+                      <div class="scan-history-sub"><span>${escapeHtml(trData(rec.letter_type || ""))}</span>${rec.scanned_at ? ` · <span>${escapeHtml(trData(rec.scanned_at))}</span>` : ""}</div>
+                      <span class="scan-status-pill ${escapeHtml(status)}">${escapeHtml(trData(badgeLabel))}</span>
+                    </span>
+                  </button>
+                  <button class="todo-delete-btn" type="button" data-delete-scan-id="${escapeHtml(rec.id)}" aria-label="${escapeHtml(t("scan_history_delete"))}" title="${escapeHtml(t("scan_history_delete"))}">
+                    ${trashIconSvg(16)}
+                  </button>
+                </div>`;
+            })
+            .join("")}
+        </div>`;
+      })()}
     </div>
   `;
+}
+
+function buildLetterSpeechText(letter) {
+  const scam = letter.scam_check || { status: "safe", label: t("safety_check"), note: "" };
+  const parts = [];
+  if (scam.status === "warning") {
+    parts.push(t("letter_speech_warning", { label: trData(scam.label || t("safety_check")) }));
+  }
+  if (letter.sender) {
+    parts.push(t("letter_speech_from", { sender: trData(letter.sender) }));
+  }
+  if (letter.in_short) {
+    parts.push(t("letter_speech_main", { summary: trData(letter.in_short) }));
+  }
+  if (letter.important) {
+    parts.push(t("letter_speech_important", { important: trData(letter.important) }));
+  }
+  const steps = Array.isArray(letter.steps) ? letter.steps.filter(Boolean) : [];
+  if (steps.length) {
+    const stepLines = steps.map((st, idx) => t("letter_speech_step", { num: idx + 1, step: trData(st) }));
+    parts.push(`${t("letter_speech_steps_intro")}\n${stepLines.join("\n")}`);
+  }
+  return parts.join("\n\n");
 }
 
 function renderLetterResult() {
@@ -2647,11 +3196,12 @@ function renderLetterResult() {
   const scam = letter.scam_check || { status: "safe", label: t("safety_check"), note: "" };
   const keyInfo = letter.key_info || [];
   const photoSrc = letter.preview_data_url || appState.scannedPhotoUrl;
-  const readText = `${letter.letter_type}, ${letter.sender}, ${letter.dated}. ${scam.label}. ${t("in_short")}: ${letter.in_short}. ${t("what_to_do")}: ${(letter.steps || []).join(". ")}. ${t("important_label")} ${letter.important}`;
+  const readText = buildLetterSpeechText(letter);
 
   return `
     ${renderSubHeader({ navRoute: "scan", labelKey: "scan_another", showHome: true })}
     <h1 class="page-title" style="margin-bottom:12px;">${escapeHtml(t("what_says"))}</h1>
+    ${appState.translatingLetter ? `<div class="scam-banner safe" style="margin-bottom:10px;font-weight:700;">⏳ ${escapeHtml(t("translating_letter"))}</div>` : ""}
 
     <div class="result-doc-header">
       <button class="result-thumb-btn" type="button" id="thumbPreviewBtn" aria-label="${escapeHtml(t("see_photo"))}">
@@ -2662,14 +3212,14 @@ function renderLetterResult() {
         }
       </button>
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:800;font-size:1.0625rem;color:var(--text);">${escapeHtml(letter.sender)}</div>
-        <div class="card-sub">${escapeHtml(letter.letter_type)} · ${escapeHtml(letter.dated)}</div>
+        <div style="font-weight:800;font-size:1.0625rem;color:var(--text);">${escapeHtml(trData(letter.sender))}</div>
+        <div class="card-sub"><span>${escapeHtml(trData(letter.letter_type))}</span> · <span>${escapeHtml(trData(letter.dated))}</span></div>
       </div>
     </div>
 
     <div class="scam-banner ${escapeHtml(scam.status || "caution")}">
-      <div style="font-weight:900;font-size:1rem;">${scam.status === "warning" ? "⚠ " : scam.status === "safe" ? "✓ " : "ⓘ "}${escapeHtml(scam.label || t("safety_check"))}</div>
-      ${scam.note ? `<div style="font-size:0.875rem;margin-top:4px;">${escapeHtml(scam.note)}</div>` : ""}
+      <div style="font-weight:900;font-size:1rem;">${scam.status === "warning" ? "⚠ " : scam.status === "safe" ? "✓ " : "ⓘ "}<span>${escapeHtml(trData(scam.label || t("safety_check")))}</span></div>
+      ${scam.note ? `<div style="font-size:0.875rem;margin-top:4px;">${escapeHtml(trData(scam.note))}</div>` : ""}
     </div>
 
     <div class="simple-words-card">
@@ -2679,7 +3229,7 @@ function renderLetterResult() {
           ${speakerIconSvg()}
         </button>
       </div>
-      <p style="font-size:1.0625rem;margin:0;">${escapeHtml(letter.in_short)}</p>
+      <p style="font-size:1.0625rem;margin:0;">${escapeHtml(trData(letter.in_short))}</p>
     </div>
 
     <div class="card">
@@ -2687,21 +3237,21 @@ function renderLetterResult() {
       <div class="meta-grid-2" style="margin:0 0 10px;">
         <div>
           <div class="meta-label">${escapeHtml(t("from_label"))}</div>
-          <div class="meta-val">${escapeHtml(letter.sender)}</div>
+          <div class="meta-val">${escapeHtml(trData(letter.sender))}</div>
         </div>
         <div>
           <div class="meta-label">${escapeHtml(t("dated_label"))}</div>
-          <div class="meta-val">${escapeHtml(letter.dated)}</div>
+          <div class="meta-val">${escapeHtml(trData(letter.dated))}</div>
         </div>
       </div>
       <div class="meta-label">${escapeHtml(t("letter_type_label"))}</div>
-      <div class="meta-val">${escapeHtml(letter.letter_type)}</div>
+      <div class="meta-val">${escapeHtml(trData(letter.letter_type))}</div>
       ${
         keyInfo.length
           ? `<div class="meta-grid-2" style="margin-top:10px;">
                ${keyInfo
                  .map(
-                   (k) => `<div><div class="meta-label">${escapeHtml(k.label)}</div><div class="meta-val" style="font-size:0.9375rem;">${escapeHtml(k.value)}</div></div>`
+                   (k) => `<div><div class="meta-label">${escapeHtml(trData(k.label))}</div><div class="meta-val" style="font-size:0.9375rem;">${escapeHtml(trData(k.value))}</div></div>`
                  )
                  .join("")}
              </div>`
@@ -2716,7 +3266,7 @@ function renderLetterResult() {
           (st, idx) => `
         <div class="step-item">
           <span class="step-num">${idx + 1}</span>
-          <div>${escapeHtml(st)}</div>
+          <div>${escapeHtml(trData(st))}</div>
         </div>`
         )
         .join("")}
@@ -2724,7 +3274,7 @@ function renderLetterResult() {
 
     <div class="important-box">
       <span style="color:var(--pink);font-weight:900;font-size:1.25rem;">ⓘ</span>
-      <div><strong>${escapeHtml(t("important_label"))}</strong> ${escapeHtml(letter.important)}</div>
+      <div><strong>${escapeHtml(t("important_label"))}</strong> ${escapeHtml(trData(letter.important))}</div>
     </div>
 
     <button class="btn-primary" style="margin-bottom:10px;" type="button" id="addLetterTodoBtn">
@@ -2753,7 +3303,7 @@ function hotlineStatusBadge(entry) {
 
 function hotlineHoursLine(entry) {
   if (!entry || !entry.hours) return "";
-  return `<div class="card-sub" style="font-size:0.8125rem;">${escapeHtml(entry.hours)}</div>`;
+  return `<div class="card-sub" style="font-size:0.8125rem;">${escapeHtml(trData(entry.hours))}</div>`;
 }
 
 function renderHotlines() {
@@ -2774,19 +3324,19 @@ function renderHotlines() {
       ${h.emergency
         .map(
           (e) => `
-        <button class="emergency-card" type="button" data-call-name="${escapeHtml(e.name)}" data-call-num="${escapeHtml(e.number)}">
+        <button class="emergency-card" type="button" data-call-name="${escapeHtml(trData(e.name))}" data-call-num="${escapeHtml(e.number)}">
           <div class="emergency-num">${escapeHtml(e.number)}</div>
-          <div class="emergency-label">${escapeHtml(e.name)}</div>
+          <div class="emergency-label">${escapeHtml(trData(e.name))}</div>
           ${hotlineStatusBadge(e)}
         </button>`
         )
         .join("")}
     </div>
 
-    <button class="non-emerg-card" type="button" data-call-name="${escapeHtml(h.non_emergency.name)}" data-call-num="${escapeHtml(h.non_emergency.number)}">
+    <button class="non-emerg-card" type="button" data-call-name="${escapeHtml(trData(h.non_emergency.name))}" data-call-num="${escapeHtml(h.non_emergency.number)}">
       <div>
-        <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(h.non_emergency.name)}</div>
-        <div class="card-sub">${escapeHtml(h.non_emergency.description)}</div>
+        <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(trData(h.non_emergency.name))}</div>
+        <div class="card-sub">${escapeHtml(trData(h.non_emergency.description))}</div>
         ${hotlineStatusBadge(h.non_emergency)}
       </div>
       <div style="font-size:1.375rem;font-weight:900;color:var(--pink);">${escapeHtml(h.non_emergency.number)}</div>
@@ -2794,11 +3344,11 @@ function renderHotlines() {
 
     <div class="section-heading">${escapeHtml(t("care_seniors_heading"))}</div>
     <div class="card">
-      <div style="font-weight:800;font-size:1.125rem;">${escapeHtml(h.care_for_seniors.name)}</div>
-      <p style="margin:6px 0;font-size:0.9375rem;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.description)}</p>
-      <p style="margin:0 0 6px;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(h.care_for_seniors.hours || "")}</p>
+      <div style="font-weight:800;font-size:1.125rem;">${escapeHtml(trData(h.care_for_seniors.name))}</div>
+      <p style="margin:6px 0;font-size:0.9375rem;color:var(--text-muted);">${escapeHtml(trData(h.care_for_seniors.description))}</p>
+      <p style="margin:0 0 6px;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(trData(h.care_for_seniors.hours || ""))}</p>
       <div style="margin:0 0 12px;">${hotlineStatusBadge(h.care_for_seniors)}</div>
-      <button class="btn-primary" style="font-size:1.1875rem;" type="button" data-call-name="${escapeHtml(h.care_for_seniors.name)}" data-call-num="${escapeHtml(h.care_for_seniors.number)}">
+      <button class="btn-primary" style="font-size:1.1875rem;" type="button" data-call-name="${escapeHtml(trData(h.care_for_seniors.name))}" data-call-num="${escapeHtml(h.care_for_seniors.number)}">
         📞 <span>${escapeHtml(h.care_for_seniors.number)}</span>
       </button>
     </div>
@@ -2807,10 +3357,10 @@ function renderHotlines() {
     ${h.my_benefits
       .map(
         (b) => `
-      <button class="hotline-row" type="button" data-call-name="${escapeHtml(b.name)}" data-call-num="${escapeHtml(b.number)}">
+      <button class="hotline-row" type="button" data-call-name="${escapeHtml(trData(b.name))}" data-call-num="${escapeHtml(b.number)}">
         <div>
-          <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(b.name)}</div>
-          <div class="card-sub">${escapeHtml(b.description)}</div>
+          <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(trData(b.name))}</div>
+          <div class="card-sub">${escapeHtml(trData(b.description))}</div>
           ${hotlineHoursLine(b)}
           ${hotlineStatusBadge(b)}
         </div>
@@ -2823,10 +3373,10 @@ function renderHotlines() {
     ${h.other_support
       .map(
         (b) => `
-      <button class="hotline-row" type="button" data-call-name="${escapeHtml(b.name)}" data-call-num="${escapeHtml(b.number)}">
+      <button class="hotline-row" type="button" data-call-name="${escapeHtml(trData(b.name))}" data-call-num="${escapeHtml(b.number)}">
         <div>
-          <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(b.name)}</div>
-          <div class="card-sub">${escapeHtml(b.description)}</div>
+          <div style="font-weight:800;font-size:1.0625rem;">${escapeHtml(trData(b.name))}</div>
+          <div class="card-sub">${escapeHtml(trData(b.description))}</div>
           ${hotlineHoursLine(b)}
           ${hotlineStatusBadge(b)}
         </div>
@@ -2873,8 +3423,10 @@ function render() {
     default:
       html = renderHome();
   }
-  document.documentElement.lang = appState.data.language || "en";
+  const activeLang = appState.data.language || "en";
+  document.documentElement.lang = activeLang;
   container.innerHTML = html;
+  applyCachedAutoTranslationsToDom(container, activeLang);
   if (window.location.hash !== `#${appState.route}`) {
     window.history.replaceState(window.history.state, "", `#${appState.route}`);
   }
@@ -2882,6 +3434,7 @@ function render() {
   document.getElementById("appShell").classList.toggle("login-route", appState.route === "login");
   updateBottomNav();
   bindDynamicHandlers();
+  scheduleAdaptivePageTranslate(activeLang);
 }
 
 /* ---------- Modals & Actions ---------- */
@@ -2903,6 +3456,9 @@ function openModal(html, labelledBy = null, describedBy = null) {
     backdrop.removeAttribute("aria-describedby");
   }
   backdrop.classList.remove("hidden");
+  const modalLang = appState.data.language || "en";
+  applyCachedAutoTranslationsToDom(content, modalLang);
+  scheduleAdaptivePageTranslate(modalLang, content);
 }
 
 function closeModal() {
@@ -2970,6 +3526,14 @@ async function askAssistant(question, letterContext = null, options = {}) {
   if (!question || !question.trim()) return;
   if (!options.silent) showToast(t("thinking_toast"));
   try {
+    const historyPayload = (appState.askHistory || [])
+      .slice(-4)
+      .filter((turn) => turn && typeof turn.question === "string" && turn.question.trim())
+      .map((turn) => ({
+        question: turn.question.trim().slice(0, 200),
+        heading: String(turn.heading || "").slice(0, 160),
+        summary: String(turn.spoken_summary || "").slice(0, 300),
+      }));
     const res = await fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -2979,7 +3543,9 @@ async function askAssistant(question, letterContext = null, options = {}) {
         language: appState.data.language,
         letter_context: safeLetterContext(letterContext),
         page_context: options.pageContext || currentVoicePageContext(),
+        history: options.forceLanguage ? [] : historyPayload,
         defer_actions: Boolean(options.deferActions),
+        force_language: Boolean(options.forceLanguage),
       }),
     });
     if (!res.ok) throw new Error(`Assistant request failed with HTTP ${res.status}.`);
@@ -3015,6 +3581,10 @@ async function askAssistant(question, letterContext = null, options = {}) {
     }
     if (options.voiceAssistant) {
       if (letterContext) data.letter_context = safeLetterContext(letterContext);
+      if (!data.needs_repeat) {
+        appState.askHistory.push(data);
+        appState.askResult = data;
+      }
       showGlobalVoiceAnswer(question, data);
       return data;
     }
@@ -3024,7 +3594,7 @@ async function askAssistant(question, letterContext = null, options = {}) {
       return data;
     }
     if (data.needs_repeat && data.spoken_summary && !options.silent) {
-      speakText(data.spoken_summary, data.detected_language || appState.data.language || "en");
+      speakText(data.spoken_summary, null, data.detected_language || appState.data.language || "en");
     }
     if (letterContext) data.letter_context = letterContext;
     appState.askResult = data;
@@ -3125,28 +3695,28 @@ function showGlobalVoiceAnswer(question, result) {
         <h2 class="page-title" id="voiceAssistantTitle">${escapeHtml(state.state === "confirmation" ? t("voice_confirm_todo_title") : t("voice_answer_title"))}</h2>
         <button class="speaker-btn" type="button" id="voiceAnswerSpeakBtn" aria-label="${escapeHtml(t("read_to_me"))}">${speakerIconSvg()}</button>
       </div>
-      <p class="voice-question-text">${escapeHtml(question)}</p>
+      <p class="voice-question-text">${escapeHtml(trData(question))}</p>
       ${
         actionTodo
           ? `<div class="card voice-confirm-card">
-               <strong>${escapeHtml(actionTodo.title)}</strong>
-               <span>${escapeHtml(actionTodo.due_date || t("soon"))} · ${escapeHtml(actionTodo.where || t("time_to_confirm"))}</span>
+               <strong>${escapeHtml(trData(actionTodo.title))}</strong>
+               <span>${escapeHtml(trData(actionTodo.due_date || "Soon"))} · ${escapeHtml(trData(actionTodo.where || "To confirm"))}${actionTodo.frequency && actionTodo.frequency !== "One-time" ? ` · ${escapeHtml(trData(actionTodo.frequency))}` : ""}</span>
                <div class="btn-row-2">
                  <button class="btn-sm-solid" type="button" id="confirmVoiceTodoBtn">${escapeHtml(t("voice_confirm_todo"))}</button>
                  <button class="btn-sm-outline" type="button" id="cancelVoiceTodoBtn">${escapeHtml(t("cancel"))}</button>
                </div>
              </div>`
-          : `<h3 class="answer-heading">${escapeHtml(result.heading || t("voice_answer_title"))}</h3>
+          : `<h3 class="answer-heading">${escapeHtml(trData(result.heading || t("voice_answer_title")))}</h3>
              <div class="step-list">
                ${(result.items || []).slice(0, 4).map((item, index) => `
                  <div class="step-item">
                    <span class="step-num">${index + 1}</span>
-                   <div><strong>${escapeHtml(item.lead || "")}</strong> ${escapeHtml(item.text || "")}</div>
+                   <div><strong>${escapeHtml(trData(item.lead || ""))}</strong> <span>${escapeHtml(trData(item.text || ""))}</span></div>
                  </div>`).join("")}
              </div>`
       }
-      ${suggestedActions.length ? `<div class="voice-suggested-actions">${suggestedActions.map((item) => `<button class="btn-sm-outline" type="button" data-voice-nav="${escapeHtml(item.link_route)}">${escapeHtml(item.link_label)}</button>`).join("")}</div>` : ""}
-      <p class="card-sub" id="voiceStatusText" role="status" aria-live="polite">${escapeHtml(actionTodo ? t("voice_confirm_todo_prompt", { title: actionTodo.title }) : result.spoken_summary || "")}</p>
+      ${suggestedActions.length ? `<div class="voice-suggested-actions">${suggestedActions.map((item) => `<button class="btn-sm-outline" type="button" data-voice-nav="${escapeHtml(item.link_route)}">${escapeHtml(trData(item.link_label))}</button>`).join("")}</div>` : ""}
+      <p class="card-sub" id="voiceStatusText" role="status" aria-live="polite">${escapeHtml(actionTodo ? t("voice_confirm_todo_prompt", { title: trData(actionTodo.title) }) : trData(result.spoken_summary || ""))}</p>
       <div class="voice-answer-actions">
         <button class="btn-sm-outline" type="button" id="voiceReplayBtn">${escapeHtml(t("voice_replay"))}</button>
         <button class="btn-sm-outline" type="button" id="voiceStopReadingBtn">${escapeHtml(t("voice_stop_reading"))}</button>
@@ -3155,9 +3725,12 @@ function showGlobalVoiceAnswer(question, result) {
       </div>
     </div>`;
 
+  const modalLang = appState.data.language || "en";
+  applyCachedAutoTranslationsToDom(content, modalLang);
+  scheduleAdaptivePageTranslate(modalLang, content);
   const summary = actionTodo
-    ? t("voice_confirm_todo_prompt", { title: actionTodo.title })
-    : result.spoken_summary || result.heading || "";
+    ? t("voice_confirm_todo_prompt", { title: trData(actionTodo.title) })
+    : trData(result.spoken_summary || result.heading || "");
   const speakAnswer = () => speakText(summary, document.getElementById("voiceAnswerSpeakBtn"), result.detected_language || appState.data.language);
   document.getElementById("voiceAnswerSpeakBtn").addEventListener("click", speakAnswer);
   document.getElementById("voiceReplayBtn").addEventListener("click", () => {
@@ -3245,49 +3818,107 @@ function toggleGlobalVoiceAssistant(restart = false, options = {}) {
   openVoiceModal("ask", { global: true, ...options });
 }
 
+function ensureLetterFamilyKey(letter) {
+  if (!letter || typeof letter !== "object") return "";
+  if (letter.id) return `id:${letter.id}`;
+  if (letter.scan_history_id) return `scan:${letter.scan_history_id}`;
+  if (!letter._cacheGroup) {
+    appState._letterSeq = (appState._letterSeq || 0) + 1;
+    letter._cacheGroup = `tmp:${appState._letterSeq}`;
+  }
+  return letter._cacheGroup;
+}
+
+function getCachedLetterForLang(letter, language) {
+  const key = ensureLetterFamilyKey(letter);
+  return key ? appState.letterLangCache[`${key}|${language}`] || null : null;
+}
+
+function storeCachedLetterForLang(letter, language, value) {
+  const key = ensureLetterFamilyKey(letter);
+  if (!key || !value || typeof value !== "object") return;
+  value._cacheGroup = value._cacheGroup || key;
+  appState.letterLangCache[`${key}|${language}`] = value;
+}
+
 async function applyLanguageChange(language) {
   stopSpeech();
+  const prevLang = appState.data.language || "en";
   appState.data.language = language;
+  appState.switchingLanguage = true;
   document.documentElement.lang = language;
+
+  let letterPromise = Promise.resolve();
+  if (appState.scannedLetter) {
+    storeCachedLetterForLang(appState.scannedLetter, prevLang, appState.scannedLetter);
+    const cachedLetter = getCachedLetterForLang(appState.scannedLetter, language);
+    if (cachedLetter) {
+      appState.scannedLetter = cachedLetter;
+      appState.translatingLetter = false;
+    } else {
+      appState.translatingLetter = true;
+      const sourceLetter = appState.scannedLetter;
+      const famKey = ensureLetterFamilyKey(sourceLetter);
+      letterPromise = fetch("/api/translate-letter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ letter: sourceLetter, language }),
+      })
+        .then(async (trRes) => {
+          if (trRes.ok) {
+            const next = await trRes.json();
+            next._cacheGroup = famKey;
+            storeCachedLetterForLang(next, language, next);
+            appState.scannedLetter = next;
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          appState.translatingLetter = false;
+          render();
+        });
+    }
+  }
   render();
 
   try {
-    const res = await fetch("/api/language", {
+    const langPromise = fetch("/api/language", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ language }),
-    });
-    if (res.ok) {
+    }).then(async (res) => {
+      if (!res.ok) return;
       const payload = await res.json();
       if (payload.evaluated_benefits) appState.data.evaluated_benefits = payload.evaluated_benefits;
       if (payload.hotlines) appState.data.hotlines = payload.hotlines;
       if (payload.sample_letters) appState.samples = payload.sample_letters;
       if (payload.todos) appState.data.todos = payload.todos;
-    }
+      if (Array.isArray(payload.scanned_history)) appState.data.scanned_history = payload.scanned_history;
+      render();
+    });
 
-    if (appState.scannedLetter) {
-      const trRes = await fetch("/api/translate-letter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ letter: appState.scannedLetter, language }),
-      });
-      if (trRes.ok) {
-        appState.scannedLetter = await trRes.json();
-      }
-    }
-
+    let askPromise = Promise.resolve();
     if (appState.askResult && appState.askResult.question) {
       const nextLetterCtx = appState.askResult.letter_context
         ? (appState.scannedLetter || appState.askResult.letter_context)
         : null;
-      await askAssistant(
+      const runAsk = askAssistant(
         appState.askResult.question,
         nextLetterCtx,
-        { silent: true, keepRoute: true }
+        { silent: true, keepRoute: true, deferActions: true, forceLanguage: true }
       );
+      if (appState.route === "ask") {
+        askPromise = runAsk;
+      } else {
+        runAsk.then(() => render()).catch(() => {});
+      }
     }
+
+    await Promise.all([langPromise, letterPromise, askPromise]);
   } catch (_) {}
 
+  appState.switchingLanguage = false;
+  appState.translatingLetter = false;
   render();
   showToast(t("lang_switched"));
 }
@@ -3319,6 +3950,9 @@ function openVoiceModal(mode = "ask", options = {}) {
   let transcribeOnStop = false;
   let autoSubmitOnTranscript = false;
   let recordingTimeout = null;
+  let recordingCountdownTimer = null;
+  let vadInterval = null;
+  let audioCtx = null;
   let transcriptionAbortController = null;
   let recordingStarting = false;
   let cancelRecordingStart = false;
@@ -3326,6 +3960,8 @@ function openVoiceModal(mode = "ask", options = {}) {
   let todoTitleEdited = false;
   let todoWhenEdited = false;
   let todoWhereEdited = false;
+  let parsedTodoMeta = null;
+  let hasParsedTodo = false;
   if (globalMode) {
     voiceState.active = true;
     voiceState.state = "requesting";
@@ -3371,6 +4007,10 @@ function openVoiceModal(mode = "ask", options = {}) {
     if (globalMode) {
       showGlobalVoiceError(message === t("voice_no_speech") ? t("voice_record_too_short") : message);
     } else setVoiceStatus(message, "error");
+    if (message === t("voice_permission_denied") || message === t("voice_mic_secure")) {
+      const notice = document.getElementById("voiceRecordNotice");
+      if (notice) notice.textContent = t("voice_permission_help");
+    }
   };
 
   openModal(`
@@ -3379,9 +4019,13 @@ function openVoiceModal(mode = "ask", options = {}) {
         ? `<div class="listening-pulse" aria-hidden="true">${micIconSvg(34)}</div>`
         : `<button class="listening-pulse" type="button" id="voiceMicBtn" aria-label="${escapeHtml(t("tap_to_speak"))}" aria-pressed="false">${micIconSvg(34)}</button>`}
       <h2 id="voiceAssistantTitle" style="margin:0 0 6px;font-size:1.4375rem;">${isTodo ? escapeHtml(t("voice_say_todo")) : escapeHtml(t("voice_starting_title"))}</h2>
-      <p class="card-sub" id="voiceStatusText" role="status" aria-live="polite" style="margin-bottom:14px;">
+      <p class="card-sub" id="voiceStatusText" role="status" aria-live="polite" style="margin-bottom:10px;">
         ${escapeHtml(t("voice_requesting_mic"))}
       </p>
+      <div class="voice-progress-wrap hidden" id="voiceRecordProgressWrap" aria-hidden="true">
+        <div class="voice-progress-track"><div class="voice-progress-fill" id="voiceRecordProgressBar"></div></div>
+        <div class="voice-progress-meta" id="voiceRecordCountdown">30s</div>
+      </div>
       ${globalMode ? "" : `<form id="voiceFallbackForm">
         <div class="form-field" style="text-align:left;">
           <input id="voiceInputBox" type="text" placeholder="${escapeHtml(isTodo ? t("voice_todo_placeholder") : t("voice_ask_placeholder"))}" required />
@@ -3427,7 +4071,10 @@ function openVoiceModal(mode = "ask", options = {}) {
   };
 
   if (isTodo) {
-    document.getElementById("voiceInputBox")?.addEventListener("input", () => { todoTitleEdited = true; });
+    document.getElementById("voiceInputBox")?.addEventListener("input", () => {
+      todoTitleEdited = true;
+      parsedTodoMeta = null;
+    });
     document.getElementById("todoDueInput")?.addEventListener("input", () => { todoWhenEdited = true; });
     document.getElementById("todoWhereInput")?.addEventListener("input", () => { todoWhereEdited = true; });
   }
@@ -3437,6 +4084,7 @@ function openVoiceModal(mode = "ask", options = {}) {
     const text = (rawText || "").trim();
     if (!text || todoParseInFlight) return;
     todoParseInFlight = true;
+    parsedTodoMeta = null;
     setVoiceStatus(t("voice_transcribing"));
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -3456,6 +4104,11 @@ function openVoiceModal(mode = "ask", options = {}) {
       if (taskInput && !todoTitleEdited) taskInput.value = result.todo.title || text;
       if (whenInput && !todoWhenEdited) whenInput.value = result.todo.due_date || "";
       if (whereInput && !todoWhereEdited) whereInput.value = result.todo.where || "";
+      parsedTodoMeta = {
+        frequency: result.todo.frequency || "One-time",
+        tags: Array.isArray(result.todo.tags) ? result.todo.tags : [],
+      };
+      hasParsedTodo = true;
       setVoiceStatus(t("voice_todo_details_ready"));
     } catch (error) {
       console.error("Could not extract the spoken to-do details.", error);
@@ -3505,7 +4158,28 @@ function openVoiceModal(mode = "ask", options = {}) {
 
   const recordVoiceBtn = document.getElementById("recordVoiceBtn");
   const voiceMicBtn = document.getElementById("voiceMicBtn");
+  const stopRecordingMonitors = () => {
+    if (recordingTimeout) {
+      clearTimeout(recordingTimeout);
+      recordingTimeout = null;
+    }
+    if (recordingCountdownTimer) {
+      clearInterval(recordingCountdownTimer);
+      recordingCountdownTimer = null;
+    }
+    if (vadInterval) {
+      clearInterval(vadInterval);
+      vadInterval = null;
+    }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (_) {}
+      audioCtx = null;
+    }
+    const wrap = document.getElementById("voiceRecordProgressWrap");
+    if (wrap) wrap.classList.add("hidden");
+  };
   const releaseMediaStream = () => {
+    stopRecordingMonitors();
     if (mediaStream) {
       mediaStream.getTracks().forEach((track) => track.stop());
       mediaStream = null;
@@ -3564,10 +4238,7 @@ function openVoiceModal(mode = "ask", options = {}) {
   const stopCloudRecording = (shouldTranscribe) => {
     transcribeOnStop = shouldTranscribe;
     if (!shouldTranscribe) cancelRecordingStart = true;
-    if (recordingTimeout) {
-      clearTimeout(recordingTimeout);
-      recordingTimeout = null;
-    }
+    stopRecordingMonitors();
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
       if (shouldTranscribe) {
         setRecordButton(t("voice_transcribing"), true);
@@ -3595,6 +4266,7 @@ function openVoiceModal(mode = "ask", options = {}) {
               : "webm";
     formData.append("audio", blob, `voice-recording.${extension}`);
     formData.append("language", "auto");
+    formData.append("ui_language", appState.data.language || "en");
 
     transcriptionAbortController = new AbortController();
     const requestController = transcriptionAbortController;
@@ -3607,7 +4279,7 @@ function openVoiceModal(mode = "ask", options = {}) {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         console.error(`Voice transcription failed with HTTP ${response.status}:`, result.error || "");
-        if (response.status === 503 && SpeechRec && autoSubmit) {
+        if (response.status === 503 && SpeechRec) {
           startSpeechRecognitionWithPermission();
           return;
         }
@@ -3673,7 +4345,7 @@ function openVoiceModal(mode = "ask", options = {}) {
       }
 
       const Recorder = window.MediaRecorder;
-      const supportedTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/aac"];
+      const supportedTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/ogg", "audio/mp4", "audio/aac"];
       const mimeType = supportedTypes.find(
         (type) => typeof Recorder.isTypeSupported === "function" && Recorder.isTypeSupported(type)
       );
@@ -3682,15 +4354,98 @@ function openVoiceModal(mode = "ask", options = {}) {
       recorder.ondataavailable = (event) => {
         if (event.data && event.data.size > 0) audioChunks.push(event.data);
       };
-      recorder.onstart = () => {
+      let recordingTimersStarted = false;
+      const beginRecordingTimers = () => {
+        if (recordingTimersStarted) return;
+        recordingTimersStarted = true;
         recordingStartedAt = Date.now();
         setRecordButton(t("voice_stop_audio"));
         setVoiceStatus(
-          globalMode && holdToTalk ? t("voice_hold_release") : t("voice_recording"),
+          globalMode && holdToTalk ? t("voice_hold_release") : t("voice_countdown_left", { sec: 30 }),
           "listening"
         );
-        recordingTimeout = setTimeout(() => stopCloudRecording(true), 30_000);
+        const progressWrap = document.getElementById("voiceRecordProgressWrap");
+        const progressBar = document.getElementById("voiceRecordProgressBar");
+        const countdownEl = document.getElementById("voiceRecordCountdown");
+        if (progressWrap) progressWrap.classList.remove("hidden");
+        if (progressBar) progressBar.style.width = "100%";
+        if (countdownEl) countdownEl.textContent = "30s";
+
+        const maxMs = 30_000;
+        if (recordingCountdownTimer) clearInterval(recordingCountdownTimer);
+        recordingCountdownTimer = setInterval(() => {
+          const barEl = document.getElementById("voiceRecordProgressBar");
+          const secEl = document.getElementById("voiceRecordCountdown");
+          if (!secEl && !barEl) {
+            clearInterval(recordingCountdownTimer);
+            recordingCountdownTimer = null;
+            return;
+          }
+          const elapsed = Date.now() - recordingStartedAt;
+          const remainingMs = Math.max(0, maxMs - elapsed);
+          const remainingSec = Math.ceil(remainingMs / 1000);
+          if (barEl) barEl.style.width = `${Math.max(0, (remainingMs / maxMs) * 100)}%`;
+          if (secEl) secEl.textContent = `${remainingSec}s`;
+          if (!holdToTalk && mediaRecorder && mediaRecorder.state === "recording") {
+            setVoiceStatus(t("voice_countdown_left", { sec: remainingSec }));
+          }
+        }, 250);
+
+        // Automatic end-of-speech silence detection (VAD) when tapping to talk
+        if (!holdToTalk && mediaStream) {
+          const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextCtor) {
+            try {
+              audioCtx = new AudioContextCtor();
+              if (typeof audioCtx.resume === "function") {
+                audioCtx.resume().catch(() => {});
+              }
+              const source = audioCtx.createMediaStreamSource(mediaStream);
+              const analyser = audioCtx.createAnalyser();
+              analyser.fftSize = 1024;
+              source.connect(analyser);
+              const samples = new Float32Array(analyser.fftSize);
+              let noiseFloor = 0.008;
+              let speechFrames = 0;
+              let hasSpoken = false;
+              let lastSpeechAt = Date.now();
+              const startedAt = Date.now();
+
+              vadInterval = setInterval(() => {
+                if (!mediaRecorder || mediaRecorder.state !== "recording") return;
+                analyser.getFloatTimeDomainData(samples);
+                let sum = 0;
+                for (let i = 0; i < samples.length; i += 1) sum += samples[i] * samples[i];
+                const rms = Math.sqrt(sum / samples.length);
+                const now = Date.now();
+                const elapsed = now - startedAt;
+                if (elapsed < 350) {
+                  noiseFloor = Math.min(0.025, Math.max(0.004, rms * 0.9));
+                  return;
+                }
+                const speechThreshold = Math.max(0.016, noiseFloor * 2.3);
+                if (rms >= speechThreshold) {
+                  speechFrames += 1;
+                  if (speechFrames >= 2) hasSpoken = true;
+                  lastSpeechAt = now;
+                } else {
+                  speechFrames = 0;
+                  noiseFloor = noiseFloor * 0.96 + rms * 0.04;
+                }
+                if (hasSpoken && now - lastSpeechAt >= 1350 && elapsed >= 700) {
+                  stopCloudRecording(true);
+                } else if (!hasSpoken && elapsed >= 8500) {
+                  stopCloudRecording(true);
+                }
+              }, 100);
+            } catch (_) {
+              audioCtx = null;
+            }
+          }
+        }
+        recordingTimeout = setTimeout(() => stopCloudRecording(true), maxMs);
       };
+      recorder.onstart = beginRecordingTimers;
       recorder.onstop = async () => {
         const shouldTranscribe = transcribeOnStop;
         const shouldAutoSubmit = autoSubmitOnTranscript;
@@ -3725,6 +4480,9 @@ function openVoiceModal(mode = "ask", options = {}) {
         setRecordButton(t("voice_record_audio"));
       };
       recorder.start(250);
+      if (recorder.state === "recording") {
+        beginRecordingTimers();
+      }
       recordingStarting = false;
     } catch (error) {
       recordingStarting = false;
@@ -3761,10 +4519,22 @@ function openVoiceModal(mode = "ask", options = {}) {
     }
 
     const submitButton = document.getElementById("voiceSubmitBtn");
-    const due = document.getElementById("todoDueInput")?.value.trim() || "Soon";
-    const where = document.getElementById("todoWhereInput")?.value.trim() || "To confirm";
+    const rawDue = document.getElementById("todoDueInput")?.value.trim() || "";
+    const rawWhere = document.getElementById("todoWhereInput")?.value.trim() || "";
+    const due = rawDue || "Soon";
+    const where = rawWhere || "To confirm";
     if (submitButton) submitButton.disabled = true;
-    const created = await createTodo(text, due, where, "One-time");
+    const shouldSmartParse = !hasParsedTodo || (!todoTitleEdited && !parsedTodoMeta);
+    const created = await createTodo(
+      text,
+      due,
+      where,
+      parsedTodoMeta?.frequency || "One-time",
+      parsedTodoMeta?.tags || [],
+      shouldSmartParse
+        ? { smartParse: true, dueCustomized: todoWhenEdited && Boolean(rawDue), whereCustomized: todoWhereEdited && Boolean(rawWhere) }
+        : {}
+    );
     if (created.ok) closeModal();
     else {
       if (submitButton) submitButton.disabled = false;
@@ -3778,6 +4548,7 @@ function openVoiceModal(mode = "ask", options = {}) {
       return;
     }
     stopRec();
+    document.getElementById("voiceRecordProgressWrap")?.classList.add("hidden");
     intentionalStop = false;
     receivedFinalResult = false;
     latestTranscript = "";
@@ -3789,14 +4560,22 @@ function openVoiceModal(mode = "ask", options = {}) {
       const langMap = { en: "en-SG", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
       activeRecognition.lang = overrideLang || langMap[appState.data.language || "en"] || "en-SG";
       activeRecognition.interimResults = true;
+      activeRecognition.continuous = Boolean(globalMode && holdToTalk);
       activeRecognition.onstart = () => {
         setRecordButton(t("voice_stop_audio"));
         setVoiceStatus(globalMode && holdToTalk ? t("voice_hold_release") : t("voice_recording"), "listening");
         voiceMicBtn?.setAttribute("aria-pressed", "true");
       };
       activeRecognition.onresult = async (event) => {
-        const transcript = Array.from(event.results).map((result) => result[0].transcript).join(" ");
-        latestTranscript = transcript.trim();
+        let finalText = "";
+        let interimText = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          const res = event.results[i];
+          const piece = res[0]?.transcript || "";
+          if (res.isFinal) finalText += `${piece} `;
+          else interimText += `${piece} `;
+        }
+        latestTranscript = `${finalText}${interimText}`.replace(/\s+/g, " ").trim();
         const input = document.getElementById("voiceInputBox");
         if (input && !globalMode && !todoTitleEdited) input.value = latestTranscript;
         if (event.results[event.results.length - 1].isFinal && latestTranscript && !globalMode) {
@@ -3807,7 +4586,7 @@ function openVoiceModal(mode = "ask", options = {}) {
           }
           setRecordButton(t("voice_record_audio"));
           voiceMicBtn?.setAttribute("aria-pressed", "false");
-          if (isTodo) await submitTranscript(latestTranscript);
+          if (isTodo || !globalMode) await submitTranscript(latestTranscript);
           else setVoiceStatus(t("voice_transcript_ready"));
         }
       };
@@ -3816,9 +4595,12 @@ function openVoiceModal(mode = "ask", options = {}) {
         console.error("Speech recognition failed.", event.error);
         if (event.error === "language-unavailable" && !retriedFallbackLang) {
           retriedFallbackLang = true;
-          const fallbackMap = { en: "en-US", zh: "zh-CN", ms: "ms-MY", ta: "ta-IN" };
-          startSpeechRecognition(fallbackMap[appState.data.language || "en"] || navigator.language || "en-US");
-          return;
+          const fallbackMap = { en: "en-US", zh: "zh-CN", ms: "id-ID", ta: "en-SG" };
+          const nextLang = fallbackMap[appState.data.language || "en"] || navigator.language || "en-US";
+          if (nextLang !== activeRecognition.lang) {
+            startSpeechRecognition(nextLang);
+            return;
+          }
         }
         recognitionFailed = true;
         const message = ["not-allowed", "service-not-allowed"].includes(event.error)
@@ -3833,11 +4615,10 @@ function openVoiceModal(mode = "ask", options = {}) {
         setRecordButton(t("voice_record_audio"));
         voiceMicBtn?.setAttribute("aria-pressed", "false");
         if (globalMode) {
-          if (globalStopRequested) {
-            globalStopRequested = false;
-            if (latestTranscript) await submitTranscript(latestTranscript);
-            else showGlobalVoiceError(t("voice_record_too_short"));
-          } else if (!latestTranscript && !recognitionFailed) {
+          globalStopRequested = false;
+          if (latestTranscript) {
+            await submitTranscript(latestTranscript);
+          } else if (!recognitionFailed) {
             showGlobalVoiceError(t("voice_record_too_short"));
           }
           return;
@@ -3853,7 +4634,7 @@ function openVoiceModal(mode = "ask", options = {}) {
         }
         if (latestTranscript) {
           receivedFinalResult = true;
-          if (isTodo) await submitTranscript(latestTranscript);
+          if (isTodo || !globalMode) await submitTranscript(latestTranscript);
           else setVoiceStatus(t("voice_transcript_ready"));
           return;
         }
@@ -3909,8 +4690,13 @@ function openVoiceModal(mode = "ask", options = {}) {
 
   const startVoiceInput = () => {
     stopSpeech();
+    if (isTodo) {
+      todoTitleEdited = false;
+      todoWhenEdited = false;
+      todoWhereEdited = false;
+    }
     if (useAutoDetectMic || !SpeechRec) {
-      startCloudRecording({ autoSubmit: globalMode });
+      startCloudRecording({ autoSubmit: globalMode || !isTodo });
     } else {
       startSpeechRecognitionWithPermission();
     }
@@ -4138,6 +4924,11 @@ async function scanUploadedFile(file) {
     const data = await res.json();
     if (res.ok) {
       appState.scannedLetter = data;
+      appState.translatingLetter = false;
+      storeCachedLetterForLang(data, appState.data.language || "en", data);
+      if (Array.isArray(data.scanned_history)) {
+        appState.data.scanned_history = data.scanned_history;
+      }
       if (data.preview_data_url) {
         appState.scannedPhotoUrl = data.preview_data_url;
       }
@@ -4607,6 +5398,11 @@ function bindDynamicHandlers() {
             closeModal();
             render();
             showToast(t("deleted_todo_toast"));
+          } else if (res.status === 404) {
+            appState.data.todos = (appState.data.todos || []).filter((x) => x.id !== id);
+            closeModal();
+            render();
+            showToast(t("deleted_todo_toast"));
           } else {
             confirmBtn.disabled = false;
             showToast(t("delete_todo_error"));
@@ -4691,8 +5487,60 @@ function bindDynamicHandlers() {
     });
   }
 
-  document.querySelectorAll("[data-sample-letter]").forEach((el) => {
-    el.addEventListener("click", () => scanSampleLetter(el.getAttribute("data-sample-letter")));
+  document.querySelectorAll("[data-open-scan-id]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const scanId = el.getAttribute("data-open-scan-id");
+      const rec = (appState.data.scanned_history || []).find((x) => x.id === scanId);
+      if (!rec) return;
+      const targetLang = appState.data.language || "en";
+      const cached = getCachedLetterForLang(rec, targetLang);
+      if (cached) {
+        appState.translatingLetter = false;
+        appState.scannedLetter = cached;
+        appState.scannedPhotoUrl = cached.preview_data_url || rec.preview_data_url || null;
+        navigate("letter-result");
+        return;
+      }
+      appState.scannedLetter = rec;
+      appState.scannedPhotoUrl = rec.preview_data_url || null;
+      appState.translatingLetter = true;
+      navigate("letter-result");
+      try {
+        const trRes = await fetch("/api/translate-letter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ letter: rec, language: targetLang }),
+        });
+        if (trRes.ok) {
+          const nextLetter = await trRes.json();
+          storeCachedLetterForLang(rec, targetLang, nextLetter);
+          appState.scannedLetter = nextLetter;
+          appState.scannedPhotoUrl = nextLetter.preview_data_url || rec.preview_data_url || null;
+        }
+      } catch (_) {}
+      appState.translatingLetter = false;
+      if (appState.route === "letter-result") render();
+    });
+  });
+
+  document.querySelectorAll("[data-delete-scan-id]").forEach((el) => {
+    el.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const scanId = el.getAttribute("data-delete-scan-id");
+      if (!scanId) return;
+      try {
+        const res = await fetch(`/api/scan-history/${encodeURIComponent(scanId)}`, { method: "DELETE" });
+        if (res.ok) {
+          const data = await res.json();
+          appState.data.scanned_history = data.scanned_history || [];
+          render();
+          showToast(t("scan_history_deleted"));
+        } else if (res.status === 404) {
+          appState.data.scanned_history = (appState.data.scanned_history || []).filter((x) => x.id !== scanId);
+          render();
+        }
+      } catch (_) {}
+    });
   });
 
   // Letter Result actions
@@ -4700,10 +5548,17 @@ function bindDynamicHandlers() {
   if (addLetterTodoBtn && appState.scannedLetter) {
     addLetterTodoBtn.addEventListener("click", async () => {
       const st = appState.scannedLetter.suggested_todo || {};
+      const looksLikeRawFilename = (val) => /\.(?:jpe?g|png|webp|gif|bmp|heic|heif|pdf)\b/i.test(String(val || ""));
+      const cleanTitle = st.title && !looksLikeRawFilename(st.title)
+        ? st.title
+        : t("review_scanned_letter");
+      const cleanWhere = st.where && !looksLikeRawFilename(st.where)
+        ? st.where
+        : (!looksLikeRawFilename(appState.scannedLetter.sender) ? appState.scannedLetter.sender : "Check letter contact");
       await createTodo(
-        st.title || `${appState.scannedLetter.letter_type}: ${appState.scannedLetter.sender}`,
+        cleanTitle,
         st.due_date || appState.scannedLetter.dated || "Soon",
-        st.where || appState.scannedLetter.sender || "See letter",
+        cleanWhere || "Check letter contact",
         st.frequency || "One-time",
         st.tags || []
       );

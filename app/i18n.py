@@ -121,7 +121,7 @@ PHRASE_MAP: dict[str, dict[str, str]] = {
         "Not urgent, but need a ride to hospital": "情况不紧急，但需要送往医院",
         "AIC & Silver Generation Office": "护联中心（AIC）与银发族办事处",
         "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "协助居家护理、疗养、乐龄中心及各项补助。提供英语、华语、马来语、淡米尔语服务。",
-        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "周一至周五 8:30am–8:30pm · 周六 8:30am–4:00pm",
+        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "周一至周五 上午8:30–晚上8:30 · 周六 上午8:30–下午4:00",
         "CPF Board": "公积金局（CPF）",
         "CPF LIFE payouts": "CPF LIFE 终身入息查询",
         "CHAS": "社保援助计划（CHAS）",
@@ -240,8 +240,8 @@ PHRASE_MAP: dict[str, dict[str, str]] = {
         "Non-emergency ambulance": "Ambulans bukan kecemasan",
         "Not urgent, but need a ride to hospital": "Tidak kecemasan, tetapi perlu ke hospital",
         "AIC & Silver Generation Office": "AIC & Pejabat Generasi Perak",
-        "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "Bantuan penjagaan di rumah, kejururawatan, pusat warga emas & skim bantuan. English, 华语, Melayu, தமிழ்.",
-        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "Isn–Jum 8.30pg–8.30mlm · Sab 8.30pg–4.00ptg",
+        "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "Bantuan penjagaan di rumah, kejururawatan, pusat warga emas & skim bantuan. Bahasa Inggeris, Cina, Melayu, Tamil.",
+        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "Isn–Jum 8.30 pagi–8.30 malam · Sab 8.30 pagi–4 petang",
         "CPF Board": "Lembaga CPF",
         "CPF LIFE payouts": "Bayaran CPF LIFE",
         "CHAS": "CHAS",
@@ -360,8 +360,8 @@ PHRASE_MAP: dict[str, dict[str, str]] = {
         "Non-emergency ambulance": "அவசரமில்லாத ஆம்புலன்ஸ்",
         "Not urgent, but need a ride to hospital": "அவசரமில்லை, ஆனால் மருத்துவமனைக்குச் செல்ல வேண்டும்",
         "AIC & Silver Generation Office": "AIC & மூத்தோர் தலைமுறை அலுவலகம்",
-        "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "வீட்டுப் பராமரிப்பு, செவிலியர் உதவி, மூத்தோர் மையங்கள் மற்றும் திட்டங்களுக்கான உதவி. English, 华语, Melayu, தமிழ்.",
-        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "திங்கள்–வெள்ளி 8.30am–8.30pm · சனி 8.30am–4pm",
+        "Help with care at home, nursing, senior centres and schemes. English, 华语, Melayu, தமிழ்.": "வீட்டுப் பராமரிப்பு, செவிலியர் உதவி, மூத்தோர் மையங்கள் மற்றும் திட்டங்களுக்கான உதவி. ஆங்கிலம், சீனம், மலாய், தமிழ்.",
+        "Mon–Fri 8.30am–8.30pm · Sat 8.30am–4pm": "திங்கள்–வெள்ளி காலை 8.30–இரவு 8.30 · சனி காலை 8.30–மாலை 4",
         "CPF Board": "CPF வாரியம்",
         "CPF LIFE payouts": "CPF LIFE தொகை விவரம்",
         "CHAS": "CHAS",
@@ -959,11 +959,18 @@ TODO_TERM_GROUPS: list[dict[str, str]] = [
     {"en": "Polyclinic", "zh": "综合诊疗所", "ms": "Poliklinik", "ta": "பாலிகிளினிக்"},
     {"en": "Clinic", "zh": "诊所", "ms": "Klinik", "ta": "கிளினிக்"},
     {"en": "Hospital", "zh": "医院", "ms": "Hospital", "ta": "மருத்துவமனை"},
+    {"en": "Electricity Bill", "zh": "电费账单", "ms": "Bil Elektrik", "ta": "மின்சார கட்டண பில்"},
+    {"en": "Water Bill", "zh": "水费账单", "ms": "Bil Air", "ta": "தண்ணீர் கட்டண பில்"},
+    {"en": "Utilities Bill", "zh": "水电费账单", "ms": "Bil Utiliti", "ta": "பயன்பாட்டு கட்டண பில்"},
     {"en": "Nanyang Polyclinic", "zh": "南洋综合诊疗所", "ms": "Poliklinik Nanyang", "ta": "நன்யாங் பாலிகிளினிக்"},
     {"en": "Toa Payoh Polyclinic", "zh": "大巴窑综合诊疗所", "ms": "Poliklinik Toa Payoh", "ta": "தோ பாயோ பாலிகிளினிக்"},
     {"en": "Dental check-up", "zh": "牙科检查", "ms": "Pemeriksaan pergigian", "ta": "பல் பரிசோதனை"},
     {"en": "Dental appointment", "zh": "看牙医", "ms": "Temujanji doktor gigi", "ta": "பல் மருத்துவ சந்திப்பு"},
     {"en": "Medical appointment", "zh": "看医生", "ms": "Temujanji doktor", "ta": "மருத்துவ சந்திப்பு"},
+    {"en": "Doctor appointment", "zh": "看医生", "ms": "Temujanji doktor", "ta": "மருத்துவர் சந்திப்பு"},
+    {"en": "Surgery consultation", "zh": "手术咨询", "ms": "Konsultasi pembedahan", "ta": "அறுவை சிகிச்சை ஆலோசனை"},
+    {"en": "Knee surgery", "zh": "膝盖手术", "ms": "Pembedahan lutut", "ta": "முழங்கால் அறுவை சிகிச்சை"},
+    {"en": "Surgery follow-up", "zh": "术后复诊", "ms": "Susulan pembedahan", "ta": "அறுவை சிகிச்சை பின்தொடர்"},
     {"en": "Follow-up visit", "zh": "复诊", "ms": "Temujanji susulan", "ta": "பின்தொடர் சந்திப்பு"},
     {"en": "Health check-up", "zh": "健康检查", "ms": "Pemeriksaan kesihatan", "ta": "உடல்நலப் பரிசோதனை"},
     {"en": "Health check-up for 3 highs", "zh": "“三高”健康检查", "ms": "Pemeriksaan kesihatan 3 serangkai", "ta": "3 உயர் நிலை பரிசோதனை"},
@@ -1046,6 +1053,12 @@ _TODO_REVERSE_LOOKUP["看病"] = {"en": "See doctor", "zh": "看病", "ms": "Jum
 _TODO_REVERSE_LOOKUP["喝茶"] = {"en": "Tea / Breakfast", "zh": "喝茶", "ms": "Minum teh", "ta": "தேநீர் அருந்து"}
 _TODO_REVERSE_LOOKUP["pay my water bill"] = _TODO_REVERSE_LOOKUP["pay water bill"]
 _TODO_REVERSE_LOOKUP["bayar bil air"] = _TODO_REVERSE_LOOKUP["pay water bill"]
+_TODO_REVERSE_LOOKUP["jumpa doktor"] = _TODO_REVERSE_LOOKUP["doctor appointment"]
+_TODO_REVERSE_LOOKUP["jumpa doktor gigi"] = _TODO_REVERSE_LOOKUP["dental appointment"]
+_TODO_REVERSE_LOOKUP["மருத்துவரைச் சந்திக்க"] = _TODO_REVERSE_LOOKUP["doctor appointment"]
+_TODO_REVERSE_LOOKUP["மருத்துவரைப் பார்க்க"] = _TODO_REVERSE_LOOKUP["doctor appointment"]
+_TODO_REVERSE_LOOKUP["மருத்துவர் சந்திப்பு"] = _TODO_REVERSE_LOOKUP["doctor appointment"]
+_TODO_REVERSE_LOOKUP["அறுவை சிகிச்சை"] = _TODO_REVERSE_LOOKUP["surgery consultation"]
 
 
 _TASK_ACTION_TOKENS: list[dict[str, str]] = [
@@ -1053,6 +1066,10 @@ _TASK_ACTION_TOKENS: list[dict[str, str]] = [
     {"en": "appointment", "zh": "预约", "ms": "temujanji", "ta": "சந்திப்பு"},
     {"en": "see doctor", "zh": "看医生", "ms": "jumpa doktor", "ta": "மருத்துவரைப் பார்"},
     {"en": "see dentist", "zh": "看牙医", "ms": "jumpa doktor gigi", "ta": "பல் மருத்துவரைப் பார்"},
+    {"en": "doctor", "zh": "医生", "ms": "doktor", "ta": "மருத்துவர்"},
+    {"en": "surgery", "zh": "手术", "ms": "pembedahan", "ta": "அறுவை சிகிச்சை"},
+    {"en": "consultation", "zh": "咨询", "ms": "konsultasi", "ta": "ஆலோசனை"},
+    {"en": "follow-up", "zh": "复诊", "ms": "susulan", "ta": "பின்தொடர்"},
     {"en": "collect", "zh": "拿", "ms": "ambil", "ta": "வாங்கு"},
     {"en": "pick up", "zh": "取", "ms": "ambil", "ta": "எடு"},
     {"en": "take", "zh": "吃", "ms": "makan", "ta": "சாப்பிடு"},
@@ -1212,7 +1229,7 @@ def tr_task_title_offline(title: str, language: str) -> str:
         return clean
 
     # Non-CJK title: scan multi-word tokens from other languages only (never re-parse already-target phrases)
-    src_langs = [code for code in ("en", "ms") if code != lang]
+    src_langs = [code for code in ("en", "ms", "ta") if code != lang]
     lower = working.lower()
     matched_tokens: list[str] = []
     pos = 0
@@ -1224,7 +1241,10 @@ def tr_task_title_offline(title: str, language: str) -> str:
                 src = grp[src_lang].lower()
                 if lower.startswith(src, pos):
                     end_pos = pos + len(src)
-                    if (pos == 0 or not lower[pos - 1].isalnum()) and (end_pos == len(lower) or not lower[end_pos].isalnum()):
+                    is_ascii_src = src.isascii()
+                    left_ok = (pos == 0 or not lower[pos - 1].isalnum()) if is_ascii_src else True
+                    right_ok = (end_pos == len(lower) or not lower[end_pos].isalnum()) if is_ascii_src else True
+                    if left_ok and right_ok:
                         matched_tokens.append(grp.get(lang, grp["en"]))
                         covered += len(src.replace(" ", ""))
                         pos = end_pos
@@ -1239,6 +1259,26 @@ def tr_task_title_offline(title: str, language: str) -> str:
         sep = "" if lang == "zh" else " "
         out = sep.join(matched_tokens).strip()
         return out[0].upper() + out[1:] if out and out[0].isascii() else out
+
+    # Domain keyword fallback for Tamil / Malay spoken phrases that don't hit 60% verbatim token overlap
+    if any(k in lower for k in ("gigi", "pergigian", "பல்")):
+        return tr_todo_text("Dental appointment", lang)
+    if "mata" in lower or "கண்" in lower:
+        return tr_todo_text("Eye check-up", lang)
+    if "darah" in lower or "இரத்த" in lower:
+        return tr_todo_text("Blood test", lang)
+    if "pembedahan" in lower or "அறுவை சிகிச்சை" in lower:
+        return tr_todo_text("Surgery consultation", lang)
+    if "ambil ubat" in lower or ("மருந்து" in lower and any(v in lower for v in ("எடு", "வாங்கு", "பெற"))):
+        return tr_todo_text("Collect medicine", lang)
+    if "makan ubat" in lower or "ubat" in lower or "மருந்து" in lower or "மாத்திரை" in lower:
+        return tr_todo_text("Take medicine", lang)
+    if any(k in lower for k in ("doktor", "jumpa doktor", "temujanji", "மருத்துவர்", "டாக்டர்", "சந்திப்பு", "சந்திக்க")):
+        return tr_todo_text("Doctor appointment", lang)
+    if "pemeriksaan" in lower or "பரிசோதனை" in lower:
+        return tr_todo_text("Health check-up", lang)
+    if "bil" in lower or "கட்டணம்" in lower:
+        return tr_todo_text("Pay utility bill", lang)
     return clean
 
 
@@ -1312,6 +1352,7 @@ _PLACE_TOKEN_GROUPS: list[dict[str, str]] = [
     {"zh": "牙科", "en": "Dental", "ms": "Pergigian", "ta": "பல்"},
     {"zh": "康健", "en": "Health", "ms": "Kesihatan", "ta": "ஆரோக்கிய"},
     {"zh": "仁爱", "en": "Ren Ai", "ms": "Ren Ai", "ta": "ரென் ஐ"},
+    {"zh": "淡马锡", "en": "Temasek", "ms": "Temasek", "ta": "டொமாசெக்"},
 ]
 
 _ZH_CHAR_LATIN: dict[str, str] = {
@@ -1441,6 +1482,9 @@ def tr_venue_text(venue: str, language: str) -> str:
                 matched_suffix = suf_map
                 stem = clean[: -len(zh_suf)].strip()
                 break
+        has_known_place = any(grp["zh"] in clean for grp in _PLACE_TOKEN_GROUPS)
+        if not matched_suffix and not has_known_place:
+            return clean
         stem_tokens = _translate_zh_stem(stem, lang)
         suffix_word = matched_suffix[lang] if matched_suffix else ""
         if lang == "ms" and suffix_word:
@@ -1450,15 +1494,23 @@ def tr_venue_text(venue: str, language: str) -> str:
         result = " ".join(tok for tok in tokens if tok).strip()
         return result or clean
 
-    if not has_tamil and lang in ("zh", "ms", "ta"):
-        # Handle "<Place> <Facility>" (English) or "<Facility> <Place>" (Malay)
+    # Normalize common Tamil/Malay/English venue patterns cleanly across all 4 languages
+    if has_tamil or lang in ("en", "zh", "ms", "ta"):
         working = clean
+        # Normalize common Tamil ASR venue spacing/spellings before suffix lookup
+        working = working.replace("போலி கிளினிக்", "பாலிகிளினிக்").replace("பாலி கிளினிக்", "பாலிகிளினிக்")
+        working = working.replace("மருத்துவ மனை", "மருத்துவமனை")
+        working = working.replace("தெமோசி", "டொமாசெக்")
         facility_hit: dict[str, str] | None = None
         for _, suf_map in _ZH_VENUE_SUFFIXES:
-            for src_lang in ("en", "ms"):
+            for src_lang in ("en", "ms", "ta"):
                 cand = suf_map[src_lang]
-                pat_end = re.compile(rf"\b{re.escape(cand)}$", flags=re.IGNORECASE)
-                pat_start = re.compile(rf"^{re.escape(cand)}\b", flags=re.IGNORECASE)
+                if src_lang == "ta":
+                    pat_end = re.compile(rf"(?:^|(?<=\s)){re.escape(cand)}(?:விற்கு|த்தில்|த்திற்கு|கில்|க்குச்|க்கு|வில்|யில்|லில்|ில்|ல்)?$")
+                    pat_start = re.compile(rf"^{re.escape(cand)}(?=\s|$)")
+                else:
+                    pat_end = re.compile(rf"\b{re.escape(cand)}$", flags=re.IGNORECASE)
+                    pat_start = re.compile(rf"^{re.escape(cand)}\b", flags=re.IGNORECASE)
                 if pat_end.search(working):
                     facility_hit = suf_map
                     working = pat_end.sub("", working).strip(" ,-")
@@ -1472,7 +1524,7 @@ def tr_venue_text(venue: str, language: str) -> str:
 
         stem_out = working
         for grp in _PLACE_TOKEN_GROUPS:
-            for src_lang in ("en", "ms"):
+            for src_lang in ("en", "ms", "ta"):
                 if grp[src_lang].lower() == stem_out.lower():
                     stem_out = grp[lang]
                     break
@@ -1483,5 +1535,67 @@ def tr_venue_text(venue: str, language: str) -> str:
                 return f"{facility_hit['ms']} {stem_out}".strip()
             if lang == "ta":
                 return f"{stem_out} {facility_hit['ta']}".strip()
+            return f"{stem_out} {facility_hit['en']}".strip()
 
     return clean
+
+
+def tr_inline_terms(text: str, language: str) -> str:
+    """Replace known clinic/hospital/health phrases inline within a sentence into target language."""
+    clean = (text or "").strip()
+    if not clean:
+        return clean
+    lang = normalize_lang(language)
+
+    candidates: list[tuple[str, str]] = []
+    for grp in TODO_TERM_GROUPS:
+        target = grp.get(lang)
+        if not target:
+            continue
+        for src_lang, val in grp.items():
+            if src_lang == lang or not val:
+                continue
+            # Restrict inline substitution to multi-word or distinctive terms (>= 6 chars / >= 2 CJK)
+            is_cjk = bool(re.search(r"[\u4e00-\u9fff]", val))
+            if (is_cjk and len(val) >= 2) or (" " in val) or ("-" in val) or len(val) >= 6:
+                candidates.append((val, target))
+
+    for place_grp in _PLACE_TOKEN_GROUPS:
+        target_p = place_grp.get(lang)
+        if not target_p:
+            continue
+        for suf_zh, suf_map in _ZH_VENUE_SUFFIXES:
+            target_full = (
+                f"{target_p}{suf_map['zh']}"
+                if lang == "zh"
+                else (f"{suf_map['ms']} {target_p}" if lang == "ms" else f"{target_p} {suf_map[lang]}")
+            )
+            for src_lang in ("en", "zh", "ms", "ta"):
+                if src_lang == lang:
+                    continue
+                src_p = place_grp.get(src_lang, "")
+                if not src_p:
+                    continue
+                src_full = (
+                    f"{src_p}{suf_map['zh']}"
+                    if src_lang == "zh"
+                    else (f"{suf_map['ms']} {src_p}" if src_lang == "ms" else f"{src_p} {suf_map[src_lang]}")
+                )
+                candidates.append((src_full, target_full))
+
+    seen: set[str] = set()
+    ordered: list[tuple[str, str]] = []
+    for src, tgt in sorted(candidates, key=lambda kv: len(kv[0]), reverse=True):
+        key = src.lower()
+        if key in seen or src == tgt:
+            continue
+        seen.add(key)
+        ordered.append((src, tgt))
+
+    out = clean
+    for src, tgt in ordered:
+        if re.search(r"^[A-Za-z0-9]", src):
+            out = re.sub(rf"\b{re.escape(src)}\b", lambda _m, rep=tgt: rep, out, flags=re.IGNORECASE)
+        else:
+            out = out.replace(src, tgt)
+    return out
