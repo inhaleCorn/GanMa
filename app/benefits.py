@@ -8,6 +8,29 @@ from typing import Any
 
 from app.i18n import localize_benefits
 
+# Official pages for each scheme, shown as "Open official website" in the
+# "how to claim" screen. Only .gov.sg / chas.sg sites, so seniors can trust them.
+OFFICIAL_LINKS: dict[str, str] = {
+    "chas": "https://www.chas.sg",
+    "cpf-life": "https://www.cpf.gov.sg/member/retirement-income",
+    "cdc-vouchers": "https://go.gov.sg/cdcv",
+    "govbenefits": "https://www.govbenefits.gov.sg",
+    "pioneer": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/pioneer-generation-package",
+    "merdeka": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/merdeka-generation-package",
+    "majulah": "https://www.govbenefits.gov.sg/government-benefits-schemes/majulah-package/",
+    "healthier-sg": "https://go.gov.sg/healthiersg",
+    "medishield-life": "https://www.cpf.gov.sg/member/healthcare-financing/medishield-life",
+    "silver-support": "https://www.cpf.gov.sg/member/retirement-income/government-support/silver-support-scheme",
+}
+
+# Silver Support Scheme quarterly payout (lower / higher household income band).
+SILVER_SUPPORT_QUARTERLY: list[tuple[tuple[str, ...], int, int]] = [
+    (("1-room", "2-room"), 540, 1080),
+    (("3-room",), 430, 860),
+    (("4-room",), 325, 650),
+    (("5-room", "executive"), 215, 430),
+]
+
 
 def _next_annual_date(month: int, day: int, ref: date) -> str:
     candidate = date(ref.year, month, day)
@@ -50,6 +73,9 @@ def evaluate_benefits(
     is_pioneer = "pioneer" in tier_raw or age >= 77
     is_merdeka = (not is_pioneer) and ("merdeka" in tier_raw or 67 <= age < 77)
     is_small_flat = any(k in home_raw for k in ("1-room", "2-room", "3-room", "4-room", "hdb"))
+    lives_in_hdb = ("hdb" in home_raw or "room" in home_raw or "executive" in home_raw) and not any(
+        k in home_raw for k in ("condo", "private", "landed")
+    )
     has_chronic = any(
         any(k in h for k in ("cholesterol", "blood pressure", "diabetes", "chronic", "hypertension", "heart"))
         for h in health_list
@@ -87,6 +113,7 @@ def evaluate_benefits(
             "date_value": f"31 Dec {next_year}",
             "rank_score": 96,
             "hotline": "1800 275 2427",
+            "link": OFFICIAL_LINKS["chas"],
             "how_to_claim": [
                 "Show your NRIC or CHAS card on your phone at any CHAS clinic or dental clinic.",
                 "The clinic automatically deducts your CHAS subsidy from your bill.",
@@ -111,6 +138,7 @@ def evaluate_benefits(
             "date_value": "Active",
             "rank_score": 78,
             "hotline": "1800 275 2427",
+            "link": OFFICIAL_LINKS["chas"],
             "how_to_claim": [
                 "Visit a dental clinic displaying the CHAS sticker.",
                 "Present your NRIC and CHAS / Pioneer / Merdeka card before payment.",
@@ -140,6 +168,7 @@ def evaluate_benefits(
             "date_value": _next_annual_date(1, 1, today) if age >= 65 else f"Age 65 ({max(0, 65 - age)} yrs)",
             "rank_score": 99 if age >= 65 else 40,
             "hotline": "1800 227 1188",
+            "link": OFFICIAL_LINKS["cpf-life"],
             "auto_note": "Paid into your bank account automatically",
             "how_to_claim": [
                 "CPF LIFE pays directly into your PayNow-NRIC or linked bank account each month.",
@@ -159,6 +188,7 @@ def evaluate_benefits(
             "date_value": _next_annual_date(1, 3, today),
             "rank_score": 94,
             "hotline": "6225 5322",
+            "link": OFFICIAL_LINKS["cdc-vouchers"],
             "how_to_claim": [
                 "Go to go.gov.sg/cdcv and log in using Singpass (one member per household).",
                 "Show the voucher QR code at participating hawker stalls, heartland shops, or supermarkets.",
@@ -183,6 +213,7 @@ def evaluate_benefits(
             "date_value": _next_annual_date(8, 1, today),
             "rank_score": 91,
             "hotline": "1800 2222 888",
+            "link": OFFICIAL_LINKS["govbenefits"],
             "auto_note": "Paid into your bank account automatically",
             "how_to_claim": [
                 "Link your NRIC to PayNow with your bank so payouts arrive automatically.",
@@ -202,6 +233,7 @@ def evaluate_benefits(
             "date_value": _next_month_year(2, today) if age >= 55 else "When 55",
             "rank_score": 86 if age >= 55 else 30,
             "hotline": "1800 2222 888",
+            "link": OFFICIAL_LINKS["govbenefits"],
             "auto_note": "Credited automatically via PayNow-NRIC",
             "how_to_claim": [
                 "No application needed if you have signed up for GST Voucher before.",
@@ -209,6 +241,44 @@ def evaluate_benefits(
             ],
         },
     ]
+
+    # --- Silver Support Scheme (65+, HDB flat; CPF/MOM check the rest) ---
+    silver_low, silver_high = 0, 0
+    for flat_types, low, high in SILVER_SUPPORT_QUARTERLY:
+        if any(ft in home_raw for ft in flat_types):
+            silver_low, silver_high = low, high
+            break
+    silver_may_qualify = age >= 65 and lives_in_hdb
+    if silver_may_qualify and silver_high:
+        silver_amount = f"${silver_low:,}–${silver_high:,} every 3 months"
+    elif silver_may_qualify:
+        silver_amount = "$215–$1,080 every 3 months, depending on flat type"
+    else:
+        silver_amount = "For seniors 65+ living in HDB flats"
+    gov_items.append(
+        {
+            "id": "silver-support",
+            "kind": "auto",
+            "category": "govbenefits",
+            "title": "Silver Support Scheme",
+            "subtitle": "Extra cash every 3 months for seniors with less savings",
+            "eligible": silver_may_qualify,
+            "status_badge": "May qualify" if silver_may_qualify else ("Age 65+" if age < 65 else "HDB flats only"),
+            "amount": silver_amount,
+            "date_label": "Paid",
+            "date_value": "every 3 months",
+            "rank_score": 88 if silver_may_qualify else 20,
+            "hotline": "1800 227 1188",
+            "link": OFFICIAL_LINKS["silver-support"],
+            "auto_note": "No need to apply. CPF checks you every year and sends a letter in December.",
+            "how_to_claim": [
+                "No need to apply. CPF checks all Singaporeans aged 65 and above every year.",
+                "You may qualify if your total CPF contributions by age 55 were $140,000 or less, and your household income is $2,300 or less per person each month.",
+                "If you qualify, money is paid into your bank account every 3 months.",
+                "Check your letter in December, or call CPF at 1800 227 1188.",
+            ],
+        }
+    )
 
     # --- MediHealth ---
     pg_or_mg_title = (
@@ -232,6 +302,7 @@ def evaluate_benefits(
             "date_value": "Every Jul",
             "rank_score": 95 if (is_pioneer or is_merdeka) else 72,
             "hotline": "1800 2222 888",
+            "link": OFFICIAL_LINKS["pioneer" if is_pioneer else ("merdeka" if is_merdeka else "majulah")],
             "auto_note": "Top-up credited straight into your CPF MediSave",
             "how_to_claim": [
                 "Top-ups are deposited automatically into your MediSave account each year.",
@@ -251,6 +322,7 @@ def evaluate_benefits(
             "date_value": "Every 6 months",
             "rank_score": 92 if has_chronic else 82,
             "hotline": "1800 650 6060",
+            "link": OFFICIAL_LINKS["healthier-sg"],
             "how_to_claim": [
                 "Enrol with your regular polyclinic or Healthier SG GP clinic via HealthHub or Community Club.",
                 "Bring your NRIC and CHAS card for subsidised 3-highs (cholesterol, blood pressure, diabetes) medicines.",
@@ -274,6 +346,7 @@ def evaluate_benefits(
             "date_value": "Lifelong",
             "rank_score": 84,
             "hotline": "1800 222 3399",
+            "link": OFFICIAL_LINKS["medishield-life"],
             "auto_note": "Premiums payable via MediSave automatically",
             "how_to_claim": [
                 "Hospital stays in Class B2/C wards are automatically claimed through MediShield Life.",

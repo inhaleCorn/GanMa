@@ -378,6 +378,64 @@ PHRASE_MAP: dict[str, dict[str, str]] = {
     },
 }
 
+# Milestone 5: Silver Support Scheme and official-website wording.
+_SILVER_SUPPORT_PHRASES: dict[str, dict[str, str]] = {
+    "zh": {
+        "Silver Support Scheme": "乐龄补助计划",
+        "Extra cash every 3 months for seniors with less savings": "为储蓄较少的乐龄人士每3个月发放额外现金",
+        "May qualify": "可能符合资格",
+        "Age 65+": "65岁及以上",
+        "HDB flats only": "仅限组屋居民",
+        "For seniors 65+ living in HDB flats": "适用于住在组屋的65岁及以上乐龄人士",
+        "$215–$1,080 every 3 months, depending on flat type": "每3个月$215–$1,080，视组屋类型而定",
+        "Paid": "发放",
+        "Every 3 months": "每3个月一次",
+        "every 3 months": "每3个月一次",
+        "No need to apply. CPF checks you every year and sends a letter in December.": "无需申请。公积金局每年自动评估，并在12月寄信通知。",
+        "No need to apply. CPF checks all Singaporeans aged 65 and above every year.": "无需申请。公积金局每年自动评估所有65岁及以上的新加坡公民。",
+        "You may qualify if your total CPF contributions by age 55 were $140,000 or less, and your household income is $2,300 or less per person each month.": "如果您55岁前的公积金总缴交额不超过$140,000，而且家庭人均月收入不超过$2,300，就可能符合资格。",
+        "If you qualify, money is paid into your bank account every 3 months.": "符合资格的话，款项会每3个月存入您的银行户口。",
+        "Check your letter in December, or call CPF at 1800 227 1188.": "请留意12月的信件，或拨打公积金局热线 1800 227 1188。",
+    },
+    "ms": {
+        "Silver Support Scheme": "Skim Sokongan Perak",
+        "Extra cash every 3 months for seniors with less savings": "Wang tunai tambahan setiap 3 bulan untuk warga emas yang kurang simpanan",
+        "May qualify": "Mungkin layak",
+        "Age 65+": "Umur 65+",
+        "HDB flats only": "Flat HDB sahaja",
+        "For seniors 65+ living in HDB flats": "Untuk warga emas 65+ yang tinggal di flat HDB",
+        "$215–$1,080 every 3 months, depending on flat type": "$215–$1,080 setiap 3 bulan, bergantung pada jenis flat",
+        "Paid": "Dibayar",
+        "Every 3 months": "Setiap 3 bulan",
+        "every 3 months": "Setiap 3 bulan",
+        "No need to apply. CPF checks you every year and sends a letter in December.": "Tidak perlu memohon. CPF menyemak anda setiap tahun dan menghantar surat pada bulan Disember.",
+        "No need to apply. CPF checks all Singaporeans aged 65 and above every year.": "Tidak perlu memohon. CPF menyemak semua rakyat Singapura berumur 65 tahun ke atas setiap tahun.",
+        "You may qualify if your total CPF contributions by age 55 were $140,000 or less, and your household income is $2,300 or less per person each month.": "Anda mungkin layak jika jumlah caruman CPF anda sehingga umur 55 tahun ialah $140,000 atau kurang, dan pendapatan isi rumah anda $2,300 atau kurang seorang sebulan.",
+        "If you qualify, money is paid into your bank account every 3 months.": "Jika layak, wang dibayar ke dalam akaun bank anda setiap 3 bulan.",
+        "Check your letter in December, or call CPF at 1800 227 1188.": "Semak surat anda pada bulan Disember, atau hubungi CPF di 1800 227 1188.",
+    },
+    "ta": {
+        "Silver Support Scheme": "சில்வர் சப்போர்ட் திட்டம்",
+        "Extra cash every 3 months for seniors with less savings": "குறைந்த சேமிப்புள்ள மூத்தோருக்கு 3 மாதங்களுக்கு ஒருமுறை கூடுதல் பணம்",
+        "May qualify": "தகுதி பெறலாம்",
+        "Age 65+": "வயது 65+",
+        "HDB flats only": "HDB வீடுகளுக்கு மட்டும்",
+        "For seniors 65+ living in HDB flats": "HDB வீடுகளில் வசிக்கும் 65+ வயது மூத்தோருக்கு",
+        "$215–$1,080 every 3 months, depending on flat type": "வீட்டு வகையைப் பொறுத்து 3 மாதங்களுக்கு ஒருமுறை $215–$1,080",
+        "Paid": "வழங்கப்படும்",
+        "Every 3 months": "3 மாதங்களுக்கு ஒருமுறை",
+        "every 3 months": "3 மாதங்களுக்கு ஒருமுறை",
+        "No need to apply. CPF checks you every year and sends a letter in December.": "விண்ணப்பிக்க தேவையில்லை. CPF ஒவ்வொரு ஆண்டும் தானாகச் சரிபார்த்து டிசம்பரில் கடிதம் அனுப்பும்.",
+        "No need to apply. CPF checks all Singaporeans aged 65 and above every year.": "விண்ணப்பிக்க தேவையில்லை. 65 வயதுக்கு மேற்பட்ட அனைத்து சிங்கப்பூரர்களையும் CPF ஒவ்வொரு ஆண்டும் சரிபார்க்கிறது.",
+        "You may qualify if your total CPF contributions by age 55 were $140,000 or less, and your household income is $2,300 or less per person each month.": "55 வயதுக்குள் உங்கள் மொத்த CPF பங்களிப்பு $140,000 அல்லது குறைவாகவும், குடும்ப வருமானம் ஒருவருக்கு மாதம் $2,300 அல்லது குறைவாகவும் இருந்தால் தகுதி பெறலாம்.",
+        "If you qualify, money is paid into your bank account every 3 months.": "தகுதி இருந்தால், 3 மாதங்களுக்கு ஒருமுறை பணம் உங்கள் வங்கிக் கணக்கில் செலுத்தப்படும்.",
+        "Check your letter in December, or call CPF at 1800 227 1188.": "டிசம்பரில் வரும் கடிதத்தைப் பாருங்கள், அல்லது CPF-ஐ 1800 227 1188 என்ற எண்ணில் அழையுங்கள்.",
+    },
+}
+for _lang, _table in _SILVER_SUPPORT_PHRASES.items():
+    PHRASE_MAP.setdefault(_lang, {}).update(_table)
+
+
 
 def tr_phrase(text: str, language: str) -> str:
     lang = normalize_lang(language)
@@ -386,6 +444,11 @@ def tr_phrase(text: str, language: str) -> str:
     table = PHRASE_MAP.get(lang, {})
     if text in table:
         return table[text]
+    # Handle dynamic Silver Support amount "$430–$860 every 3 months"
+    m_q = re.match(r"^(\$[\d,]+–\$[\d,]+) every 3 months$", text)
+    if m_q:
+        amt = m_q.group(1)
+        return {"zh": f"每3个月{amt}", "ms": f"{amt} setiap 3 bulan", "ta": f"3 மாதங்களுக்கு ஒருமுறை {amt}"}.get(lang, text)
     # Handle dynamic "Feb YYYY" date value
     m_feb = re.match(r"^Feb (\d{4})$", text)
     if m_feb:
@@ -495,7 +558,7 @@ SAMPLE_LETTER_TRANSLATIONS: dict[str, dict[str, dict[str, Any]]] = {
             ],
             "suggested_todo": {
                 "title": "空腹抽血与“三高”复诊",
-                "due_date": "2027年1月15日 9:30 AM",
+                "due_date": "2027年1月15日 上午9:30",
                 "where": "大巴窑综合诊疗所",
                 "frequency": "每6个月一次",
                 "tags": ["高胆固醇", "高血压", "糖尿病"],
@@ -525,7 +588,7 @@ SAMPLE_LETTER_TRANSLATIONS: dict[str, dict[str, dict[str, Any]]] = {
             ],
             "suggested_todo": {
                 "title": "Ujian darah puasa & pemeriksaan 3 serangkai",
-                "due_date": "15 Jan 2027, 9:30 AM",
+                "due_date": "15 Jan 2027, 9:30 pagi",
                 "where": "Poliklinik Toa Payoh",
                 "frequency": "Setiap 6 bulan",
                 "tags": ["Kolesterol tinggi", "Darah tinggi", "Kencing manis"],
@@ -555,7 +618,7 @@ SAMPLE_LETTER_TRANSLATIONS: dict[str, dict[str, dict[str, Any]]] = {
             ],
             "suggested_todo": {
                 "title": "வெறும் வயிற்று இரத்தப் பரிசோதனை & 3 உயர்நிலை சோதனை",
-                "due_date": "15 Jan 2027, 9:30 AM",
+                "due_date": "15 Jan 2027, காலை 9:30",
                 "where": "தோ பாயோ பாலிகிளினிக்",
                 "frequency": "6 மாதங்களுக்கு ஒருமுறை",
                 "tags": ["கொலஸ்ட்ரால்", "இரத்த அழுத்தம்", "சர்க்கரை நோய்"],
@@ -739,7 +802,7 @@ SAMPLE_LETTER_TRANSLATIONS: dict[str, dict[str, dict[str, Any]]] = {
             ],
             "suggested_todo": {
                 "title": "சமூக மன்றம் அல்லது ஆன்லைனில் $300 CDC வவுச்சர் பெறு",
-                "due_date": "From 3 Jan 2027",
+                "due_date": "3 Jan 2027 முதல்",
                 "where": "தோ பாயோ சென்ட்ரல் CC / go.gov.sg/cdcv",
                 "frequency": "ஒரு முறை",
                 "tags": ["சலுகைகள்"],
@@ -1422,5 +1485,3 @@ def tr_venue_text(venue: str, language: str) -> str:
                 return f"{stem_out} {facility_hit['ta']}".strip()
 
     return clean
-
-

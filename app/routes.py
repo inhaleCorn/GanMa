@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
 import logging
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +38,9 @@ from app.auth import (
     verify_token,
 )
 from app.benefits import evaluate_benefits
+from app.hotline_hours import annotate_hotlines
 from app.i18n import localize_hotlines, localize_sample_list, normalize_lang
+from app.push import dispatch_due_reminders, get_vapid_keys, push_enabled, reminder_loop, send_test_push
 from app.storage import Store
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -56,6 +61,20 @@ SUPPORTED_AUDIO_MIME_TYPES = {
 }
 
 
+def _parse_remind_ts(value: Any) -> float | None:
+    """Accept a reminder time in seconds or milliseconds since epoch (UTC)."""
+    try:
+        ts = float(value)
+    except (TypeError, ValueError):
+        return None
+    if ts > 1e12:  # milliseconds from JavaScript Date.now()
+        ts /= 1000.0
+    now = time.time()
+    if ts < now - 24 * 3600 or ts > now + 400 * 24 * 3600:
+        return None
+    return ts
+
+
 def create_app(store_path: Path | str | None = None, database_url: str | None = None) -> Starlette:
     """Create and configure the Starlette ASGI app."""
     store = Store(path=store_path, database_url=database_url)
@@ -69,7 +88,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
     def _localized_state(state: dict[str, Any]) -> dict[str, Any]:
         lang = state.get("language", "en")
         state["evaluated_benefits"] = evaluate_benefits(state.get("profile", {}), language=lang)
-        state["hotlines"] = localize_hotlines(state.get("hotlines", {}), language=lang)
+        state["hotlines"] = annotate_hotlines(localize_hotlines(state.get("hotlines", {}), language=lang), language=lang)
         state["sample_letters"] = localize_sample_list(SAMPLE_LETTERS, language=lang)
         state["todos"] = translate_todos_payload(state.get("todos", []), language=lang)
         state["voice_auto_detect"] = bool(os.getenv("GEMINI_API_KEY", "").strip())
@@ -241,19 +260,75 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         item = store.toggle_todo_done(todo_id, user_id=user_id)
         if item is None:
             return JSONResponse({"error": "To-do not found"}, status_code=404)
+        next_todo = item.pop("next_todo", None)
         state = store.get_state(user_id=user_id)
-        return JSONResponse({"todo": item, "todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))})
+        language = state.get("language", "en")
+        if next_todo:
+            next_todo = translate_todos_payload([next_todo], language=language)[0]
+        return JSONResponse({
+            "todo": item,
+            "next_todo": next_todo,
+            "todos": translate_todos_payload(state["todos"], language=language),
+        })
 
     async def toggle_todo_remind(request: Request) -> JSONResponse:
         user_id = _current_user_id(request)
         todo_id = request.path_params["todo_id"]
         body = await _read_json(request)
         remind_at = body.get("remind_at") if isinstance(body.get("remind_at"), str) else None
-        item = store.toggle_todo_remind(todo_id, remind_at=remind_at, user_id=user_id)
+        remind_at_ts = _parse_remind_ts(body.get("remind_at_ts"))
+        item = store.toggle_todo_remind(todo_id, remind_at=remind_at, user_id=user_id, remind_at_ts=remind_at_ts)
         if item is None:
             return JSONResponse({"error": "To-do not found"}, status_code=404)
         state = store.get_state(user_id=user_id)
         return JSONResponse({"todo": item, "todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))})
+
+    # ------------------------------------------------------------------
+    # Background Web Push reminders (Milestone 3.2)
+    # ------------------------------------------------------------------
+
+    async def push_public_key(request: Request) -> JSONResponse:
+        keys = get_vapid_keys() if push_enabled() else None
+        return JSONResponse({"enabled": bool(keys), "public_key": keys["public_key"] if keys else None})
+
+    async def push_subscribe(request: Request) -> JSONResponse:
+        user_id = _current_user_id(request)
+        body = await _read_json(request)
+        subscription = body.get("subscription") if isinstance(body.get("subscription"), dict) else body
+        try:
+            store.save_push_subscription(subscription, user_id=user_id)
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        return JSONResponse({"ok": True}, status_code=201)
+
+    async def push_unsubscribe(request: Request) -> JSONResponse:
+        user_id = _current_user_id(request)
+        body = await _read_json(request)
+        endpoint = str(body.get("endpoint") or "")
+        removed = store.remove_push_subscription(endpoint, user_id=user_id) if endpoint else False
+        return JSONResponse({"ok": True, "removed": removed})
+
+    async def push_test(request: Request) -> JSONResponse:
+        user_id = _current_user_id(request)
+        if not push_enabled():
+            return JSONResponse({"error": "Push is not set up on the server."}, status_code=503)
+        summary = await asyncio.to_thread(send_test_push, store, user_id)
+        return JSONResponse(summary)
+
+    async def push_dispatch(request: Request) -> JSONResponse:
+        """Send all due reminders. Call this from a cron job every minute in production."""
+        secret = (os.getenv("CRON_SECRET") or "").strip()
+        if secret:
+            given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+            given = given or request.query_params.get("key", "")
+            if given != secret:
+                return JSONResponse({"error": "Unauthorized"}, status_code=401)
+        elif os.getenv("VERCEL"):
+            return JSONResponse({"error": "Set CRON_SECRET to enable dispatch."}, status_code=401)
+        if not push_enabled():
+            return JSONResponse({"error": "Push is not set up on the server."}, status_code=503)
+        summary = await asyncio.to_thread(dispatch_due_reminders, store)
+        return JSONResponse(summary)
 
     async def delete_todo(request: Request) -> JSONResponse:
         user_id = _current_user_id(request)
@@ -395,13 +470,35 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         Route("/api/todos/{todo_id}/done", toggle_todo_done, methods=["POST"]),
         Route("/api/todos/{todo_id}/remind", toggle_todo_remind, methods=["POST"]),
         Route("/api/todos/{todo_id}", delete_todo, methods=["DELETE"]),
+        Route("/api/push/public-key", push_public_key, methods=["GET"]),
+        Route("/api/push/subscribe", push_subscribe, methods=["POST"]),
+        Route("/api/push/unsubscribe", push_unsubscribe, methods=["POST"]),
+        Route("/api/push/test", push_test, methods=["POST"]),
+        Route("/api/push/dispatch", push_dispatch, methods=["GET", "POST"]),
         Route("/api/ask", ask, methods=["POST"]),
         Route("/api/transcribe-voice", transcribe_voice, methods=["POST"]),
         Route("/api/scan-letter", scan_letter, methods=["POST"]),
         Route("/api/translate-letter", translate_letter, methods=["POST"]),
         Mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static"),
     ]
-    return Starlette(routes=routes)
+    @contextlib.asynccontextmanager
+    async def lifespan(app: Starlette):
+        # Local background scheduler for push reminders. On Vercel (serverless),
+        # nothing runs between requests, so use a cron job on /api/push/dispatch instead.
+        task = None
+        if not os.getenv("VERCEL") and os.getenv("GANMA_PUSH_SCHEDULER", "1") != "0" and push_enabled():
+            interval = float(os.getenv("GANMA_PUSH_INTERVAL", "15") or 15)
+            task = asyncio.create_task(reminder_loop(store, interval=interval))
+            logger.info("Push reminder scheduler running every %ss", interval)
+        try:
+            yield
+        finally:
+            if task:
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+
+    return Starlette(routes=routes, lifespan=lifespan)
 
 
 async def _read_json(request: Request) -> dict[str, Any]:

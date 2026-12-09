@@ -1170,3 +1170,384 @@ def test_milestone_1_repository_isolation_and_singpass_oidc(monkeypatch, tmp_pat
     monkeypatch.setenv("SINGPASS_DEMO_MODE", "false")
     blocked = client_b.post("/api/auth/singpass", json={"persona_id": "teo"})
     assert blocked.status_code == 403
+
+
+# ---------------------------------------------------------------------------
+# Milestone 3.3: recurring check-ups
+# ---------------------------------------------------------------------------
+
+
+def test_next_due_date_rules() -> None:
+    from datetime import datetime
+
+    from app.storage import next_due_date
+
+    done_on = datetime(2026, 12, 8)
+    assert next_due_date("15 Jan 2027", "Every 6 months", done_on) == "15 Jul 2027"
+    assert next_due_date("Friday, 15 January 2027", "Monthly", done_on) == "15 Feb 2027"
+    assert next_due_date("15 Jan 2027, 9:30 AM", "Weekly", done_on) == "22 Jan 2027, 9:30 AM"
+    # 31 Jan + 1 month clamps to the end of February
+    assert next_due_date("31 Jan 2027", "Monthly", done_on) == "28 Feb 2027"
+    assert next_due_date("15 Jan 2027", "Every year", done_on) == "15 Jan 2028"
+    # No real date ("Soon") -> count from the day it was done
+    assert next_due_date("Soon", "Every 2 weeks", done_on) == "22 Dec 2026"
+    # Overdue task never gets a date in the past
+    assert next_due_date("1 Jan 2026", "Every 3 months", done_on) == "1 Jan 2027"
+    # One-time tasks are left alone
+    assert next_due_date("15 Jan 2027", "One-time", done_on) == "15 Jan 2027"
+
+
+def test_recurring_todo_creates_next_and_undo_removes_it(tmp_path: Path) -> None:
+    from datetime import datetime, timedelta
+
+    from app.storage import next_due_date
+
+    client = _client(tmp_path)
+    due = datetime.now() + timedelta(days=10)
+    due_text = f"{due.day} {due:%b %Y}"
+    created = client.post(
+        "/api/todos",
+        json={"title": "Eye check-up", "due_date": due_text, "where": "Polyclinic", "frequency": "Monthly"},
+    )
+    assert created.status_code == 201
+    todo_id = created.json()["todo"]["id"]
+
+    # Tick done -> next occurrence is created one month later
+    done = client.post(f"/api/todos/{todo_id}/done").json()
+    assert done["todo"]["done"] is True
+    nxt = done["next_todo"]
+    assert nxt is not None
+    assert nxt["done"] is False
+    assert nxt["frequency"] == "Monthly"
+    assert nxt["where"] == "Polyclinic"
+    assert nxt["due_date"] == next_due_date(due_text, "Monthly")
+    open_copies = [t for t in done["todos"] if t["title"] == "Eye check-up" and not t.get("done")]
+    assert len(open_copies) == 1
+
+    # Untick (mistake) -> the auto-created next one is removed again
+    undone = client.post(f"/api/todos/{todo_id}/done").json()
+    assert undone["todo"]["done"] is False
+    assert undone["next_todo"] is None
+    assert [t["title"] for t in undone["todos"]].count("Eye check-up") == 1
+
+    # Tick again -> exactly one next occurrence, no duplicates
+    again = client.post(f"/api/todos/{todo_id}/done").json()
+    open_copies = [t for t in again["todos"] if t["title"] == "Eye check-up" and not t.get("done")]
+    assert len(open_copies) == 1
+
+
+def test_one_time_todo_does_not_repeat(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    created = client.post("/api/todos", json={"title": "Collect spectacles", "due_date": "Tomorrow"})
+    todo_id = created.json()["todo"]["id"]
+    done = client.post(f"/api/todos/{todo_id}/done").json()
+    assert done["todo"]["done"] is True
+    assert done["next_todo"] is None
+
+
+# ---------------------------------------------------------------------------
+# Milestone 3.2: background Web Push reminders
+# ---------------------------------------------------------------------------
+
+FAKE_SUB = {
+    "endpoint": "https://fcm.googleapis.com/fcm/send/test-device-1",
+    "keys": {"p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "auth": "tBHItJI5svbpez7KI4CCXg"},
+}
+
+
+def _push_env(monkeypatch) -> None:
+    from app.push import generate_vapid_keys
+
+    keys = generate_vapid_keys()
+    monkeypatch.setenv("VAPID_PUBLIC_KEY", keys["public_key"])
+    monkeypatch.setenv("VAPID_PRIVATE_KEY", keys["private_key"])
+    monkeypatch.delenv("CRON_SECRET", raising=False)
+    monkeypatch.delenv("VERCEL", raising=False)
+
+
+def _fake_sender(monkeypatch, result: str = "sent") -> list:
+    import app.push as push
+
+    calls: list = []
+
+    def fake(subscription, payload):
+        calls.append((subscription, payload))
+        return result
+
+    monkeypatch.setattr(push, "send_web_push", fake)
+    return calls
+
+
+def test_vapid_keys_are_valid_for_signing() -> None:
+    import base64
+
+    from py_vapid import Vapid
+
+    from app.push import generate_vapid_keys
+
+    keys = generate_vapid_keys()
+    public_raw = base64.urlsafe_b64decode(keys["public_key"] + "==")
+    assert len(public_raw) == 65 and public_raw[0] == 4  # uncompressed P-256 point
+    vapid = Vapid.from_string(keys["private_key"])
+    headers = vapid.sign({"sub": "mailto:test@example.com", "aud": "https://fcm.googleapis.com"})
+    assert "Authorization" in headers or "authorization" in headers
+
+
+def test_push_public_key_subscribe_and_unsubscribe(tmp_path: Path, monkeypatch) -> None:
+    _push_env(monkeypatch)
+    client = _client(tmp_path)
+
+    key = client.get("/api/push/public-key").json()
+    assert key["enabled"] is True
+    assert key["public_key"]
+
+    bad = client.post("/api/push/subscribe", json={"endpoint": "not-a-url"})
+    assert bad.status_code == 400
+
+    ok = client.post("/api/push/subscribe", json=FAKE_SUB)
+    assert ok.status_code == 201
+    # Subscribing the same device twice doesn't duplicate it
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+    subs = client.get("/api/state").json().get("push_subscriptions", [])
+    assert [s["endpoint"] for s in subs] == [FAKE_SUB["endpoint"]]
+
+    gone = client.post("/api/push/unsubscribe", json={"endpoint": FAKE_SUB["endpoint"]}).json()
+    assert gone["removed"] is True
+    assert client.get("/api/state").json().get("push_subscriptions", []) == []
+
+
+def test_due_reminder_is_pushed_once_even_when_app_closed(tmp_path: Path, monkeypatch) -> None:
+    import time
+
+    _push_env(monkeypatch)
+    calls = _fake_sender(monkeypatch)
+    client = _client(tmp_path)
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+
+    due_now = client.post("/api/todos", json={"title": "Take medicine", "due_date": "Today", "where": "Home"}).json()["todo"]
+    later = client.post("/api/todos", json={"title": "Dental check", "due_date": "Soon"}).json()["todo"]
+
+    # One reminder is already due (JS sends milliseconds), one is in an hour
+    r1 = client.post(f"/api/todos/{due_now['id']}/remind", json={"remind_at": "Now", "remind_at_ts": (time.time() - 5) * 1000})
+    assert r1.json()["todo"]["remind_at_ts"] > 0
+    client.post(f"/api/todos/{later['id']}/remind", json={"remind_at": "Later", "remind_at_ts": (time.time() + 3600) * 1000})
+
+    first = client.post("/api/push/dispatch").json()
+    assert first == {"due": 1, "sent": 1, "failed": 0, "removed": 0}
+    sub, payload = calls[0]
+    assert sub["endpoint"] == FAKE_SUB["endpoint"]
+    assert "Take medicine" in payload["body"]
+    assert payload["route"] == "todos"
+    assert payload["tag"] == f"todo-{due_now['id']}"
+
+    # Running the scheduler again does NOT send it twice, and the future one waits
+    second = client.post("/api/push/dispatch").json()
+    assert second["due"] == 0
+    assert len(calls) == 1
+
+
+def test_reminder_turned_off_or_done_is_not_pushed(tmp_path: Path, monkeypatch) -> None:
+    import time
+
+    _push_env(monkeypatch)
+    calls = _fake_sender(monkeypatch)
+    client = _client(tmp_path)
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+    past = (time.time() - 5) * 1000
+
+    off = client.post("/api/todos", json={"title": "Turned off"}).json()["todo"]
+    client.post(f"/api/todos/{off['id']}/remind", json={"remind_at": "Now", "remind_at_ts": past})
+    client.post(f"/api/todos/{off['id']}/remind")  # toggle off again
+
+    done = client.post("/api/todos", json={"title": "Already done"}).json()["todo"]
+    client.post(f"/api/todos/{done['id']}/remind", json={"remind_at": "Now", "remind_at_ts": past})
+    client.post(f"/api/todos/{done['id']}/done")
+
+    result = client.post("/api/push/dispatch").json()
+    assert result["sent"] == 0
+    assert calls == []
+
+
+def test_expired_subscription_is_removed(tmp_path: Path, monkeypatch) -> None:
+    import time
+
+    _push_env(monkeypatch)
+    _fake_sender(monkeypatch, result="gone")  # browser unsubscribed -> push service says 410
+    client = _client(tmp_path)
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+    todo = client.post("/api/todos", json={"title": "Collect medicine"}).json()["todo"]
+    client.post(f"/api/todos/{todo['id']}/remind", json={"remind_at": "Now", "remind_at_ts": (time.time() - 5) * 1000})
+
+    result = client.post("/api/push/dispatch").json()
+    assert result["removed"] == 1
+    assert client.get("/api/state").json().get("push_subscriptions", []) == []
+
+
+def test_dispatch_requires_cron_secret_when_set(tmp_path: Path, monkeypatch) -> None:
+    _push_env(monkeypatch)
+    _fake_sender(monkeypatch)
+    monkeypatch.setenv("CRON_SECRET", "s3cret-value")
+    client = _client(tmp_path)
+    assert client.post("/api/push/dispatch").status_code == 401
+    assert client.post("/api/push/dispatch", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    ok = client.get("/api/push/dispatch", headers={"Authorization": "Bearer s3cret-value"})
+    assert ok.status_code == 200
+
+
+def test_push_test_endpoint(tmp_path: Path, monkeypatch) -> None:
+    _push_env(monkeypatch)
+    calls = _fake_sender(monkeypatch)
+    client = _client(tmp_path)
+    client.post("/api/push/subscribe", json=FAKE_SUB)
+    result = client.post("/api/push/test").json()
+    assert result["sent"] == 1 and result["devices"] == 1
+    assert "working" in calls[0][1]["body"]
+
+
+def test_bad_reminder_time_is_ignored(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    todo = client.post("/api/todos", json={"title": "Check"}).json()["todo"]
+    res = client.post(f"/api/todos/{todo['id']}/remind", json={"remind_at": "Tomorrow 9:00 AM", "remind_at_ts": "nonsense"})
+    assert res.status_code == 200
+    assert res.json()["todo"]["reminded"] is True
+    assert "remind_at_ts" not in res.json()["todo"]
+
+# ---------------------------------------------------------------------------
+# Milestone 5: hotline hours, Silver Support, official links, i18n polish
+# ---------------------------------------------------------------------------
+
+
+def test_hotline_status_in_singapore_time() -> None:
+    from datetime import datetime, timezone
+
+    from app.hotline_hours import SG_TZ, hotline_status
+
+    monday_10am = datetime(2026, 12, 7, 10, 0, tzinfo=SG_TZ)
+    monday_8pm = datetime(2026, 12, 7, 20, 0, tzinfo=SG_TZ)
+    saturday_10am = datetime(2026, 12, 12, 10, 0, tzinfo=SG_TZ)
+    sunday_10am = datetime(2026, 12, 13, 10, 0, tzinfo=SG_TZ)
+
+    # CPF: Mon-Fri 8.30am-5.30pm
+    assert hotline_status("1800 227 1188", monday_10am) == "open"
+    assert hotline_status("1800 227 1188", monday_8pm) == "closed"
+    assert hotline_status("1800 227 1188", saturday_10am) == "closed"
+    # AIC: also Saturday mornings, and weekday evenings until 8.30pm
+    assert hotline_status("1800 650 6060", saturday_10am) == "open"
+    assert hotline_status("1800 650 6060", monday_8pm) == "open"
+    assert hotline_status("1800 650 6060", sunday_10am) == "closed"
+    # ComCare: every day 7am to midnight
+    assert hotline_status("1800 222 0000", sunday_10am) == "open"
+    # 24-hour lines
+    for number in ("995", "999", "1799", "1767"):
+        assert hotline_status(number, sunday_10am) == "always"
+    # Unknown numbers get no badge
+    assert hotline_status("6355 3000", monday_10am) is None
+    # A UTC time is converted to Singapore time first (02:00 UTC = 10:00 SGT)
+    monday_2am_utc = datetime(2026, 12, 7, 2, 0, tzinfo=timezone.utc)
+    assert hotline_status("1800 227 1188", monday_2am_utc) == "open"
+
+
+def test_hotlines_in_state_have_status_and_translated_hours(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    state = client.get("/api/state").json()
+    hotlines = state["hotlines"]
+    cpf = next(h for h in hotlines["my_benefits"] if h["number"] == "1800 227 1188")
+    assert cpf["open_status"] in ("open", "closed")
+    assert "Mon–Fri" in cpf["hours"]
+    assert all(e["open_status"] == "always" for e in hotlines["emergency"])
+
+    res = client.post("/api/language", json={"language": "zh"})
+    assert res.status_code == 200
+    state_zh = client.get("/api/state").json()
+    cpf_zh = next(h for h in state_zh["hotlines"]["my_benefits"] if h["number"] == "1800 227 1188")
+    assert "周一至周五" in cpf_zh["hours"]
+
+
+def test_silver_support_for_hdb_senior() -> None:
+    from datetime import date
+
+    from app.benefits import evaluate_benefits
+
+    result = evaluate_benefits({"age": 77, "home": "2-room flat"}, ref_date=date(2026, 12, 8))
+    silver = next(b for b in result["categories"]["govbenefits"] if b["id"] == "silver-support")
+    assert silver["eligible"] is True
+    assert silver["status_badge"] == "May qualify"
+    assert silver["amount"] == "$540–$1,080 every 3 months"
+    assert silver["link"].startswith("https://www.cpf.gov.sg/")
+    assert any(b["id"] == "silver-support" for b in result["ranked"])
+
+    three_room = evaluate_benefits({"age": 68, "home": "3-room flat"}, ref_date=date(2026, 12, 8))
+    silver3 = next(b for b in three_room["categories"]["govbenefits"] if b["id"] == "silver-support")
+    assert silver3["amount"] == "$430–$860 every 3 months"
+
+
+def test_silver_support_not_for_young_or_private_home() -> None:
+    from datetime import date
+
+    from app.benefits import evaluate_benefits
+
+    for profile in ({"age": 60, "home": "3-room flat"}, {"age": 75, "home": "Private condo"}):
+        result = evaluate_benefits(profile, ref_date=date(2026, 12, 8))
+        silver = next(b for b in result["categories"]["govbenefits"] if b["id"] == "silver-support")
+        assert silver["eligible"] is False
+        assert all(b["id"] != "silver-support" for b in result["ranked"])
+
+
+def test_every_benefit_has_official_link() -> None:
+    from datetime import date
+    from urllib.parse import urlparse
+
+    from app.benefits import evaluate_benefits
+
+    for profile in ({"age": 77, "home": "2-room flat"}, {"age": 68, "home": "3-room flat"}, {"age": 55, "home": "Private condo"}):
+        result = evaluate_benefits(profile, ref_date=date(2026, 12, 8))
+        for items in result["categories"].values():
+            for item in items:
+                host = urlparse(item["link"]).hostname or ""
+                assert item["link"].startswith("https://"), item["id"]
+                assert host.endswith(".gov.sg") or host.endswith("chas.sg"), item["id"]
+
+
+def test_silver_support_translated() -> None:
+    from datetime import date
+
+    from app.benefits import evaluate_benefits
+
+    for lang, title in (("zh", "乐龄补助计划"), ("ms", "Skim Sokongan Perak"), ("ta", "சில்வர் சப்போர்ட் திட்டம்")):
+        result = evaluate_benefits({"age": 77, "home": "2-room flat"}, language=lang, ref_date=date(2026, 12, 8))
+        silver = next(b for b in result["categories"]["govbenefits"] if b["id"] == "silver-support")
+        assert silver["title"] == title
+        assert "every 3 months" not in silver["amount"]
+        assert all(step and "CPF checks" not in step for step in silver["how_to_claim"])
+
+
+def test_sample_letter_todo_dates_have_no_english_words() -> None:
+    from app.i18n import SAMPLE_LETTER_TRANSLATIONS
+    from app.storage import _parse_due_date
+
+    for letter in SAMPLE_LETTER_TRANSLATIONS.values():
+        for lang in ("zh", "ms", "ta"):
+            todo = (letter.get(lang) or {}).get("suggested_todo") or {}
+            due = todo.get("due_date", "")
+            assert " AM" not in due and " PM" not in due and not due.startswith("From"), (lang, due)
+            if lang in ("ms", "ta") and ":" in due:
+                # Repeating appointments must stay readable by the date parser
+                assert _parse_due_date(due) is not None, (lang, due)
+
+
+def test_push_with_old_key_is_treated_as_gone(monkeypatch) -> None:
+    import pywebpush
+
+    from app import push
+
+    class FakeResponse:
+        status_code = 401
+        text = ""
+
+    def fake_webpush(**kwargs):
+        raise pywebpush.WebPushException("Push failed: 401 Unauthorized", response=FakeResponse())
+
+    monkeypatch.setattr(push, "get_vapid_keys", lambda: {"private_key": "x", "public_key": "y"})
+    monkeypatch.setattr(pywebpush, "webpush", fake_webpush)
+    sub = {"endpoint": "https://example.invalid/push/1", "keys": {"p256dh": "a", "auth": "b"}}
+    assert push.send_web_push(sub, {"title": "t"}) == "gone"
