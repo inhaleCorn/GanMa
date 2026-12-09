@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -624,7 +624,10 @@ class Store:
         Recurring tasks ("Every 6 months", "Monthly", ...) automatically get their
         next occurrence when ticked done. Unticking removes that auto-created next
         occurrence again, so tapping back and forth never makes duplicates.
+        The next occurrence stays hidden until 1 month before it is due
+        (see ``todo_visible``), so it can't be ticked again straight away.
         The created item is returned under the key "next_todo" (not saved in the store).
+        Returns None if the to-do doesn't exist or is still hidden.
         """
         now = datetime.now()
         today = f"{now.day} {now:%b %Y}"
@@ -634,22 +637,28 @@ class Store:
             for index, item in enumerate(todos):
                 if item["id"] != todo_id:
                     continue
+                if not todo_visible(item, now.date()):
+                    return None
                 item["done"] = not bool(item.get("done", False))
                 next_item: dict[str, Any] | None = None
                 if item["done"]:
                     item["last_done"] = today
                     if _frequency_step(item.get("frequency")) and not item.get("next_id"):
+                        next_due = next_due_date(item.get("due_date"), item.get("frequency"), done_on=now)
                         next_item = {
                             "id": f"todo-{uuid.uuid4().hex[:8]}",
                             "title": item.get("title", ""),
                             "frequency": item.get("frequency"),
                             "tags": list(item.get("tags") or []),
-                            "due_date": next_due_date(item.get("due_date"), item.get("frequency"), done_on=now),
+                            "due_date": next_due,
                             "where": item.get("where", "To confirm"),
                             "reminded": False,
                             "done": False,
                             "recurring_from": item["id"],
                         }
+                        show_from = reappear_date(next_due)
+                        if show_from:
+                            next_item["show_from"] = show_from.isoformat()
                         item["next_id"] = next_item["id"]
                         todos.insert(index, next_item)
                 else:
@@ -867,3 +876,32 @@ def next_due_date(due_date: Any, frequency: Any, done_on: datetime | None = None
         nxt = _step_date(nxt, *step)
         guard += 1
     return f"{nxt.day} {nxt:%b %Y}{suffix}"
+
+
+# How long before its due date an auto-created recurring to-do shows up again.
+REAPPEAR_LEAD_MONTHS = 1
+
+
+def reappear_date(due_date: Any) -> date | None:
+    """Day a recurring to-do due on `due_date` should reappear (1 month before), or None if the date can't be read."""
+    parsed = _parse_due_date(due_date)
+    if not parsed:
+        return None
+    return _step_date(parsed[0], 0, -REAPPEAR_LEAD_MONTHS).date()
+
+
+def todo_visible(item: dict[str, Any], today: date | None = None) -> bool:
+    """False while a to-do is waiting for its `show_from` day (an ISO date)."""
+    show_from = item.get("show_from")
+    if not show_from:
+        return True
+    try:
+        start = date.fromisoformat(str(show_from))
+    except ValueError:
+        return True
+    return (today or datetime.now().date()) >= start
+
+
+def visible_todos(todos: list[dict[str, Any]], today: date | None = None) -> list[dict[str, Any]]:
+    """The to-dos the senior should see right now (hides recurring ones not due within a month)."""
+    return [t for t in todos if todo_visible(t, today)]

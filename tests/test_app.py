@@ -1221,19 +1221,100 @@ def test_recurring_todo_creates_next_and_undo_removes_it(tmp_path: Path) -> None
     assert nxt["frequency"] == "Monthly"
     assert nxt["where"] == "Polyclinic"
     assert nxt["due_date"] == next_due_date(due_text, "Monthly")
+    # It is due in ~40 days, so it stays hidden until 1 month before then.
+    assert nxt["hidden"] is True
     open_copies = [t for t in done["todos"] if t["title"] == "Eye check-up" and not t.get("done")]
-    assert len(open_copies) == 1
+    assert len(open_copies) == 0
+    assert len(_stored_open_copies(tmp_path, "Eye check-up")) == 1
 
     # Untick (mistake) -> the auto-created next one is removed again
     undone = client.post(f"/api/todos/{todo_id}/done").json()
     assert undone["todo"]["done"] is False
     assert undone["next_todo"] is None
     assert [t["title"] for t in undone["todos"]].count("Eye check-up") == 1
+    assert len(_stored_open_copies(tmp_path, "Eye check-up")) == 1
 
     # Tick again -> exactly one next occurrence, no duplicates
-    again = client.post(f"/api/todos/{todo_id}/done").json()
-    open_copies = [t for t in again["todos"] if t["title"] == "Eye check-up" and not t.get("done")]
-    assert len(open_copies) == 1
+    client.post(f"/api/todos/{todo_id}/done")
+    assert len(_stored_open_copies(tmp_path, "Eye check-up")) == 1
+
+
+def _stored_open_copies(tmp_path: Path, title: str) -> list[dict]:
+    """Not-done to-dos with this title as saved in the store, hidden ones included."""
+    import json
+
+    data = json.loads((tmp_path / "store.json").read_text(encoding="utf-8"))
+    return [t for t in data["todos"] if t["title"] == title and not t.get("done")]
+
+
+def test_reappear_date_and_visibility_rules() -> None:
+    from datetime import date
+
+    from app.storage import reappear_date, todo_visible, visible_todos
+
+    assert reappear_date("15 Jul 2027") == date(2027, 6, 15)
+    assert reappear_date("15 Jul 2027, 9:30 AM") == date(2027, 6, 15)
+    assert reappear_date("31 Mar 2027") == date(2027, 2, 28)  # clamped to end of Feb
+    assert reappear_date("15 Jan 2027") == date(2026, 12, 15)  # crosses the year
+    assert reappear_date("Soon") is None
+
+    hidden = {"id": "a", "show_from": "2027-06-15"}
+    assert todo_visible(hidden, date(2027, 6, 14)) is False
+    assert todo_visible(hidden, date(2027, 6, 15)) is True
+    assert todo_visible({"id": "b"}, date(2027, 1, 1)) is True  # no show_from -> always shown
+    assert todo_visible({"id": "c", "show_from": "not a date"}, date(2027, 1, 1)) is True
+    assert [t["id"] for t in visible_todos([hidden, {"id": "b"}], date(2027, 1, 1))] == ["b"]
+
+
+def test_ticked_3highs_checkup_hides_next_until_one_month_before(tmp_path: Path) -> None:
+    from datetime import date, datetime
+
+    from app.storage import next_due_date, reappear_date
+
+    client = _client(tmp_path)
+    # Seed check-up for 3 highs, every 6 months
+    done = client.post("/api/todos/todo-3highs/done")
+    assert done.status_code == 200
+    body = done.json()
+    nxt = body["next_todo"]
+    expected_due = next_due_date("15 Jan 2027", "Every 6 months")
+    assert nxt["due_date"] == expected_due
+    show = reappear_date(expected_due)
+    assert nxt["show_from"] == show.isoformat()
+    assert nxt["show_from_label"] == f"{show.day} {show:%b %Y}"
+
+    if show > datetime.now().date():
+        # Not visible yet: missing from every to-do list the app receives
+        assert nxt["hidden"] is True
+        assert all(t["id"] != nxt["id"] for t in body["todos"])
+        assert all(t["id"] != nxt["id"] for t in client.get("/api/state").json()["todos"])
+
+        # Can't be ticked while hidden, so no chain of future check-ups can be created
+        spam = client.post(f"/api/todos/{nxt['id']}/done")
+        assert spam.status_code == 404
+        assert len(_stored_open_copies(tmp_path, "Health check-up for 3 highs")) == 1
+
+
+def test_hidden_recurring_todo_reappears_one_month_before(tmp_path: Path) -> None:
+    import json
+    from datetime import date, timedelta
+
+    client = _client(tmp_path)
+    client.get("/api/state")  # creates the store file
+    path = tmp_path / "store.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    today = date.today()
+    base = {"title": "Eye check-up", "frequency": "Every 6 months", "tags": [], "where": "Polyclinic", "reminded": False, "done": False}
+    data["todos"][:0] = [
+        {**base, "id": "todo-waiting", "due_date": "Soon", "show_from": (today + timedelta(days=1)).isoformat()},
+        {**base, "id": "todo-back", "due_date": "Soon", "show_from": today.isoformat()},
+    ]
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    ids = [t["id"] for t in client.get("/api/state").json()["todos"]]
+    assert "todo-waiting" not in ids  # reappears tomorrow
+    assert "todo-back" in ids  # its 1-month window starts today
+    assert client.post("/api/todos/todo-back/done").status_code == 200
 
 
 def test_one_time_todo_does_not_repeat(tmp_path: Path) -> None:

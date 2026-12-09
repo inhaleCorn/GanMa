@@ -88,6 +88,7 @@ const I18N = {
     official_site: "Open official website",
     official_site_note: "Official government website",
     next_recurring_toast: "Done! Next one added for {date}",
+    next_recurring_hidden_toast: "Done! Next one is on {date}. It will show here from {show}.",
     delete_todo_error: "Could not delete task",
     say_new_todo: "Say a new to-do",
     remind_modal_title: "Set To-Do Notification",
@@ -346,6 +347,7 @@ const I18N = {
     official_site: "打开官方网站",
     official_site_note: "政府官方网站",
     next_recurring_toast: "完成！已添加下一次：{date}",
+    next_recurring_hidden_toast: "完成！下一次是 {date}，将从 {show} 起显示在这里。",
     delete_todo_error: "无法删除该事项",
     say_new_todo: "说出新的待办事项",
     remind_modal_title: "设置待办提醒",
@@ -604,6 +606,7 @@ const I18N = {
     official_site: "Buka laman web rasmi",
     official_site_note: "Laman web rasmi kerajaan",
     next_recurring_toast: "Selesai! Yang seterusnya ditambah untuk {date}",
+    next_recurring_hidden_toast: "Selesai! Yang seterusnya pada {date}. Ia akan muncul di sini mulai {show}.",
     delete_todo_error: "Tidak dapat memadamkan tugas",
     say_new_todo: "Sebut tugas baharu",
     remind_modal_title: "Tetapkan Pemberitahuan Tugas",
@@ -862,6 +865,7 @@ const I18N = {
     official_site: "அதிகாரப்பூர்வ இணையதளத்தைத் திற",
     official_site_note: "அரசாங்க அதிகாரப்பூர்வ இணையதளம்",
     next_recurring_toast: "முடிந்தது! அடுத்தது {date} க்கு சேர்க்கப்பட்டது",
+    next_recurring_hidden_toast: "முடிந்தது! அடுத்தது {date} அன்று. {show} முதல் இங்கே தோன்றும்.",
     delete_todo_error: "பணியை நீக்க முடியவில்லை",
     say_new_todo: "புதிய பணியைச் சொல்லுங்கள்",
     remind_modal_title: "நினைவூட்டல் அமைக்கவும்",
@@ -1483,12 +1487,12 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function showToast(msg) {
+function showToast(msg, durationMs = 2600) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => el.classList.add("hidden"), 2600);
+  showToast._timer = setTimeout(() => el.classList.add("hidden"), durationMs);
 }
 
 function stopSpeech() {
@@ -3781,7 +3785,12 @@ function bindDynamicHandlers() {
         const data = await res.json();
         appState.data.todos = data.todos;
         render();
-        if (data.todo.done && data.next_todo) {
+        if (data.todo.done && data.next_todo && data.next_todo.hidden && data.next_todo.show_from_label) {
+          showToast(t("next_recurring_hidden_toast", {
+            date: trData(data.next_todo.due_date),
+            show: trData(data.next_todo.show_from_label),
+          }), 6000);
+        } else if (data.todo.done && data.next_todo) {
           showToast(t("next_recurring_toast", { date: trData(data.next_todo.due_date) }));
         } else {
           showToast(data.todo.done ? t("marked_done_toast") : t("moved_back_toast"));

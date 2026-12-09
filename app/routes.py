@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import time
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +42,7 @@ from app.benefits import evaluate_benefits
 from app.hotline_hours import annotate_hotlines
 from app.i18n import localize_hotlines, localize_sample_list, normalize_lang
 from app.push import dispatch_due_reminders, get_vapid_keys, push_enabled, reminder_loop, send_test_push
-from app.storage import Store
+from app.storage import Store, todo_visible, visible_todos
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -85,12 +86,16 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
             return session_claims["uid"].strip()
         return "default"
 
+    def _client_todos(state: dict[str, Any]) -> list[dict[str, Any]]:
+        """To-dos to send to the app: hides recurring ones not due within a month, then translates."""
+        return translate_todos_payload(visible_todos(state.get("todos", [])), language=state.get("language", "en"))
+
     def _localized_state(state: dict[str, Any]) -> dict[str, Any]:
         lang = state.get("language", "en")
         state["evaluated_benefits"] = evaluate_benefits(state.get("profile", {}), language=lang)
         state["hotlines"] = annotate_hotlines(localize_hotlines(state.get("hotlines", {}), language=lang), language=lang)
         state["sample_letters"] = localize_sample_list(SAMPLE_LETTERS, language=lang)
-        state["todos"] = translate_todos_payload(state.get("todos", []), language=lang)
+        state["todos"] = _client_todos(state)
         state["voice_auto_detect"] = bool(os.getenv("GEMINI_API_KEY", "").strip())
         state["auth_config"] = get_auth_config()
         return state
@@ -252,7 +257,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         except ValueError as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
         state = store.get_state(user_id=user_id)
-        return JSONResponse({"todo": item, "todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))}, status_code=201)
+        return JSONResponse({"todo": item, "todos": _client_todos(state)}, status_code=201)
 
     async def toggle_todo_done(request: Request) -> JSONResponse:
         user_id = _current_user_id(request)
@@ -264,11 +269,18 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         state = store.get_state(user_id=user_id)
         language = state.get("language", "en")
         if next_todo:
+            show_from = next_todo.get("show_from")
+            hidden = not todo_visible(next_todo)
             next_todo = translate_todos_payload([next_todo], language=language)[0]
+            # Tell the app when the hidden next occurrence will reappear.
+            next_todo["hidden"] = hidden
+            if show_from:
+                start = date.fromisoformat(show_from)
+                next_todo["show_from_label"] = f"{start.day} {start:%b %Y}"
         return JSONResponse({
             "todo": item,
             "next_todo": next_todo,
-            "todos": translate_todos_payload(state["todos"], language=language),
+            "todos": _client_todos(state),
         })
 
     async def toggle_todo_remind(request: Request) -> JSONResponse:
@@ -281,7 +293,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         if item is None:
             return JSONResponse({"error": "To-do not found"}, status_code=404)
         state = store.get_state(user_id=user_id)
-        return JSONResponse({"todo": item, "todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))})
+        return JSONResponse({"todo": item, "todos": _client_todos(state)})
 
     # ------------------------------------------------------------------
     # Background Web Push reminders (Milestone 3.2)
@@ -336,7 +348,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         if not store.delete_todo(todo_id, user_id=user_id):
             return JSONResponse({"error": "To-do not found"}, status_code=404)
         state = store.get_state(user_id=user_id)
-        return JSONResponse({"todos": translate_todos_payload(state["todos"], language=state.get("language", "en"))})
+        return JSONResponse({"todos": _client_todos(state)})
 
     async def ask(request: Request) -> JSONResponse:
         body = await _read_json(request)
@@ -369,7 +381,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
                 action["todo"] = item
                 result["todo"] = item
                 latest = store.get_state(user_id=user_id)
-                result["todos"] = translate_todos_payload(latest["todos"], language=latest.get("language", "en"))
+                result["todos"] = _client_todos(latest)
         return JSONResponse(result)
 
     async def transcribe_voice(request: Request) -> JSONResponse:
