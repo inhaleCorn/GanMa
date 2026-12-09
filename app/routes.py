@@ -601,6 +601,7 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
                     )
                 except ValueError as exc:
                     return JSONResponse({"error": str(exc)}, status_code=400)
+                result["source_language"] = normalize_lang(language)
                 record, updated_history = store.add_scan_history(result, filename=upload_name, user_id=user_id)
                 result["scan_history_id"] = record["id"]
                 result["scanned_history"] = updated_history
@@ -620,9 +621,16 @@ def create_app(store_path: Path | str | None = None, database_url: str | None = 
         letter = body.get("letter")
         if not isinstance(letter, dict):
             return JSONResponse({"error": "Missing letter payload."}, status_code=400)
-        state = store.get_state(user_id=_current_user_id(request))
+        user_id = _current_user_id(request)
+        state = store.get_state(user_id=user_id)
         lang = str(body.get("language") or state.get("language", "en"))
-        return JSONResponse(translate_letter_payload(letter, language=lang))
+        # Scanned uploads are stored in their original language: always translate from that,
+        # whatever version the app sent, so switching languages never stacks translations.
+        scan_id = str(letter.get("scan_history_id") or "")
+        if not scan_id and str(letter.get("id") or "").startswith("scan-"):
+            scan_id = str(letter["id"])
+        original = store.get_scan_history_item(scan_id, user_id=user_id) if scan_id else None
+        return JSONResponse(translate_letter_payload(letter, language=lang, original=original))
 
     async def translate_texts(request: Request) -> JSONResponse:
         body = await _read_json(request)
