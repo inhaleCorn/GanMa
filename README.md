@@ -1,6 +1,6 @@
 # GanMa — Singapore Senior Assistant
 
-GanMa is a warm, voice-first, senior-friendly assistant built from [GanMa Wireframes.pdf](GanMa%20Wireframes.pdf). Designed to bridge digital literacy gaps for Singaporean seniors, it combines multilingual speech interaction, plain-language letter scanning, and simplified access to national schemes and helplines—with built-in offline fallback when no API key is configured.
+GanMa is a warm, voice-first, senior-friendly assistant. Designed to bridge digital literacy gaps for Singaporean seniors, it combines multilingual speech interaction, plain-language letter scanning, and simplified access to national schemes and helplines—with built-in offline fallback when no API key is configured.
 
 ## Project Documentation Directory
 
